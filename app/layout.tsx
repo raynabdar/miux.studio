@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import BackToTop from '@/components/BackToTop'
 import MiniDotFlameCursor from '@/components/MiniDotFlameCursor'
+import SitePreloader from '@/components/SitePreloader'
 import { NoiseGradientBackground } from 'noise-gradient-bg'
 import CmsProvider from '@/components/cms/cms-provider'
 import DiscountBanner from '@/components/cms/discount-banner'
@@ -169,6 +170,12 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}>
       <body className={`${geistSans.className} font-sans antialiased bg-[#F6F5F0] text-[#141414] selection:bg-[#141414] selection:text-[#F6F5F0]`}>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('miux_preloaded')!=='true'){document.documentElement.classList.add('miux-preload-pending')}}catch(e){}`,
+          }}
+        />
+        <SitePreloader />
         {/* Structured data */}
         <script
           type="application/ld+json"

@@ -1,114 +1,292 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { GlassIconReveal } from "@/components/GlassIconReveal";
+import { useCallback, useEffect, useRef, useState } from "react";
+import * as THREE from "three";
 
-const MIUX_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" fill="currentColor"><path d="M121 264h57v57h-57z"/><path d="M236 148h57l114 114v59h-57l-57-57v57h-57l-57-57v-58h57z"/></svg>`;
+const VERTEX_SHADER = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position, 1.0);
+  }
+`;
 
-const MIN_VISIBLE_MS = 1200;
-const MAX_VISIBLE_MS = 2200;
+const FRAGMENT_SHADER = `
+  uniform float uTransition;
+  uniform vec2 uResolution;
+  uniform float uTime;
+  uniform vec3 uBorderColor;
+  varying vec2 vUv;
+
+  vec4 permute(vec4 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
+  vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+  vec3 fade(vec3 t) { return t*t*t*(t*(t*6.0-15.0)+10.0); }
+
+  float cnoise(vec3 P) {
+    vec3 Pi0 = floor(P);
+    vec3 Pi1 = Pi0 + vec3(1.0);
+    Pi0 = mod(Pi0, 289.0);
+    Pi1 = mod(Pi1, 289.0);
+    vec3 Pf0 = fract(P);
+    vec3 Pf1 = Pf0 - vec3(1.0);
+    vec4 ix = vec4(Pi0.x, Pi1.x, Pi0.x, Pi1.x);
+    vec4 iy = vec4(Pi0.yy, Pi1.yy);
+    vec4 iz0 = Pi0.zzzz;
+    vec4 iz1 = Pi1.zzzz;
+
+    vec4 ixy = permute(permute(ix) + iy);
+    vec4 ixy0 = permute(ixy + iz0);
+    vec4 ixy1 = permute(ixy + iz1);
+
+    vec4 gx0 = ixy0 / 7.0;
+    vec4 gy0 = fract(floor(gx0) / 7.0) - 0.5;
+    gx0 = fract(gx0);
+    vec4 gz0 = vec4(0.5) - abs(gx0) - abs(gy0);
+    vec4 sz0 = step(gz0, vec4(0.0));
+    gx0 -= sz0 * (step(0.0, gx0) - 0.5);
+    gy0 -= sz0 * (step(0.0, gy0) - 0.5);
+
+    vec4 gx1 = ixy1 / 7.0;
+    vec4 gy1 = fract(floor(gx1) / 7.0) - 0.5;
+    gx1 = fract(gx1);
+    vec4 gz1 = vec4(0.5) - abs(gx1) - abs(gy1);
+    vec4 sz1 = step(gz1, vec4(0.0));
+    gx1 -= sz1 * (step(0.0, gx1) - 0.5);
+    gy1 -= sz1 * (step(0.0, gy1) - 0.5);
+
+    vec3 g000 = vec3(gx0.x,gy0.x,gz0.x);
+    vec3 g100 = vec3(gx0.y,gy0.y,gz0.y);
+    vec3 g010 = vec3(gx0.z,gy0.z,gz0.z);
+    vec3 g110 = vec3(gx0.w,gy0.w,gz0.w);
+    vec3 g001 = vec3(gx1.x,gy1.x,gz1.x);
+    vec3 g101 = vec3(gx1.y,gy1.y,gz1.y);
+    vec3 g011 = vec3(gx1.z,gy1.z,gz1.z);
+    vec3 g111 = vec3(gx1.w,gy1.w,gz1.w);
+
+    vec4 norm0 = taylorInvSqrt(vec4(dot(g000, g000), dot(g100, g100), dot(g010, g010), dot(g110, g110)));
+    g000 *= norm0.x;
+    g100 *= norm0.y;
+    g010 *= norm0.z;
+    g110 *= norm0.w;
+    vec4 norm1 = taylorInvSqrt(vec4(dot(g001, g001), dot(g101, g101), dot(g011, g011), dot(g111, g111)));
+    g001 *= norm1.x;
+    g101 *= norm1.y;
+    g011 *= norm1.z;
+    g111 *= norm1.w;
+
+    float n000 = dot(g000, Pf0);
+    float n100 = dot(g100, vec3(Pf1.x, Pf0.yz));
+    float n010 = dot(g010, vec3(Pf0.x, Pf1.y, Pf0.z));
+    float n110 = dot(g110, vec3(Pf1.xy, Pf0.z));
+    float n001 = dot(g001, vec3(Pf0.xy, Pf1.z));
+    float n101 = dot(g101, vec3(Pf1.x, Pf0.y, Pf1.z));
+    float n011 = dot(g011, vec3(Pf0.x, Pf1.yz));
+    float n111 = dot(g111, Pf1);
+
+    vec3 fade_xyz = fade(Pf0);
+    float n_z = mix(mix(n000, n100, fade_xyz.x), mix(n010, n110, fade_xyz.x), fade_xyz.y);
+    float n_dz = mix(mix(n001, n101, fade_xyz.x), mix(n011, n111, fade_xyz.x), fade_xyz.y);
+    return 2.2 * mix(n_z, n_dz, fade_xyz.z);
+  }
+
+  void main() {
+    float pixelSize = 10.0;
+    vec2 grid = uResolution / pixelSize;
+    vec2 pixelatedUv = floor(vUv * grid) / grid;
+
+    float aspect = uResolution.x / uResolution.y;
+    vec2 correctedUv = (pixelatedUv - 0.5) * vec2(aspect, 1.0) + 0.5;
+    float maxDistance = length(vec2(aspect, 1.0)) * 0.5;
+
+    vec2 displacedUv = correctedUv + cnoise(vec3(correctedUv * 5.0, uTime * 0.1));
+    float strength = cnoise(vec3(displacedUv * 5.0, uTime * 0.2));
+
+    float d = length(correctedUv - 0.5);
+    float normalizedDistance = d / maxDistance;
+
+    float radialGradient = normalizedDistance * 12.5 + (1.0 - uTransition) * 2.0 - 15.0 * uTransition;
+    float rawStrength = strength + radialGradient;
+    strength = clamp(rawStrength, 0.0, 1.0);
+
+    float edge = smoothstep(0.0, 0.7, rawStrength) * smoothstep(2.5, 0.7, rawStrength);
+    edge *= min(uTransition * 5.0, 1.0);
+
+    vec3 deepMidnightColor = uBorderColor * 0.015;
+    vec3 richGlowingColor = uBorderColor * 1.5;
+    vec3 edgeColor = mix(deepMidnightColor, richGlowingColor, sin(uTime * 1.5) * 0.5 + 0.5);
+
+    vec3 baseBlack = vec3(0.0);
+    vec3 planeColor = mix(baseBlack, edgeColor * 6.5, edge);
+    float finalAlpha = max(strength, edge);
+
+    gl_FragColor = vec4(planeColor, finalAlpha);
+  }
+`;
+
+const PRELOAD_STORAGE_KEY = "miux_preloaded";
+const DISSOLVE_DURATION_MS = 3000;
+
+function easeInOutQuad(t: number): number {
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
 
 export function SitePreloader() {
-  const [showPreloader, setShowPreloader] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [isRevealed, setIsRevealed] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const revealStartRef = useRef<number | null>(null);
 
-  const dismiss = useCallback(() => {
-    setDismissed(true);
-    setShowPreloader(false);
+  const finish = useCallback(() => {
+    setVisible(false);
+    document.documentElement.classList.remove("miux-preload-pending");
     try {
-      sessionStorage.setItem("miux_preloaded", "true");
+      localStorage.setItem(PRELOAD_STORAGE_KEY, "true");
     } catch {}
   }, []);
 
+  const handleReveal = useCallback(() => {
+    if (revealStartRef.current !== null) return;
+    try {
+      localStorage.setItem(PRELOAD_STORAGE_KEY, "true");
+    } catch {}
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+      return;
+    }
+    revealStartRef.current = performance.now();
+    setIsRevealed(true);
+  }, [finish]);
+
   useEffect(() => {
     try {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const connection = (
-        navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
-      ).connection;
-      if (connection?.saveData || connection?.effectiveType === "slow-2g") return;
-      if (sessionStorage.getItem("miux_preloaded") === "true") return;
+      if (localStorage.getItem(PRELOAD_STORAGE_KEY) === "true") return;
 
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads sessionStorage and document readiness, unavailable during SSR
-      setShowPreloader(true);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads localStorage unavailable during SSR
+      setVisible(true);
+    } catch {
+      setVisible(false);
+    }
+  }, []);
 
-      const startedAt = performance.now();
-      let hideTimer: ReturnType<typeof setTimeout> | undefined;
+  useEffect(() => {
+    if (!visible) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-      const scheduleHide = () => {
-        const elapsed = performance.now() - startedAt;
-        hideTimer = setTimeout(dismiss, Math.max(0, MIN_VISIBLE_MS - elapsed));
-      };
+    let renderer: THREE.WebGLRenderer | null = null;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+      });
+    } catch {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- fallback when WebGL context cannot be created
+      finish();
+      return;
+    }
 
-      // Dismiss as soon as the document is parsed instead of waiting for the
-      // ~2 MB of hero video to finish downloading. The hero poster is already
-      // painted underneath the overlay by then.
-      if (document.readyState === "loading") {
-        window.addEventListener("DOMContentLoaded", scheduleHide, { once: true });
-      } else {
-        scheduleHide();
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000000, 0);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    const uniforms = {
+      uTransition: { value: 0.0 },
+      uResolution: { value: new THREE.Vector2(width, height) },
+      uTime: { value: 0.0 },
+      uBorderColor: { value: new THREE.Color("#f97316") },
+    };
+
+    const geometry = new THREE.PlaneGeometry(2, 2);
+    const material = new THREE.ShaderMaterial({
+      vertexShader: VERTEX_SHADER,
+      fragmentShader: FRAGMENT_SHADER,
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+    });
+
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+
+    const handleResize = () => {
+      if (!renderer) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      uniforms.uResolution.value.set(w, h);
+    };
+    window.addEventListener("resize", handleResize);
+
+    const startTime = performance.now();
+    let rafId = 0;
+    let clearedPreloadCover = false;
+
+    const tick = (now: number) => {
+      uniforms.uTime.value = (now - startTime) * 0.001;
+
+      if (revealStartRef.current !== null) {
+        const progress = Math.min(1, (now - revealStartRef.current) / DISSOLVE_DURATION_MS);
+        uniforms.uTransition.value = easeInOutQuad(progress);
+        if (progress >= 1) {
+          finish();
+          return;
+        }
       }
 
-      const maxTimer = setTimeout(dismiss, MAX_VISIBLE_MS);
+      renderer?.render(scene, camera);
+      if (!clearedPreloadCover) {
+        clearedPreloadCover = true;
+        document.documentElement.classList.remove("miux-preload-pending");
+      }
+      rafId = requestAnimationFrame(tick);
+    };
 
-      return () => {
-        window.removeEventListener("DOMContentLoaded", scheduleHide);
-        if (hideTimer) clearTimeout(hideTimer);
-        clearTimeout(maxTimer);
-      };
-    } catch {
-      setShowPreloader(false);
-    }
-  }, [dismiss]);
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      cancelAnimationFrame(rafId);
+      geometry.dispose();
+      material.dispose();
+      renderer?.dispose();
+    };
+  }, [visible, finish]);
+
+  if (!visible) return null;
 
   return (
-    <AnimatePresence mode="wait">
-      {showPreloader && (
-        <motion.div
-          key="site-preloader"
-          role="status"
-          aria-live="polite"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-[10000] flex items-center justify-center bg-[#F6F5F0]"
-        >
-          <span className="sr-only">Loading Miux Studio</span>
-          <div aria-hidden="true" className="relative flex aspect-square w-full max-w-[300px] items-center justify-center">
-            <GlassIconReveal
-              logo={MIUX_LOGO_SVG}
-              label="Miux Studio"
-              look="light"
-              background="#F6F5F0"
-              plateColor="#FFFFFF"
-              logoColor="#141414"
-              tileSize={280}
-              logoScale={0.65}
-              finalScale={0.85}
-              loop={false}
-              tuning={{
-                present: 1.8,
-                glide: 1.8,
-                response: 0.38,
-                startZoom: 2.0,
-              }}
-              className="h-full w-full"
-            />
-          </div>
-          {!dismissed && (
-            <button
-              type="button"
-              onClick={dismiss}
-              className="absolute bottom-8 rounded-full border border-[#141414]/[0.16] px-5 py-2 text-xs font-medium text-[#5C5A55] transition-colors hover:border-[#141414]/35 hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]"
-            >
-              Skip intro
-            </button>
-          )}
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div
+      id="loader"
+      role="status"
+      aria-live="polite"
+      onClick={handleReveal}
+      className={`fixed inset-0 z-[10000] flex h-dvh w-full touch-manipulation items-center justify-center select-none ${
+        isRevealed ? "pointer-events-none" : "pointer-events-auto cursor-pointer"
+      }`}
+    >
+      <span className="sr-only">Loading Miux Studio — click anywhere to enter</span>
+      <canvas
+        id="loader-canvas"
+        ref={canvasRef}
+        aria-hidden="true"
+        className="absolute inset-0 z-[1] h-full w-full"
+      />
+      <p
+        className={`relative z-[2] cursor-pointer text-sm tracking-[0.08em] text-white transition-all duration-500 ease-in-out ${
+          isRevealed ? "-translate-y-[25px] opacity-0" : "translate-y-0 opacity-100"
+        }`}
+      >
+        CLICK TO REVEAL
+      </p>
+    </div>
   );
 }
 

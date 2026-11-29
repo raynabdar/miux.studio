@@ -1,9 +1,9 @@
 "use client";
 
 import { BookACallButton } from "@/components/ui/book-a-call-button";
-import { GlassPrismHero } from "@/components/ui/glass-prism-hero";
+import { Grainient } from "@/components/ui/grainient";
+import { ProjectDeck, type DeckProject } from "@/components/ui/project-deck";
 import { CompanyCardMarquee } from "@/components/LogoMarquee";
-import { ProgressiveBlur } from "@/components/ProgressiveBlur";
 import { Footer, Navbar } from "@/components/site-shell";
 import { ShaderBackground } from "@/components/ui/shader-background";
 import { BlurRevealTitle } from "@/components/ui/blur-reveal-title";
@@ -15,7 +15,7 @@ import Pricing from "@/components/ui/pricing";
 import { ShinyButton } from "@/components/ui/shiny-button";
 import ItalicSweepScrollText from "@/components/ui/italic-sweep-scroll-text";
 import Testimonials from "@/components/ui/testimonial";
-import { faqs, projects, STATS, type Project } from "@/lib/data";
+import { faqs, projects, STATS } from "@/lib/data";
 import { testimonials, type TestimonialItem } from "@/lib/testimonials";
 import type { PublicPlan, PublicTestimonial } from "@/lib/cms/defaults";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /* Hydration-safe: framer-motion's useReducedMotion() returns the live value on
    the first client render, which picks different Work markup than the server
@@ -91,7 +91,7 @@ function StudioClock() {
   }, []);
 
   return (
-    <span className="tabular-nums text-[#F6F5F0]/75">
+    <span className="tabular-nums text-[#5C5A55]">
       {time ? (
         <time dateTime={new Date().toISOString()}>{time}</time>
       ) : (
@@ -120,10 +120,14 @@ function Hero() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <ShaderBackground className="absolute inset-0" />
       </div>
-      {/* Keeps the copy field calm over the moving colour. */}
+      {/* Keeps the copy field calm over the moving colour and matches the site's warm off-white / stone palette. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(246,245,240,0.82)_0%,rgba(246,245,240,0.54)_46%,rgba(246,245,240,0.06)_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(246,245,240,0.88)_0%,rgba(236,234,227,0.62)_50%,rgba(246,245,240,0.35)_100%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F6F5F0] via-[#F6F5F0]/70 to-transparent"
       />
 
       <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1150px] flex-col px-4 pt-24 pb-6 sm:px-6 sm:pt-28 sm:pb-8 lg:px-8">
@@ -286,16 +290,21 @@ function Hero() {
               <ShinyButton
                 href="/meeting"
                 label="Book a 45-min call"
-                fillColor="#F97316"
+                fillColor="#FFFFFF"
                 labelColor="#141414"
+                insetColor="rgba(20, 20, 20, 0.10)"
+                speckleColor="rgba(234, 88, 12, 0.45)"
+                accentColor="#EA580C"
+                accentSoftColor="#FB923C"
+                speckleOpacity={0.35}
                 aria-label="Book a 45-min call — 45-minute discovery call with Miux Studio"
                 title="Schedule a consultation call with Miux Studio"
-                className="group w-full max-w-[280px] shadow-[0_18px_44px_-18px_rgba(249,115,22,0.65)] sm:w-auto"
+                className="group w-full max-w-[280px] shadow-[0_14px_34px_-16px_rgba(234,88,12,0.32)] sm:w-auto"
               >
                 <span className="inline-flex items-center gap-2 text-[#141414]">
                   <span>Book a 45-min call</span>
                   <ArrowUpRight
-                    className="size-[18px] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="size-[18px] shrink-0 text-orange-600 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
                 </span>
@@ -433,14 +442,76 @@ const STUDIO_SERVICES = [
 ];
 
 function ServicesSection() {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [smoothPosition, setSmoothPosition] = useState({ x: 0, y: 0 });
+  const targetPositionRef = useRef({ x: 0, y: 0 });
+  const isVisible = hoveredIndex !== null;
+
+  useEffect(() => {
+    if (!isVisible) return;
+    let rafId = 0;
+    const lerp = (start: number, end: number, factor: number) =>
+      start + (end - start) * factor;
+
+    const animate = () => {
+      setSmoothPosition((prev) => ({
+        x: lerp(prev.x, targetPositionRef.current.x, 0.15),
+        y: lerp(prev.y, targetPositionRef.current.y, 0.15),
+      }));
+      rafId = requestAnimationFrame(animate);
+    };
+
+    rafId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(rafId);
+  }, [isVisible]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    targetPositionRef.current = { x: e.clientX, y: e.clientY };
+  };
+
   return (
     <section
       id="services"
       aria-label="Studio Services and Capabilities"
+      onMouseMove={handleMouseMove}
       className="relative scroll-mt-24 bg-[#F6F5F0] px-4 pb-16 pt-16 sm:scroll-mt-28 sm:px-5 sm:pb-24 sm:pt-28"
     >
+      {/* Floating cursor-following preview card (desktop pointer hover) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-50 hidden overflow-hidden rounded-xl shadow-2xl lg:block"
+        style={{
+          transform: `translate3d(${smoothPosition.x + 24}px, ${smoothPosition.y - 96}px, 0) scale(${isVisible ? 1 : 0.8})`,
+          opacity: isVisible ? 1 : 0,
+          transition:
+            "opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.06s linear",
+        }}
+      >
+        <div className="relative h-[180px] w-[280px] overflow-hidden rounded-xl border border-[#141414]/[0.10] bg-[#ECEAE3]">
+          {STUDIO_SERVICES.map((service, index) => {
+            const active = hoveredIndex === index;
+            return (
+              <Image
+                key={service.number}
+                src={(projects[index] ?? projects[0]).image}
+                alt=""
+                fill
+                sizes="280px"
+                className="object-cover transition-all duration-500 ease-out"
+                style={{
+                  opacity: active ? 1 : 0,
+                  transform: active ? "scale(1)" : "scale(1.1)",
+                  filter: active ? "none" : "blur(10px)",
+                }}
+              />
+            );
+          })}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+        </div>
+      </div>
+
       <div className="relative z-10 mx-auto w-full max-w-[1100px]">
-        <div className="mb-10 flex flex-col items-start gap-4 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mx-auto mb-10 flex max-w-2xl flex-col items-center gap-4 text-center sm:mb-14">
           <div>
             <span className="font-display text-sm italic text-orange-700">
               Capabilities
@@ -452,52 +523,80 @@ function ServicesSection() {
               Our Services
             </BlurRevealTitle>
           </div>
-          <p className="max-w-sm text-sm leading-relaxed text-[#5C5A55] sm:text-base">
+          <p className="max-w-md text-balance text-sm leading-relaxed text-[#5C5A55] sm:text-base">
             Full-spectrum brand identity, web design, and digital engineering
             tailored for ambitious teams.
           </p>
         </div>
 
         <ol className="border-t border-[#141414]/[0.10]">
-          {STUDIO_SERVICES.map((service, index) => (
-            <li
-              key={service.number}
-              className="group relative border-b border-[#141414]/[0.10]"
-            >
-              <Link
-                href="/work"
-                className="relative flex items-start gap-4 py-7 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 sm:items-center sm:gap-8 sm:py-9"
+          {STUDIO_SERVICES.map((service, index) => {
+            const active = hoveredIndex === index;
+            return (
+              <li
+                key={service.number}
+                onMouseEnter={() => setHoveredIndex(index)}
+                onMouseLeave={() => setHoveredIndex(null)}
+                className="group relative border-b border-[#141414]/[0.10]"
               >
-                <span className="font-display text-2xl text-[#141414]/50 transition-colors duration-300 group-hover:text-orange-700 group-focus-within:text-orange-700 sm:text-4xl">
-                  {service.number}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xl font-semibold tracking-tight text-[#141414] transition-colors duration-300 group-hover:text-orange-600 sm:text-3xl md:text-4xl">
-                    {service.title}
-                  </span>
-                  <span className="mt-2 block max-w-xl text-sm leading-relaxed text-[#5C5A55]">
-                    {service.description}
-                  </span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="relative hidden h-24 w-36 shrink-0 overflow-hidden rounded-xl border border-[#141414]/[0.10] opacity-0 transition-all duration-500 group-focus-within:opacity-100 group-hover:opacity-100 lg:block"
+                <Link
+                  href="/work"
+                  onFocus={() => setHoveredIndex(index)}
+                  onBlur={() => setHoveredIndex(null)}
+                  className="relative flex items-start gap-4 py-7 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 sm:items-center sm:gap-8 sm:py-9"
                 >
-                  <Image
-                    src={(projects[index] ?? projects[0]).image}
-                    alt=""
-                    fill
-                    sizes="144px"
-                    className="object-cover"
+                  {/* Soft row background highlight on hover */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "pointer-events-none absolute inset-y-2 -inset-x-3 rounded-2xl bg-[#ECEAE3]/75 transition-all duration-300 ease-out sm:-inset-x-5",
+                      active ? "scale-100 opacity-100" : "scale-95 opacity-0",
+                    )}
                   />
-                </span>
-                <ArrowUpRight
-                  aria-hidden="true"
-                  className="size-5 shrink-0 text-[#141414]/40 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-orange-600"
-                />
-              </Link>
-            </li>
-          ))}
+
+                  <span
+                    className={cn(
+                      "relative z-10 font-display text-2xl transition-colors duration-300 sm:text-4xl",
+                      active ? "text-orange-700" : "text-[#141414]/50",
+                    )}
+                  >
+                    {service.number}
+                  </span>
+                  <span className="relative z-10 min-w-0 flex-1">
+                    <span className="inline-flex items-center gap-2.5">
+                      <span className="relative text-xl font-semibold tracking-tight text-[#141414] transition-colors duration-300 group-hover:text-orange-600 sm:text-3xl md:text-4xl">
+                        {service.title}
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "absolute -bottom-0.5 left-0 h-px bg-orange-600 transition-all duration-300 ease-out",
+                            active ? "w-full" : "w-0",
+                          )}
+                        />
+                      </span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className={cn(
+                          "size-5 shrink-0 text-orange-600 transition-all duration-300 ease-out",
+                          active
+                            ? "translate-x-0 translate-y-0 opacity-100"
+                            : "-translate-x-2 translate-y-2 opacity-0",
+                        )}
+                      />
+                    </span>
+                    <span
+                      className={cn(
+                        "mt-2 block max-w-xl text-sm leading-relaxed transition-colors duration-300",
+                        active ? "text-[#141414]/75" : "text-[#5C5A55]",
+                      )}
+                    >
+                      {service.description}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>
@@ -508,171 +607,25 @@ function ServicesSection() {
 /*  4. WORK (id="work") — Continuous scroll flow                         */
 /* ───────────────────────────────────────────────────────────────────── */
 
-function ProjectRow({ project, index }: { project: Project; index: number }) {
-  return (
-    <motion.article
-      initial={{ y: 36 }}
-      whileInView={{ y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative border-t border-[#141414]/[0.10] py-10 first:border-t-0 sm:py-14"
-    >
-      <Link
-        href={`/work/${project.slug}`}
-        aria-label={`View case study: ${project.title}`}
-        className="grid items-center gap-7 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 sm:gap-10 lg:grid-cols-2 lg:gap-16"
-      >
-        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border-0 bg-[#ECEAE3] shadow-none">
-          <Image
-            src={project.image}
-            alt={`${project.title} — ${project.category} project by Miux Studio`}
-            fill
-            loading="lazy"
-            sizes="(max-width: 1024px) 100vw, 520px"
-            className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]"
-          />
-          <span className="absolute left-4 top-4 z-20 rounded-full border border-white/[0.2] bg-black/50 px-3 py-1 font-display text-sm tabular-nums text-white backdrop-blur-md">
-            {String(index + 1).padStart(2, "0")}
-          </span>
-        </div>
-        <div>
-          <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-orange-600">
-            {project.category}
-          </span>
-          <h3 className="mt-3 text-2xl font-semibold tracking-tight text-[#141414] sm:text-4xl">
-            {project.title}
-          </h3>
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#5C5A55] sm:text-base">
-            {project.description}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {project.services.map((service) => (
-              <span
-                key={service}
-                className="rounded-full border border-[#141414]/[0.10] bg-white/75 px-3 py-1 text-[11px] text-[#5C5A55]"
-              >
-                {service}
-              </span>
-            ))}
-          </div>
-          <span className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#141414]">
-            View case study
-            <ArrowUpRight aria-hidden="true" className="size-4" />
-          </span>
-        </div>
-      </Link>
-    </motion.article>
-  );
-}
-
-/* One card in the stacked deck: pins in place, the next card slides over it. */
-function StickyProjectCard({
-  project,
-  index,
-  total,
-}: {
-  project: Project;
-  index: number;
-  total: number;
-}) {
-  return (
-    <div
-      className="sticky"
-      style={{ top: `calc(5.5rem + ${index * 14}px)`, zIndex: index + 1 }}
-    >
-      <div className="pb-[11vh]">
-        <motion.article
-          initial={{ opacity: 0.55, y: 56, scale: 0.97 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, margin: "-10%" }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="group relative h-[66svh] min-h-[440px] max-h-[560px] overflow-hidden rounded-[28px] border-0 bg-[#181818] shadow-none sm:h-[64vh] sm:min-h-[520px] sm:max-h-[660px]"
-        >
-          <Image
-            src={project.image}
-            alt={`${project.title} — ${project.category} project by Miux Studio`}
-            fill
-            loading="lazy"
-            sizes="(max-width: 1180px) 100vw, 1180px"
-            className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/50 to-[#0A0A0A]/10"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-3/4 bg-gradient-to-r from-[#0A0A0A]/80 via-[#0A0A0A]/25 to-transparent"
-          />
-          <ProgressiveBlur
-            direction="bottom"
-            blurLayers={8}
-            blurIntensity={0.5}
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 rounded-b-[28px]"
-          />
-
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-5 sm:p-7">
-            <span className="rounded-full border border-white/[0.18] bg-black/45 px-3 py-1 font-display text-sm tabular-nums text-white backdrop-blur-md">
-              {String(index + 1).padStart(2, "0")} /{" "}
-              {String(total).padStart(2, "0")}
-            </span>
-            <span className="rounded-full border border-orange-300/25 bg-orange-950/35 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-orange-200 backdrop-blur-md sm:text-[11px]">
-              {project.category}
-            </span>
-          </div>
-
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-5 sm:p-8 md:p-10">
-            <div className="max-w-2xl">
-              <h3 className="text-[26px] font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">
-                {project.title}
-              </h3>
-              <p className="mt-3 line-clamp-2 max-w-xl text-sm leading-relaxed text-[#C7C7C7] sm:mt-4 sm:line-clamp-3 sm:text-base">
-                {project.description}
-              </p>
-              <div className="mt-4 hidden flex-wrap gap-2 sm:mt-5 sm:flex">
-                {project.services.map((service) => (
-                  <span
-                    key={service}
-                    className="rounded-full border border-white/[0.14] bg-black/30 px-3 py-1 text-[11px] text-[#D4D4D4] backdrop-blur-md"
-                  >
-                    {service}
-                  </span>
-                ))}
-              </div>
-              <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/[0.2] bg-white/10 px-4 py-2 text-[13px] font-semibold text-white backdrop-blur-md sm:mt-6 sm:text-sm">
-                View case study
-                <ArrowUpRight
-                  aria-hidden="true"
-                  className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
-              </span>
-            </div>
-          </div>
-
-          <Link
-            href={`/work/${project.slug}`}
-            aria-label={`View case study: ${project.title}`}
-            className="absolute inset-0 z-10 rounded-[28px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400"
-          >
-            <span className="sr-only">{project.title}</span>
-          </Link>
-        </motion.article>
-      </div>
-    </div>
-  );
-}
+const DECK_ACCENTS = ["#EA580C", "#1F57C3", "#7A1C1C", "#1D6B45"] as const;
 
 function Work() {
-  const displayedProjects = projects.slice(0, 4);
-  const prefersReducedMotion = usePrefersReducedMotion();
+  const deckProjects: DeckProject[] = projects.slice(0, 4).map((project, idx) => ({
+    name: project.title,
+    summary: project.description,
+    url: `/work/${project.slug}`,
+    display: project.category,
+    image: project.image,
+    accent: DECK_ACCENTS[idx % DECK_ACCENTS.length],
+  }));
 
   return (
     <section
       id="work"
       aria-label="Selected work"
-      className="relative scroll-mt-24 bg-[#F6F5F0] px-5 pb-4 pt-14 sm:scroll-mt-28 sm:pt-16"
+      className="relative scroll-mt-24 bg-[#F6F5F0] pb-4 pt-14 sm:scroll-mt-28 sm:pt-16"
     >
-      <div className="relative z-10 mx-auto mb-10 flex w-full max-w-[1180px] flex-col items-start gap-4 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
+      <div className="relative z-10 mx-auto mb-10 flex w-full max-w-[1180px] flex-col items-center gap-4 px-5 text-center sm:mb-14">
         <div>
           <span className="font-display text-sm italic text-orange-700">
             01 — Selected
@@ -696,24 +649,7 @@ function Work() {
         </Link>
       </div>
 
-      {prefersReducedMotion ? (
-        <div className="relative z-10 mx-auto w-full max-w-[1100px]">
-          {displayedProjects.map((project, idx) => (
-            <ProjectRow key={project.id} project={project} index={idx} />
-          ))}
-        </div>
-      ) : (
-        <div className="relative z-10 mx-auto w-full max-w-[1180px]">
-          {displayedProjects.map((project, idx) => (
-            <StickyProjectCard
-              key={project.id}
-              project={project}
-              index={idx}
-              total={displayedProjects.length}
-            />
-          ))}
-        </div>
-      )}
+      <ProjectDeck projects={deckProjects} ground="#F6F5F0" />
 
       <div className="relative z-10 mx-auto flex max-w-[1180px] justify-center pt-4 pb-12 sm:pt-6">
         <Link
@@ -864,25 +800,32 @@ function Stats() {
 
 function FinalCTA() {
   return (
-    <GlassPrismHero
+    <section
       id="final-cta"
       aria-label="Let’s talk about your project"
-      headline="Let’s Talk About Your Project"
-      accent="#EA580C"
-      fontWeight={600}
-      scrollRotate={false}
-      scrollHint={false}
-      className="scroll-mt-24 sm:scroll-mt-28"
-      description="A focused 45-minute call to see if we’re a good fit. No pressure. Just clarity."
-      actions={
-        <BookACallButton
-          href="/meeting"
-          ariaLabel="Book a 45-minute discovery call with Miux Studio"
-          title="Book a 45-min call with Miux Studio"
-          className="w-full max-w-[280px] sm:w-auto"
-        />
-      }
-    />
+      className="relative flex min-h-[520px] w-full scroll-mt-24 items-center justify-center px-5 py-24 text-[#141414] sm:min-h-[600px] sm:scroll-mt-28 sm:py-32"
+    >
+      <div className="pointer-events-none relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
+        <BlurRevealTitle
+          as="h2"
+          className="text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.05em] text-[#141414] sm:text-5xl md:text-6xl"
+        >
+          Let’s Talk About Your Project
+        </BlurRevealTitle>
+        <p className="mt-4 max-w-md text-pretty text-sm leading-relaxed text-[#5C5A55] sm:text-base">
+          A focused 45-minute call to see if we’re a good fit. No pressure. Just
+          clarity.
+        </p>
+        <div className="pointer-events-auto mt-8 flex w-full justify-center">
+          <BookACallButton
+            href="/meeting"
+            ariaLabel="Book a 45-minute discovery call with Miux Studio"
+            title="Book a 45-min call with Miux Studio"
+            className="w-full max-w-[280px] sm:w-auto"
+          />
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -958,9 +901,38 @@ export default function HomeContent({
         <Pricing plans={cmsPlans} />
         <Testimonials items={cmsTestimonials} />
         <FAQs items={faqs} />
-        <FinalCTA />
       </main>
-      <Footer />
+      <div className="relative w-full overflow-hidden bg-[#F6F5F0]">
+        <Grainient
+          className="z-0"
+          colors={["#ffffff", "#ffe8da", "#ffd4a7", "#f97316", "#ffe8da"]}
+          angle={55}
+          flow={0.8}
+          silk={0.66}
+          grainAmount={0.08}
+          type="radial"
+          bands={1}
+          softness={1}
+          scale={1}
+          speed={1.1}
+          grainSize={1.2}
+          grainAnimated
+          contrast={1.06}
+          saturation={1}
+          variation={0}
+          interactive
+          stir={0.9}
+          clickSwirl
+          intro
+          lightMode={false}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-24 bg-gradient-to-b from-[#F6F5F0] to-transparent"
+        />
+        <FinalCTA />
+        <Footer transparent />
+      </div>
 
       {/* Sticky half-moon shape rounded blur: hidden on Hero section, active while scrolling below */}
       <StickyHalfMoonBlur />

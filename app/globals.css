@@ -146,6 +146,14 @@ html.lenis body, html.lenis-smooth body {
   pointer-events: none;
 }
 
+html.miux-preload-pending::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: #000000;
+}
+
 body {
   margin: 0;
   background-color: #F6F5F0;

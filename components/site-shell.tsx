@@ -578,7 +578,7 @@ const SOCIAL_ICON_BY_LABEL: Record<string, PrismSilkSocialIcon> = {
   Facebook: "facebook",
 };
 
-export function Footer() {
+export function Footer({ transparent = false }: { transparent?: boolean } = {}) {
   const cms = useCms();
   const socials = (cms.social.length ? cms.social : SOCIAL_LINKS).flatMap(({ label, href }) => {
     const icon = SOCIAL_ICON_BY_LABEL[label];
@@ -590,6 +590,11 @@ export function Footer() {
       id="site-footer"
       name="Miux Studio"
       brandHref="/"
+      className={
+        transparent
+          ? "!bg-transparent [&_.psf-canvas]:hidden [&_.psf-fallback]:hidden"
+          : undefined
+      }
       logo={
         <Image
           src="/logo.png"
@@ -607,7 +612,7 @@ export function Footer() {
       columns={FOOTER_COLUMNS}
       socials={socials}
       copyright={`© ${SITE.founded}–${new Date().getFullYear()} ${SITE.name.toUpperCase()}. All rights reserved.`}
-      credit={{ label: "Miux Studio", href: "/" }}
+      credit={null}
       preset="ember"
       palette={{
         paperTop: "#F6F5F0",

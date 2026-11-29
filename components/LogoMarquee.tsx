@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { ProgressiveBlur } from "@/components/ProgressiveBlur";
+import { GradientASCII } from "@/components/ui/gradient-ascii";
 
 export interface CompanyLogoItem {
   name: string;
@@ -82,6 +83,7 @@ export function CompanyCardMarquee({
   speed?: number;
 }) {
   const [hovered, setHovered] = React.useState(false);
+  const [touchedLogo, setTouchedLogo] = React.useState<string | null>(null);
   const [reducedMotion, setReducedMotion] = React.useState(false);
 
   const sectionRef = React.useRef<HTMLElement | null>(null);
@@ -233,17 +235,36 @@ export function CompanyCardMarquee({
       ref={sectionRef}
       aria-label="Brands our team has worked with"
       className={cn(
-        "relative w-full overflow-hidden bg-[#F6F5F0] py-8 sm:py-12 select-none",
+        "relative flex min-h-[200px] w-full items-center overflow-hidden bg-[#F6F5F0] py-12 sm:min-h-[260px] sm:py-16 select-none",
         className
       )}
     >
-      <div className="mb-6 flex items-center justify-center">
-        <p className="text-center text-[11px] uppercase tracking-[0.25em] text-[#5C5A55]">
-          Brands our team has worked with
-        </p>
+      {/* GradientASCII WebGL background canvas */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <GradientASCII
+          colors={["#f97316", "#ff9446", "#ff9446"]}
+          shape="pinch"
+          characters=" .:-=+*#%@"
+          cellSize={16}
+          density={0.5}
+          glyphOpacity={0.75}
+          gradientOpacity={0.95}
+          glow={0.5}
+          depthOfField={0.85}
+          flicker={0.3}
+          softness={0.85}
+          flow={0.65}
+          speed={0.65}
+          grain={0.09}
+          variation={5}
+          lightMode
+        />
+        <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#F6F5F0] to-transparent sm:h-14" />
+        <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#F6F5F0] to-transparent sm:h-14" />
       </div>
-      <div className="relative mx-auto max-w-[1280px] overflow-hidden">
-        {/* Left endpoint progressive blur + off-white fade */}
+
+      <div className="relative z-10 mx-auto w-full max-w-[1280px] overflow-hidden">
+        {/* Left endpoint progressive blur (pure blur over orange, no white fill) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 z-20 w-16 sm:w-28 md:w-40"
@@ -251,13 +272,12 @@ export function CompanyCardMarquee({
           <ProgressiveBlur
             direction="left"
             blurLayers={7}
-            blurIntensity={0.75}
+            blurIntensity={0.85}
             className="absolute inset-0 h-full w-full"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#F6F5F0] via-[#F6F5F0]/85 to-transparent" />
         </div>
 
-        {/* Right endpoint progressive blur + off-white fade */}
+        {/* Right endpoint progressive blur (pure blur over orange, no white fill) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 right-0 z-20 w-16 sm:w-28 md:w-40"
@@ -265,17 +285,19 @@ export function CompanyCardMarquee({
           <ProgressiveBlur
             direction="right"
             blurLayers={7}
-            blurIntensity={0.75}
+            blurIntensity={0.85}
             className="absolute inset-0 h-full w-full"
           />
-          <div className="absolute inset-0 bg-gradient-to-l from-[#F6F5F0] via-[#F6F5F0]/85 to-transparent" />
         </div>
 
-        {/* Continuous Left-to-Right Loop Track with smooth slow pause */}
+        {/* Continuous Left-to-Right Loop Track with masked edge fade */}
         <div
-          className="relative flex overflow-hidden py-3"
+          className="relative flex overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
           onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
+          onMouseLeave={() => {
+            setHovered(false);
+            setTouchedLogo(null);
+          }}
         >
           <div
             ref={trackRef}
@@ -288,24 +310,32 @@ export function CompanyCardMarquee({
                 aria-hidden={setIndex === 1 ? "true" : undefined}
                 className="flex items-center gap-12 sm:gap-16 md:gap-20 pr-12 sm:pr-16 md:pr-20 shrink-0"
               >
-                {logos.map((logo, idx) => (
-                  <div
-                    key={`${logo.name}-${setIndex}-${idx}`}
-                    className="flex items-center justify-center shrink-0 opacity-70 transition-opacity duration-300 hover:opacity-100"
-                  >
-                    <Image
-                      src={logo.src}
-                      alt={setIndex === 0 ? logo.name : ""}
-                      width={logo.width}
-                      height={logo.height}
-                      loading="lazy"
-                      className={cn(
-                        "w-auto object-contain select-none brightness-0",
-                        logo.className || "h-6 sm:h-7"
-                      )}
-                    />
-                  </div>
-                ))}
+                {logos.map((logo, idx) => {
+                  const itemKey = `${logo.name}-${setIndex}-${idx}`;
+                  const isTouched = touchedLogo === itemKey;
+                  return (
+                    <div
+                      key={itemKey}
+                      onTouchStart={() => setTouchedLogo(itemKey)}
+                      onTouchEnd={() => setTouchedLogo(null)}
+                      onTouchCancel={() => setTouchedLogo(null)}
+                      className="group flex shrink-0 cursor-pointer items-center justify-center opacity-90 transition-opacity duration-500 ease-out hover:opacity-100"
+                    >
+                      <Image
+                        src={logo.src}
+                        alt={setIndex === 0 ? logo.name : ""}
+                        width={logo.width}
+                        height={logo.height}
+                        loading="lazy"
+                        className={cn(
+                          "w-auto object-contain select-none brightness-0 transition-[filter,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:invert-0 group-active:invert-0",
+                          isTouched ? "invert-0" : "invert",
+                          logo.className || "h-6 sm:h-7"
+                        )}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             ))}
           </div>
