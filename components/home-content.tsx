@@ -1,7 +1,7 @@
 "use client";
 
 import { BookACallButton } from "@/components/ui/book-a-call-button";
-import { Grainient } from "@/components/ui/grainient";
+import { InteractiveGrid } from "@/components/ui/interactive-grid";
 import { ProjectDeck, type DeckProject } from "@/components/ui/project-deck";
 import { CompanyCardMarquee } from "@/components/LogoMarquee";
 import { Footer, Navbar } from "@/components/site-shell";
@@ -803,8 +803,17 @@ function FinalCTA() {
     <section
       id="final-cta"
       aria-label="Let’s talk about your project"
-      className="relative flex min-h-[520px] w-full scroll-mt-24 items-center justify-center px-5 py-24 text-[#141414] sm:min-h-[600px] sm:scroll-mt-28 sm:py-32"
+      className="relative flex min-h-[440px] w-full scroll-mt-24 items-center justify-center overflow-hidden border-b border-[#141414]/12 bg-[#F6F5F0] px-5 py-20 text-[#141414] sm:min-h-[560px] sm:scroll-mt-28 sm:py-28"
     >
+      <InteractiveGrid cellSize={44} className="text-[#f97316]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-32 bg-gradient-to-b from-[#F6F5F0] via-[#F6F5F0]/80 to-transparent sm:h-40"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-24 bg-gradient-to-t from-[#F6F5F0] to-transparent"
+      />
       <div className="pointer-events-none relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
         <BlurRevealTitle
           as="h2"
@@ -901,38 +910,9 @@ export default function HomeContent({
         <Pricing plans={cmsPlans} />
         <Testimonials items={cmsTestimonials} />
         <FAQs items={faqs} />
-      </main>
-      <div className="relative w-full overflow-hidden bg-[#F6F5F0]">
-        <Grainient
-          className="z-0"
-          colors={["#ffffff", "#ffe8da", "#ffd4a7", "#f97316", "#ffe8da"]}
-          angle={55}
-          flow={0.8}
-          silk={0.66}
-          grainAmount={0.08}
-          type="radial"
-          bands={1}
-          softness={1}
-          scale={1}
-          speed={1.1}
-          grainSize={1.2}
-          grainAnimated
-          contrast={1.06}
-          saturation={1}
-          variation={0}
-          interactive
-          stir={0.9}
-          clickSwirl
-          intro
-          lightMode={false}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-24 bg-gradient-to-b from-[#F6F5F0] to-transparent"
-        />
         <FinalCTA />
-        <Footer transparent />
-      </div>
+      </main>
+      <Footer />
 
       {/* Sticky half-moon shape rounded blur: hidden on Hero section, active while scrolling below */}
       <StickyHalfMoonBlur />
