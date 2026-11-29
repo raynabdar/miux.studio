@@ -5,15 +5,13 @@ import { GlassPrismHero } from "@/components/ui/glass-prism-hero";
 import { CompanyCardMarquee } from "@/components/LogoMarquee";
 import { ProgressiveBlur } from "@/components/ProgressiveBlur";
 import { Footer, Navbar } from "@/components/site-shell";
-import { Visual3 } from "@/components/ui/animated-card-chart";
-import { Visual2 } from "@/components/ui/animated-card-diagram";
+import { ShaderBackground } from "@/components/ui/shader-background";
 import { BlurRevealTitle } from "@/components/ui/blur-reveal-title";
+import { BentoFeatures } from "@/components/ui/bento-features";
 import { CareersValues } from "@/components/ui/careers-values";
 import FAQs from "@/components/ui/faqs-component";
-import { FluxPay } from "@/components/ui/fluxpay";
 import { TypedChars, TypewriterSegments, WordStagger } from "@/components/ui/hero-type";
 import Pricing from "@/components/ui/pricing";
-import ProgressMetricCard from "@/components/ui/progress-metric-card";
 import { ShinyButton } from "@/components/ui/shiny-button";
 import ItalicSweepScrollText from "@/components/ui/italic-sweep-scroll-text";
 import Testimonials from "@/components/ui/testimonial";
@@ -22,17 +20,11 @@ import { testimonials, type TestimonialItem } from "@/lib/testimonials";
 import type { PublicPlan, PublicTestimonial } from "@/lib/cms/defaults";
 import { cn } from "@/lib/utils";
 import { useSkipMountAnimation } from "@/lib/use-skip-mount-animation";
-import {
-  motion,
-  useInView,
-  useScroll,
-  useTransform,
-  type Variants,
-} from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 /* Hydration-safe: framer-motion's useReducedMotion() returns the live value on
    the first client render, which picks different Work markup than the server
@@ -53,16 +45,7 @@ function usePrefersReducedMotion() {
   );
 }
 
-/* ── Animation variants ─────────────────────────────────────────────── */
-
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 32 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] as const },
-  },
-};
+/* ── Helpers ────────────────────────────────────────────────────────── */
 
 function initialsOf(name: string) {
   return name
@@ -132,211 +115,234 @@ function Hero() {
     <section
       id="home"
       aria-label="Websites for Brands and Digital Businesses"
-      className="relative w-full bg-[#0B0B0C] px-2 pt-2 pb-0 sm:px-3 sm:pt-3 lg:px-4"
+      className="relative w-full overflow-hidden bg-[#F6F5F0] text-[#141414]"
     >
-      <FluxPay
-        stats={HERO_STATS}
-        className="min-h-[calc(100svh-1rem)] sm:min-h-[calc(100svh-1.5rem)]"
-      >
-        <div className="flex w-full max-w-[920px] flex-col items-center text-center">
-          {/* Founder Avatars Pill — matching Navbar liquid glass */}
-          <motion.div
-            initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.08 }}
-            className="mb-5 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mb-6"
-          >
-            <Link
-              href="/startups"
-              className="group relative inline-flex w-max flex-row flex-nowrap items-center justify-center gap-2 overflow-hidden rounded-full border border-[#F6F5F0]/[0.14] bg-white/[0.06] px-2.5 py-1.5 backdrop-blur-xl transition-all duration-300 ease-out hover:border-orange-400/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 sm:gap-3.5 sm:px-4 sm:py-2"
-              style={{
-                boxShadow:
-                  "0 8px 30px -18px rgba(0, 0, 0, 0.7), inset 0 1px 1px 0 rgba(246, 245, 240, 0.14)",
-              }}
-            >
-              <span
-                className="relative z-10 flex shrink-0 -space-x-1.5"
-                aria-hidden="true"
-              >
-                {FOUNDER_AVATARS.map((person, index) => (
-                  <span
-                    key={person.id}
-                    className={cn(
-                      "relative grid size-5 place-items-center overflow-hidden rounded-full border-2 border-[#0B0B0C] text-[8px] font-semibold text-white transition-transform duration-300 ease-out hover:z-10 hover:scale-110 sm:size-8 sm:text-[10px]",
-                      index % 2 === 0
-                        ? "bg-gradient-to-br from-orange-500 to-amber-600"
-                        : "bg-gradient-to-br from-[#2E2D2A] to-[#141414]",
-                    )}
-                    style={{
-                      zIndex: FOUNDER_AVATARS.length - index,
-                      animation: animateEntrance
-                        ? `hero-pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) ${(0.26 + index * 0.06).toFixed(3)}s backwards`
-                        : undefined,
-                    }}
-                  >
-                    {initialsOf(person.name)}
-                  </span>
-                ))}
-              </span>
-              <span className="relative z-10 flex shrink-0 flex-nowrap items-center justify-center gap-x-1.5 whitespace-nowrap text-[9px] font-medium text-[#F6F5F0] min-[390px]:text-[10px] sm:gap-x-2 sm:text-sm">
-                <span className="font-semibold tracking-tight">
-                  Trusted by {STATS.founders}+ startups and businesses
-                </span>
-                <span
-                  className="ml-0.5 inline-flex shrink-0 items-center text-[9px] text-orange-400 sm:text-xs"
-                  aria-label="Rated 5 out of 5 stars"
-                >
-                  ★★★★★
-                </span>
-              </span>
-            </Link>
-          </motion.div>
-
-          {/* Live availability — sits directly beneath the Startups & Founders pill */}
-          <motion.div
-            initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.65,
-              delay: 0.16,
-              ease: [0.16, 1, 0.3, 1] as const,
-            }}
-            className="mb-7 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs select-none text-[#A8A29E] sm:mb-9"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-500 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-orange-600" />
-            </span>
-            <span className="min-w-0">
-              <TypewriterSegments
-                animate={animateEntrance}
-                startDelayMs={300}
-                charSpeedMs={24}
-                segments={[
-                  { text: "Taking new projects for " },
-                  {
-                    text: `'${currentMonth}'`,
-                    className: "font-semibold text-[#F6F5F0]",
-                  },
-                ]}
-              />
-            </span>
-          </motion.div>
-
-          {/* SEO-Optimized Hero Heading. Padding + matching negative margin
-              enlarge the clip box so tight leading and negative tracking never
-              shave glyph edges. */}
-          <div className="-my-2 max-w-5xl overflow-hidden px-2 py-3 sm:px-4 lg:-my-4 lg:py-5">
-            <motion.h1
-              initial={skipEntrance || reduceMotion ? false : { y: 24, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{
-                duration: 0.75,
-                ease: [0.16, 1, 0.3, 1] as const,
-              }}
-              className="text-balance text-[38px] leading-[0.98] font-semibold tracking-[-0.05em] sm:text-6xl md:text-7xl lg:text-[90px] lg:leading-[0.94]"
-            >
-              <span className="sr-only">
-                Websites for Brands &amp; Digital Businesses
-              </span>
-              <span aria-hidden="true" className="block text-[#F6F5F0]">
-                <TypedChars
-                  text="Websites for Brands"
-                  animate={animateEntrance}
-                  delay={0.12}
-                  stagger={0.024}
-                />
-              </span>
-              <motion.span
-                aria-hidden="true"
-                initial={
-                  animateEntrance
-                    ? { opacity: 0, y: 14, filter: "blur(10px)" }
-                    : false
-                }
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{
-                  duration: 0.8,
-                  delay: 0.46,
-                  ease: [0.16, 1, 0.3, 1] as const,
-                }}
-                className="block bg-[linear-gradient(96deg,#F6F5F0_0%,#FDBA74_30%,#F97316_62%,#C2410C_100%)] bg-clip-text pb-2 text-transparent"
-              >
-                &amp; Digital Businesses
-              </motion.span>
-            </motion.h1>
-          </div>
-
-          {/* Subtitle */}
-          <motion.p
-            initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.14 }}
-            className="mt-4 max-w-xl px-2 text-sm font-normal leading-relaxed text-[#C7C2B8] sm:mt-5 sm:text-lg md:text-xl"
-          >
-            <WordStagger
-              text="Get a website or custom business website that fulfils your goals and drives sales."
-              animate={animateEntrance}
-              delay={0.92}
-              stagger={0.028}
-            />
-          </motion.p>
-
-          {/* Action Button */}
-          <motion.div
-            initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.65,
-              delay: 0.2,
-              ease: [0.16, 1, 0.3, 1] as const,
-            }}
-            className="mt-7 flex w-full flex-col items-center justify-center gap-3.5 sm:mt-8 sm:w-auto sm:flex-row"
-          >
-            <ShinyButton
-              href="/meeting"
-              label="Book a 45-min call"
-              fillColor="#F97316"
-              labelColor="#141414"
-              aria-label="Book a 45-min call — 45-minute discovery call with Miux Studio"
-              title="Schedule a consultation call with Miux Studio"
-              className="group w-full max-w-[280px] shadow-[0_18px_44px_-18px_rgba(249,115,22,0.65)] sm:w-auto"
-            >
-              <span className="inline-flex items-center gap-2 text-[#141414]">
-                <span>Book a 45-min call</span>
-                <ArrowUpRight
-                  className="size-[18px] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </span>
-            </ShinyButton>
-          </motion.div>
-
-          {/* Studio location & live Dhaka time — placed after Hero CTA */}
-          <motion.div
-            initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.6,
-              delay: 0.26,
-              ease: [0.16, 1, 0.3, 1] as const,
-            }}
-            className="mt-4 inline-flex items-center justify-center gap-2 text-xs font-medium text-[#A8A29E] select-none"
-          >
-            <span>Dhaka</span>
-            <span aria-hidden="true" className="text-[#F6F5F0]/30">
-              ·
-            </span>
-            <StudioClock />
-          </motion.div>
-        </div>
-      </FluxPay>
-
-      {/* Dark-to-cream bridge so the hero dissolves into the next section. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <ShaderBackground className="absolute inset-0" />
+      </div>
+      {/* Keeps the copy field calm over the moving colour. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none -mx-2 h-16 bg-[linear-gradient(180deg,#0B0B0C_0%,#0B0B0C_26%,#F6F5F0_100%)] sm:-mx-3 sm:h-24 lg:-mx-4"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(246,245,240,0.82)_0%,rgba(246,245,240,0.54)_46%,rgba(246,245,240,0.06)_100%)]"
       />
+
+      <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1150px] flex-col px-4 pt-24 pb-6 sm:px-6 sm:pt-28 sm:pb-8 lg:px-8">
+        <div className="flex flex-1 flex-col items-center justify-center py-8 sm:py-12">
+          <div className="flex w-full max-w-[920px] flex-col items-center text-center">
+            {/* Founder Avatars Pill — matching Navbar liquid glass */}
+            <motion.div
+              initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.08 }}
+              className="mb-5 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mb-6"
+            >
+              <Link
+                href="/startups"
+                className="group relative inline-flex w-max flex-row flex-nowrap items-center justify-center gap-2 overflow-hidden rounded-full border border-[#141414]/10 bg-white/55 px-2.5 py-1.5 backdrop-blur-xl transition-all duration-300 ease-out hover:border-orange-500/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:gap-3.5 sm:px-4 sm:py-2"
+                style={{
+                  boxShadow:
+                    "0 12px 32px -24px rgba(20, 20, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
+                }}
+              >
+                <span
+                  className="relative z-10 flex shrink-0 -space-x-1.5"
+                  aria-hidden="true"
+                >
+                  {FOUNDER_AVATARS.map((person, index) => (
+                    <span
+                      key={person.id}
+                      className={cn(
+                        "relative grid size-5 place-items-center overflow-hidden rounded-full border-2 border-[#F6F5F0] text-[8px] font-semibold text-white transition-transform duration-300 ease-out hover:z-10 hover:scale-110 sm:size-8 sm:text-[10px]",
+                        index % 2 === 0
+                          ? "bg-gradient-to-br from-orange-500 to-amber-600"
+                          : "bg-gradient-to-br from-[#2E2D2A] to-[#141414]",
+                      )}
+                      style={{
+                        zIndex: FOUNDER_AVATARS.length - index,
+                        animation: animateEntrance
+                          ? `hero-pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) ${(0.26 + index * 0.06).toFixed(3)}s backwards`
+                          : undefined,
+                      }}
+                    >
+                      {initialsOf(person.name)}
+                    </span>
+                  ))}
+                </span>
+                <span className="relative z-10 flex shrink-0 flex-nowrap items-center justify-center gap-x-1.5 whitespace-nowrap text-[9px] font-medium text-[#141414] min-[390px]:text-[10px] sm:gap-x-2 sm:text-sm">
+                  <span className="font-semibold tracking-tight">
+                    Trusted by {STATS.founders}+ startups and businesses
+                  </span>
+                  <span
+                    className="ml-0.5 inline-flex shrink-0 items-center text-[9px] text-orange-600 sm:text-xs"
+                    aria-label="Rated 5 out of 5 stars"
+                  >
+                    ★★★★★
+                  </span>
+                </span>
+              </Link>
+            </motion.div>
+
+            {/* Live availability — sits directly beneath the Startups & Founders pill */}
+            <motion.div
+              initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.65,
+                delay: 0.16,
+                ease: [0.16, 1, 0.3, 1] as const,
+              }}
+              className="mb-7 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs select-none text-[#5C5A55] sm:mb-9"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-500 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-orange-600" />
+              </span>
+              <span className="min-w-0">
+                <TypewriterSegments
+                  animate={animateEntrance}
+                  startDelayMs={300}
+                  charSpeedMs={24}
+                  segments={[
+                    { text: "Taking new projects for " },
+                    {
+                      text: `'${currentMonth}'`,
+                      className: "font-semibold text-[#141414]",
+                    },
+                  ]}
+                />
+              </span>
+            </motion.div>
+
+            {/* SEO-Optimized Hero Heading. Padding + matching negative margin
+                enlarge the clip box so tight leading and negative tracking never
+                shave glyph edges. */}
+            <div className="-my-2 max-w-5xl overflow-hidden px-2 py-3 sm:px-4 lg:-my-4 lg:py-5">
+              <motion.h1
+                initial={skipEntrance || reduceMotion ? false : { y: 24, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{
+                  duration: 0.75,
+                  ease: [0.16, 1, 0.3, 1] as const,
+                }}
+                className="text-balance text-[38px] leading-[0.98] font-semibold tracking-[-0.05em] sm:text-6xl md:text-7xl lg:text-[90px] lg:leading-[0.94]"
+              >
+                <span className="sr-only">
+                  Websites for Brands &amp; Digital Businesses
+                </span>
+                <span aria-hidden="true" className="block text-[#141414]">
+                  <TypedChars
+                    text="Websites for Brands"
+                    animate={animateEntrance}
+                    delay={0.12}
+                    stagger={0.024}
+                  />
+                </span>
+                <motion.span
+                  aria-hidden="true"
+                  initial={
+                    animateEntrance
+                      ? { opacity: 0, y: 14, filter: "blur(10px)" }
+                      : false
+                  }
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{
+                    duration: 0.8,
+                    delay: 0.46,
+                    ease: [0.16, 1, 0.3, 1] as const,
+                  }}
+                  className="block bg-[linear-gradient(96deg,#141414_0%,#7C2D12_28%,#EA580C_62%,#C2410C_100%)] bg-clip-text pb-2 text-transparent"
+                >
+                  &amp; Digital Businesses
+                </motion.span>
+              </motion.h1>
+            </div>
+
+            {/* Subtitle */}
+            <motion.p
+              initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.14 }}
+              className="mt-4 max-w-xl px-2 text-sm font-normal leading-relaxed text-[#5C5A55] sm:mt-5 sm:text-lg md:text-xl"
+            >
+              <WordStagger
+                text="Get a website or custom business website that fulfils your goals and drives sales."
+                animate={animateEntrance}
+                delay={0.92}
+                stagger={0.028}
+              />
+            </motion.p>
+
+            {/* Action Button */}
+            <motion.div
+              initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.65,
+                delay: 0.2,
+                ease: [0.16, 1, 0.3, 1] as const,
+              }}
+              className="mt-7 flex w-full flex-col items-center justify-center gap-3.5 sm:mt-8 sm:w-auto sm:flex-row"
+            >
+              <ShinyButton
+                href="/meeting"
+                label="Book a 45-min call"
+                fillColor="#F97316"
+                labelColor="#141414"
+                aria-label="Book a 45-min call — 45-minute discovery call with Miux Studio"
+                title="Schedule a consultation call with Miux Studio"
+                className="group w-full max-w-[280px] shadow-[0_18px_44px_-18px_rgba(249,115,22,0.65)] sm:w-auto"
+              >
+                <span className="inline-flex items-center gap-2 text-[#141414]">
+                  <span>Book a 45-min call</span>
+                  <ArrowUpRight
+                    className="size-[18px] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </ShinyButton>
+            </motion.div>
+
+            {/* Studio location & live Dhaka time — placed after Hero CTA */}
+            <motion.div
+              initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.6,
+                delay: 0.26,
+                ease: [0.16, 1, 0.3, 1] as const,
+              }}
+              className="mt-4 inline-flex items-center justify-center gap-2 text-xs font-medium text-[#5C5A55] select-none"
+            >
+              <span>Dhaka</span>
+              <span aria-hidden="true" className="text-[#141414]/25">
+                ·
+              </span>
+              <StudioClock />
+            </motion.div>
+          </div>
+        </div>
+
+        <dl className="mx-auto w-full max-w-[760px] border-t border-[#141414]/10">
+          <div className="grid grid-cols-3">
+            {HERO_STATS.map((stat, index) => (
+              <div
+                key={stat.label}
+                className={cn(
+                  "flex flex-col items-center gap-1 px-2 py-4 text-center sm:py-5",
+                  index !== 0 && "border-l border-[#141414]/10",
+                )}
+              >
+                <dt className="order-2 text-[8px] font-medium uppercase tracking-[0.06em] text-[#5C5A55] sm:text-[10px] sm:tracking-[0.18em]">
+                  {stat.label}
+                </dt>
+                <dd className="order-1 text-xl font-semibold tracking-[-0.03em] text-[#141414] tabular-nums sm:text-2xl">
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </div>
+        </dl>
+      </div>
     </section>
   );
 }
@@ -353,7 +359,7 @@ function About() {
     <section
       id="about"
       aria-label="About Miux Studio"
-      className="relative scroll-mt-[-100svh] bg-[#F6F5F0]"
+      className="relative scroll-mt-[-100svh] bg-[#F6F5F0] py-14 sm:py-24"
     >
       <h2 className="sr-only">About Miux Studio</h2>
       <ItalicSweepScrollText
@@ -361,7 +367,29 @@ function About() {
         scrollLength="360svh"
         smoothing={0.24}
         blur={0.07}
-        className="[--ist-emphasis:#C2410C]"
+        className="[--ist-emphasis:#C2410C] max-sm:[--ist-track:auto] max-sm:[--ist-stage:auto] max-sm:[&_.ist-stage]:py-[14vh]"
+        footer={
+          <div
+            className="mt-7 flex items-center justify-center -space-x-2 sm:mt-9"
+            aria-label="Studio founders"
+          >
+            {FOUNDER_AVATARS.slice(0, 3).map((person, index) => (
+              <span
+                key={person.id}
+                title={person.name}
+                className={cn(
+                  "relative grid size-7 place-items-center overflow-hidden rounded-full border-2 border-[#F6F5F0] text-[10px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(20,20,20,0.32)] sm:size-8 sm:text-[11px]",
+                  index % 2 === 0
+                    ? "bg-gradient-to-br from-orange-500 to-amber-600"
+                    : "bg-gradient-to-br from-[#2E2D2A] to-[#141414]",
+                )}
+                style={{ zIndex: 3 - index }}
+              >
+                {initialsOf(person.name)}
+              </span>
+            ))}
+          </div>
+        }
       />
     </section>
   );
@@ -636,62 +664,14 @@ function StickyProjectCard({
 
 function Work() {
   const displayedProjects = projects.slice(0, 4);
-  const workRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: workRef,
-    offset: ["start end", "end start"],
-  });
-  const halfMoonOpacity = useTransform(
-    scrollYProgress,
-    [0.05, 0.24, 0.78, 0.98],
-    [0, 1, 0.95, 0],
-  );
-  const halfMoonBlurOpacity = useTransform(
-    scrollYProgress,
-    [0.52, 0.78, 0.96],
-    [0, 0.85, 1],
-  );
 
   return (
     <section
-      ref={workRef}
       id="work"
       aria-label="Selected work"
       className="relative scroll-mt-24 bg-[#F6F5F0] px-5 pb-4 pt-14 sm:scroll-mt-28 sm:pt-16"
     >
-      {/* Sticky half-moon orange shadow in the background behind the Work projects,
-          smoothly transitioning into progressive blur as you scroll further down */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-x-clip"
-      >
-        <div className="sticky top-[18vh] flex h-[72vh] w-full flex-col items-center justify-end">
-          <motion.div
-            style={{ opacity: halfMoonOpacity }}
-            className="relative h-40 w-[94%] max-w-[1160px] will-change-[opacity] sm:h-52"
-          >
-            {/* Half-moon orange shadow dome */}
-            <div className="absolute inset-x-0 bottom-0 h-full rounded-t-[100%] bg-[radial-gradient(ellipse_78%_92%_at_50%_100%,rgba(234,68,24,0.34)_0%,rgba(249,115,22,0.22)_42%,rgba(251,146,60,0.08)_72%,transparent_100%)] blur-2xl" />
-            <div className="absolute inset-x-10 bottom-0 h-28 rounded-t-[100%] bg-[radial-gradient(ellipse_62%_85%_at_50%_100%,rgba(220,38,38,0.20)_0%,rgba(249,115,22,0.14)_50%,transparent_100%)] blur-xl sm:inset-x-24 sm:h-36" />
-          </motion.div>
-
-          {/* Smooth progressive blur activating as you scroll longer through Work */}
-          <motion.div
-            style={{ opacity: halfMoonBlurOpacity }}
-            className="absolute inset-x-0 bottom-0 h-32 w-full will-change-[opacity] sm:h-40"
-          >
-            <ProgressiveBlur
-              direction="bottom"
-              blurLayers={6}
-              blurIntensity={0.65}
-              className="absolute inset-0 h-full w-full"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#F6F5F0]/50 to-[#F6F5F0]" />
-          </motion.div>
-        </div>
-      </div>
-
       <div className="relative z-10 mx-auto mb-10 flex w-full max-w-[1180px] flex-col items-start gap-4 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="font-display text-sm italic text-orange-700">
@@ -721,16 +701,6 @@ function Work() {
           {displayedProjects.map((project, idx) => (
             <ProjectRow key={project.id} project={project} index={idx} />
           ))}
-          <div aria-hidden="true" className="relative h-24 w-full pointer-events-none select-none overflow-visible">
-            <div className="absolute inset-x-4 -top-4 h-20 rounded-[100%] bg-[radial-gradient(ellipse_68%_72%_at_50%_18%,rgba(234,68,24,0.34)_0%,rgba(249,115,22,0.20)_40%,transparent_100%)] blur-2xl" />
-            <ProgressiveBlur
-              direction="bottom"
-              blurLayers={8}
-              blurIntensity={0.6}
-              className="absolute inset-0 h-full w-full"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#F6F5F0]/45 to-[#F6F5F0]" />
-          </div>
         </div>
       ) : (
         <div className="relative z-10 mx-auto w-full max-w-[1180px]">
@@ -742,32 +712,24 @@ function Work() {
               total={displayedProjects.length}
             />
           ))}
-          <div aria-hidden="true" className="relative -mt-[11vh] h-28 sm:h-36 w-full pointer-events-none select-none overflow-visible">
-            {/* Layered orange mesh glow at the end of the project stack, styled like a soft ambient drop shadow */}
-            <div className="absolute inset-x-4 sm:inset-x-10 -top-6 h-24 sm:h-32 rounded-[100%] bg-[radial-gradient(ellipse_68%_72%_at_50%_18%,rgba(234,68,24,0.38)_0%,rgba(249,115,22,0.24)_38%,rgba(251,146,60,0.10)_68%,transparent_100%)] blur-2xl" />
-            <div className="absolute inset-x-12 sm:inset-x-28 -top-3 h-16 sm:h-24 rounded-[100%] bg-[radial-gradient(ellipse_60%_70%_at_35%_25%,rgba(220,38,38,0.24)_0%,transparent_70%),radial-gradient(ellipse_60%_70%_at_68%_25%,rgba(251,146,60,0.28)_0%,transparent_70%)] blur-xl" />
-            {/* Smooth progressive blur dissolving cleanly into #F6F5F0 */}
-            <ProgressiveBlur
-              direction="bottom"
-              blurLayers={8}
-              blurIntensity={0.6}
-              className="absolute inset-0 h-full w-full"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#F6F5F0]/45 to-[#F6F5F0]" />
-          </div>
-          <div aria-hidden="true" className="h-[6vh]" />
         </div>
       )}
 
-      <div className="relative z-10 mx-auto flex max-w-[1180px] justify-center pt-8 pb-12 sm:pt-10">
+      <div className="relative z-10 mx-auto flex max-w-[1180px] justify-center pt-4 pb-12 sm:pt-6">
         <Link
           href="/work"
-          className="group inline-flex items-center gap-2.5 rounded-full border border-[#141414]/[0.14] bg-white/80 px-7 py-3.5 text-sm font-semibold text-[#141414] backdrop-blur-md transition-all duration-300 hover:border-orange-500/50 hover:bg-orange-500/10 hover:text-orange-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600"
+          className="group relative inline-flex items-center gap-1.5 py-1 text-sm font-medium text-[#5C5A55] transition-colors duration-300 ease-out hover:text-orange-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 sm:text-base"
         >
-          <span>View All Projects ({projects.length})</span>
+          <span className="relative">
+            View more
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-orange-600 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+            />
+          </span>
           <ArrowUpRight
             aria-hidden="true"
-            className="size-4 text-orange-600 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            className="size-4 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
           />
         </Link>
       </div>
@@ -863,207 +825,22 @@ function ApproachSection() {
           ))}
         </ol>
       </div>
-
-      {/* Studio values grid included as part of the Approach section, directly before Stats */}
-      <CareersValues as="div" />
     </section>
   );
 }
 
 /* ───────────────────────────────────────────────────────────────────── */
-/*  4.5 STATS (Impact Numbers with Animated Counters)                    */
+/*  4.5 STATS (Orange Bento Features)                                    */
 /* ───────────────────────────────────────────────────────────────────── */
-
-function AnimatedCounter({
-  value,
-  suffix = "",
-  duration = 2.2,
-}: {
-  value: number;
-  suffix?: string;
-  duration?: number;
-}) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
-
-  useEffect(() => {
-    if (!isInView) return;
-    let startTime: number | null = null;
-    let animationFrame: number;
-
-    const step = (timestamp: number) => {
-      if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / (duration * 1000), 1);
-      const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-      setCount(Math.floor(easeProgress * value));
-
-      if (progress < 1) {
-        animationFrame = requestAnimationFrame(step);
-      } else {
-        setCount(value);
-      }
-    };
-
-    animationFrame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(animationFrame);
-  }, [isInView, value, duration]);
-
-  return (
-    <span ref={ref} className="tabular-nums">
-      {count}
-      {suffix}
-    </span>
-  );
-}
-
-const DELIVERY_SERIES = [
-  { value: 8, date: "Dec 2025" },
-  { value: 10, date: "Jan 2026" },
-  { value: 9, date: "Feb 2026" },
-  { value: 11, date: "Mar 2026" },
-  { value: 12, date: "Apr 2026" },
-  { value: 10, date: "May 2026" },
-  { value: 13, date: "Jun 2026" },
-  { value: 14, date: "Jul 2026" },
-  { value: 12, date: "Aug 2026" },
-  { value: 15, date: "Sep 2026" },
-  { value: 17, date: "Oct 2026" },
-  { value: 19, date: "Nov 2026" },
-];
 
 function Stats() {
   return (
     <section
-      aria-label="Studio impact numbers"
-      className="relative bg-[#F6F5F0] py-16 sm:py-24 px-4 sm:px-5 overflow-hidden"
+      aria-label="Studio capabilities"
+      className="relative bg-[#F6F5F0] py-14 sm:py-22 px-3 sm:px-5 overflow-hidden"
     >
-      {/* Warm Ambient Glow */}
-      <div
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-        aria-hidden="true"
-      >
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[850px] h-[340px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(249,115,22,0.10)_0%,rgba(234,88,12,0.03)_45%,transparent_70%)] blur-[90px]" />
-      </div>
-
       <div className="relative z-10 mx-auto max-w-[1150px]">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            className="h-full md:col-span-2 lg:col-span-1"
-          >
-            <ProgressMetricCard
-              title="Projects delivered"
-              total={STATS.projects}
-              suffix="+"
-              delta="+18"
-              deltaLabel="vs last year"
-              percent="+18%"
-              trend="up"
-              accent="orange"
-              unit="projects"
-              data={DELIVERY_SERIES}
-              description="For ambitious APAC teams."
-              defaultView="curve"
-              size="sm"
-              showStats={false}
-              className="h-full"
-            />
-          </motion.div>
-
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ delay: 0.08 }}
-            className="h-full"
-          >
-            <div className="group relative flex h-full min-h-[272px] flex-col overflow-hidden rounded-[28px] border border-[#141414]/[0.10] bg-white/80 p-5 shadow-[0_20px_50px_-30px_rgba(20,20,20,0.12)] backdrop-blur-xl transition-colors duration-300 hover:border-orange-500/40 hover:bg-white sm:min-h-[310px] sm:p-6">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-16 -top-20 size-48 rounded-full bg-[radial-gradient(circle,rgba(249,115,22,0.14),transparent_70%)] blur-2xl"
-              />
-              <p className="relative text-[11px] font-semibold uppercase tracking-[0.22em] text-[#5C5A55]">
-                Industries served
-              </p>
-              <div className="relative mt-4 aspect-[356/180] w-full max-w-[420px] overflow-hidden self-center">
-                <Visual3
-                  mainColor="#f97316"
-                  secondaryColor="#ea580c"
-                  label="Industries served"
-                  hint="Across web, apps, and AI media."
-                />
-              </div>
-              <div className="relative mt-auto">
-                <h3 className="text-5xl font-medium leading-none tracking-[-0.05em] sm:text-6xl">
-                  <span className="bg-gradient-to-br from-[#141414] via-[#141414] to-orange-600 bg-clip-text text-transparent">
-                    <AnimatedCounter value={STATS.industries} suffix="+" />
-                  </span>
-                </h3>
-                <p className="mt-3 max-w-[15rem] text-sm leading-snug text-[#5C5A55]">
-                  Across web, apps, and AI media.
-                </p>
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ delay: 0.16 }}
-            className="h-full"
-          >
-            <div className="group relative flex h-full min-h-[272px] flex-col overflow-hidden rounded-[28px] border border-[#141414]/[0.10] bg-white/80 p-5 shadow-[0_20px_50px_-30px_rgba(20,20,20,0.12)] backdrop-blur-xl transition-colors duration-300 hover:border-orange-500/40 hover:bg-white sm:min-h-[310px] sm:p-6">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-16 -top-20 size-48 rounded-full bg-[radial-gradient(circle,rgba(249,115,22,0.14),transparent_70%)] blur-2xl"
-              />
-              <p className="relative text-[11px] font-semibold uppercase tracking-[0.22em] text-[#5C5A55]">
-                In-house delivery
-              </p>
-              <div className="relative mt-4 aspect-[356/180] w-full max-w-[420px] overflow-hidden self-center">
-                <Visual2
-                  mainColor="#f97316"
-                  secondaryColor="#ea580c"
-                  label="In-house delivery"
-                  hint="Designed and built by our own team."
-                  items={[
-                    { id: 1, translateX: "112", translateY: "46", text: "Brand" },
-                    { id: 2, translateX: "96", translateY: "-46", text: "Websites" },
-                    { id: 3, translateX: "118", translateY: "0", text: "Apps" },
-                    { id: 4, translateX: "-118", translateY: "0", text: "AI media" },
-                    { id: 5, translateX: "-96", translateY: "46", text: "SEO" },
-                    { id: 6, translateX: "-96", translateY: "-46", text: "Support" },
-                  ]}
-                />
-              </div>
-              <div className="relative mt-auto">
-                <h3 className="text-5xl font-medium leading-none tracking-[-0.05em] sm:text-6xl">
-                  <span className="bg-gradient-to-br from-[#141414] via-[#141414] to-orange-600 bg-clip-text text-transparent">
-                    <AnimatedCounter value={STATS.inHousePercent} suffix="%" />
-                  </span>
-                </h3>
-                <p className="mt-3 max-w-[15rem] text-sm leading-snug text-[#5C5A55]">
-                  Designed and built by our own team.
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
+        <BentoFeatures as="div" accent="#f97316" />
       </div>
     </section>
   );
@@ -1168,7 +945,7 @@ export default function HomeContent({
 
   return (
     <div className="min-h-screen bg-[#F6F5F0] text-[#141414]">
-      <Navbar heroNight />
+      <Navbar />
       <main>
         <Hero />
         <CompanyCardMarquee />
@@ -1177,6 +954,7 @@ export default function HomeContent({
         <Work />
         <ApproachSection />
         <Stats />
+        <CareersValues />
         <Pricing plans={cmsPlans} />
         <Testimonials items={cmsTestimonials} />
         <FAQs items={faqs} />

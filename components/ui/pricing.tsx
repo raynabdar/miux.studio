@@ -12,7 +12,6 @@ import {
   Database,
   Loader2,
   Server,
-  SlidersHorizontal,
 } from "lucide-react";
 import Link from "next/link";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -199,7 +198,7 @@ const PricingSwitch = ({
   className?: string;
 }) => {
   return (
-    <div className={cn("flex justify-start", className)}>
+    <div className={cn("flex justify-center", className)}>
       <div className="relative z-10 flex w-fit rounded-xl border border-[#141414]/[0.10] bg-white p-1 shadow-sm">
         <button
           type="button"
@@ -370,12 +369,7 @@ function CustomOfferSection() {
         {/* Left: Interactive Set-Your-Price Builder */}
         <div className="flex flex-col justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/25 bg-orange-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-orange-700">
-              <SlidersHorizontal className="size-3.5" aria-hidden="true" />
-              <span>Custom Plan · Set Your Price</span>
-            </div>
-
-            <h3 className="mt-4 text-2xl font-semibold tracking-tight text-[#141414] sm:text-3xl">
+            <h3 className="text-2xl font-semibold tracking-tight text-[#141414] sm:text-3xl">
               Offer us your custom plan &amp; set your price
             </h3>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5C5A55] sm:text-base">
@@ -692,14 +686,14 @@ export default function PricingSection5({
       ref={pricingRef}
     >
       <div className="mx-auto max-w-7xl">
-        <article className="mb-10 max-w-2xl space-y-4 text-left sm:mb-12">
+        <article className="mx-auto mb-10 flex max-w-2xl flex-col items-center space-y-4 text-center sm:mb-12">
           <h2 className="mb-4 text-4xl font-semibold tracking-[-0.04em] text-[#141414] md:text-6xl">
             <VerticalCutReveal
               splitBy="words"
               staggerDuration={0.12}
               staggerFrom="first"
               reverse={true}
-              containerClassName="justify-start"
+              containerClassName="justify-center"
               transition={{
                 type: "spring",
                 stiffness: 250,
@@ -716,7 +710,7 @@ export default function PricingSection5({
             animationNum={0}
             timelineRef={pricingRef}
             customVariants={revealVariants}
-            className="max-w-xl text-sm leading-relaxed text-[#5C5A55] md:text-base"
+            className="mx-auto max-w-xl text-balance text-sm leading-relaxed text-[#5C5A55] md:text-base"
           >
             {description}
           </TimelineContent>
@@ -726,14 +720,14 @@ export default function PricingSection5({
             animationNum={1}
             timelineRef={pricingRef}
             customVariants={revealVariants}
-            className="pt-2"
+            className="flex flex-col items-center pt-2"
           >
             <PricingSwitch
               isYearly={isYearly}
               onSwitch={setIsYearly}
-              className="w-fit"
+              className="mx-auto w-fit"
             />
-            <p className="mt-3 text-xs text-[#78756E]">
+            <p className="mt-3 text-center text-xs text-[#78756E]">
               Prices in USD, excluding applicable taxes.
             </p>
           </TimelineContent>

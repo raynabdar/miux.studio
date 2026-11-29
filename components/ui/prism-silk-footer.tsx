@@ -852,7 +852,7 @@ const PSF_CSS = `
   background-image: linear-gradient(to bottom, var(--psf-ink) 0%, var(--psf-ink) 34%, color-mix(in srgb, var(--psf-ink) 62%, transparent) 64%, color-mix(in srgb, var(--psf-ink) 22%, transparent) 84%, transparent 97%);
   -webkit-background-clip: text;
   background-clip: text;
-  opacity: 0.42;
+  opacity: 0.72;
   font-size: clamp(96px, 40cqi, 440px);
   font-weight: 700;
   line-height: 1;

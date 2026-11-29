@@ -51,6 +51,8 @@ interface ItalicSweepScrollTextProps {
   fontFamily?: string;
   /** Stylesheet for the font, or null to bring your own. */
   fontHref?: string | null;
+  /** Optional content rendered directly beneath the statement inside the pinned stage, animating with the same scroll rise/blur/exit effects. */
+  footer?: React.ReactNode;
   className?: string;
 }
 
@@ -294,8 +296,9 @@ function istGlyphMax(): number {
 
 const CSS =
   ".ist-root{position:relative;width:100%}" +
-  ".ist-stage{position:sticky;top:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;padding:0 clamp(20px,5vw,72px);overflow:hidden}" +
+  ".ist-stage{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:100%;padding:0 clamp(20px,5vw,72px);overflow:hidden}" +
   ".ist-p{position:relative;margin:0;width:11em;max-width:100%;font-size:clamp(30px,6vw,116px);line-height:.96;letter-spacing:-.022em;font-weight:450;font-kerning:normal;font-variation-settings:'opsz' 18;text-align:center;color:color-mix(in oklab,var(--color-foreground,#111) 82%,var(--color-background,#fff))}" +
+  ".ist-footer{will-change:transform,opacity,filter}" +
   ".ist-p[data-align=left]{text-align:left}" +
   ".ist-line{display:block;white-space:nowrap}" +
   ".ist-root[data-flow] .ist-line{display:inline;white-space:normal}" +
@@ -332,12 +335,14 @@ export default function ItalicSweepScrollText({
   align = "center",
   fontFamily = FONT,
   fontHref = null,
+  footer,
   className,
 }: ItalicSweepScrollTextProps) {
   const rootRef = React.useRef(null as HTMLDivElement | null);
   const stageRef = React.useRef(null as HTMLDivElement | null);
   const pRef = React.useRef(null as HTMLParagraphElement | null);
   const spRef = React.useRef(null as HTMLSpanElement | null);
+  const footerRef = React.useRef(null as HTMLDivElement | null);
 
   const tokens = React.useMemo(() => istParse(text), [text]);
   const plan = React.useMemo(
@@ -501,6 +506,28 @@ export default function ItalicSweepScrollText({
           pose[3],
           (pose[2] * open) / 2,
         ).toFixed(4) + "em";
+      }
+
+      const foot = footerRef.current;
+      if (foot) {
+        if (final) {
+          foot.style.transform = "translate3d(0,0,0)";
+          foot.style.opacity = "1";
+          foot.style.filter = "";
+        } else {
+          const lastWordIdx = Math.max(0, plan.words.length - 1);
+          const fw = plan.words[lastWordIdx];
+          const fx = plan.exitWords[lastWordIdx];
+          const fu = fw ? istClamp((te - fw.s) / fw.d) : 1;
+          const fv = fx ? istClamp((tx - fx.s) / fx.d) : 0;
+          const fy = rise * 28 * (1 - istInOutExpo(fu)) - lift * 24 * istOutCubic(fv);
+          const fo = istClamp(fu / 0.12) * (1 - istClamp((fv - 0.85) / 0.15));
+          const fPending = 1 - fu;
+          const fb = blur * 90 * fPending * fPending + blur * 32 * Math.pow(fv, 3);
+          foot.style.transform = `translate3d(0,${fy.toFixed(2)}px,0)`;
+          foot.style.opacity = fo.toFixed(3);
+          foot.style.filter = fb > 0.15 ? `blur(${fb.toFixed(2)}px)` : "";
+        }
       }
     };
     L.paint = paint;
@@ -738,11 +765,11 @@ export default function ItalicSweepScrollText({
       ref={rootRef}
       className={"ist-root" + (className ? " " + className : "")}
       data-flow=""
-      style={{ height: autoPlay ? height : scrollLength }}
+      style={{ height: autoPlay ? height : `var(--ist-track, ${scrollLength})` }}
     >
       <style>{CSS}</style>
       {fontHref && <link rel="stylesheet" href={fontHref} />}
-      <div ref={stageRef} className="ist-stage" style={{ height }}>
+      <div ref={stageRef} className="ist-stage" style={{ height: `var(--ist-stage, ${height})` }}>
         <p ref={pRef} className="ist-p" data-align={align} style={{ fontFamily }}>
           <span className="ist-sr">{spoken}</span>
           <span aria-hidden="true">
@@ -756,6 +783,11 @@ export default function ItalicSweepScrollText({
             ))}
           </span>
         </p>
+        {footer ? (
+          <div ref={footerRef} className="ist-footer">
+            {footer}
+          </div>
+        ) : null}
       </div>
     </div>
   );

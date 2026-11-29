@@ -1,0 +1,1180 @@
+[
+  {
+    "id": "TC001",
+    "title": "Submit a contact enquiry successfully",
+    "description": "A visitor can complete the contact form with valid details and receive successful submission feedback.",
+    "category": "Contact and service request forms",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /contact"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the contact details field with a valid name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with a valid email address"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the project type field with a project type"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the budget field with a valid budget"
+      },
+      {
+        "type": "action",
+        "description": "Submit the enquiry form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a success confirmation is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the enquiry submission is recorded in the page state"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC002",
+    "title": "Sign in and continue to the authenticated flow",
+    "description": "A returning user can sign in and reach the post-authentication continuation flow.",
+    "category": "Authentication and account access",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /sign-in"
+      },
+      {
+        "type": "action",
+        "description": "Enter account credentials"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the authenticated continuation flow is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC003",
+    "title": "Submit a teardown request successfully",
+    "description": "A visitor can submit a valid teardown request and receive successful submission feedback.",
+    "category": "Contact and service request forms",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /teardown"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the website URL field with a valid website URL"
+      },
+      {
+        "type": "action",
+        "description": "Submit the teardown request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a success confirmation is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the teardown request submission is recorded in the page state"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC004",
+    "title": "Create an account and continue to the authenticated flow",
+    "description": "A visitor can create an account and reach the post-authentication continuation flow.",
+    "category": "Authentication and account access",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /sign-up"
+      },
+      {
+        "type": "action",
+        "description": "Enter account details"
+      },
+      {
+        "type": "action",
+        "description": "Create the account"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the authenticated continuation flow is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC005",
+    "title": "Complete a meeting booking",
+    "description": "A visitor can choose a meeting time and complete the public booking flow successfully.",
+    "category": "Meeting booking",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /meeting"
+      },
+      {
+        "type": "action",
+        "description": "Review the available meeting booking options"
+      },
+      {
+        "type": "action",
+        "description": "Choose a valid time slot"
+      },
+      {
+        "type": "action",
+        "description": "Complete the booking flow"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a booking confirmation is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the meeting is shown as booked"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC006",
+    "title": "Open admin dashboard sections",
+    "description": "The founder can open the admin dashboard and access the core administrative sections for clients, meetings, submissions, content, and audit logs.",
+    "category": "Founder account and admin access",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /sign-in"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to the admin dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Open the clients section"
+      },
+      {
+        "type": "action",
+        "description": "Open the meetings section"
+      },
+      {
+        "type": "action",
+        "description": "Open the submissions section"
+      },
+      {
+        "type": "action",
+        "description": "Open the audit log section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify admin dashboard sections are accessible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify administrative overview content is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC007",
+    "title": "Review a client record from the admin dashboard",
+    "description": "The founder can open a client record from admin and view contact details, onboarding submissions, projects, files, chat history, meeting history, notifications, and internal notes.",
+    "category": "Admin client management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /sign-in"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to the admin dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Open the clients section"
+      },
+      {
+        "type": "action",
+        "description": "Select a client record"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify client contact details are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify client history and notes are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC008",
+    "title": "Send a message in a client project thread",
+    "description": "An authenticated client can add a message in a project workspace and see it appear in the conversation history.",
+    "category": "Client portal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /sign-in"
+      },
+      {
+        "type": "action",
+        "description": "Enter account credentials"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Open the client portal"
+      },
+      {
+        "type": "action",
+        "description": "Open a project from the dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Add a message to the project conversation"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated conversation thread is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC009",
+    "title": "Add a team reply to a project discussion",
+    "description": "A team member can respond in a project workspace and see the conversation update afterward.",
+    "category": "Team workspace",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /sign-in"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to the team portal"
+      },
+      {
+        "type": "action",
+        "description": "Open an assigned project"
+      },
+      {
+        "type": "action",
+        "description": "Add a response to the project conversation"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the conversation update is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC010",
+    "title": "Open a team project workspace and review collaboration history",
+    "description": "A team member can open an assigned project, review its timeline and conversation history, and see the workspace details.",
+    "category": "Team workspace",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /sign-in"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to the team portal"
+      },
+      {
+        "type": "action",
+        "description": "Open an assigned project"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the project timeline is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the conversation history is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC011",
+    "title": "Show validation for incomplete contact enquiry",
+    "description": "A visitor sees validation feedback when required contact information is missing or invalid.",
+    "category": "Contact and service request forms",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /contact"
+      },
+      {
+        "type": "action",
+        "description": "Submit the enquiry form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify validation feedback is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the form is not submitted"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC012",
+    "title": "Submit a project onboarding brief",
+    "description": "A visitor can complete the onboarding form and see a successful submission result.",
+    "category": "Project onboarding",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /onboarding"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the project brief with a realistic project summary"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the contact details with a valid email address"
+      },
+      {
+        "type": "action",
+        "description": "Indicate a meeting preference"
+      },
+      {
+        "type": "action",
+        "description": "Submit the onboarding form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a successful onboarding submission result is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC013",
+    "title": "Review and mark a meeting request as reviewed",
+    "description": "This test verifies that the founder can open the meetings dashboard, inspect a pending meeting request, and mark it as reviewed so it moves to the reviewed state.",
+    "category": "Admin meetings and submissions review",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin"
+      },
+      {
+        "type": "action",
+        "description": "Open the meetings section"
+      },
+      {
+        "type": "action",
+        "description": "Open a pending meeting request"
+      },
+      {
+        "type": "action",
+        "description": "Mark the request as reviewed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the meeting request is shown in the reviewed state"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC014",
+    "title": "Update a client status from the client record page",
+    "description": "The founder can change a client's verification or role-related status and see the updated status reflected in the client record.",
+    "category": "Admin client management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /sign-in"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to the admin dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Open the clients section"
+      },
+      {
+        "type": "action",
+        "description": "Select a client record"
+      },
+      {
+        "type": "action",
+        "description": "Update the client's verification or role-related status"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated client status is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC015",
+    "title": "Review assigned workspaces on the team dashboard",
+    "description": "A team member can open the team portal and see assigned projects and workspace information.",
+    "category": "Team workspace",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /sign-in"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to the team portal"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify assigned projects are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify workspace information is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC016",
+    "title": "View the client dashboard overview",
+    "description": "An authenticated client can open the dashboard and review assigned projects and recent activity.",
+    "category": "Client portal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /sign-in"
+      },
+      {
+        "type": "action",
+        "description": "Enter account credentials"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Open the client portal"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify assigned projects and recent activity are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC017",
+    "title": "Inspect onboarding submission details",
+    "description": "This test verifies that the founder can open the submissions dashboard and inspect the stored onboarding submission details for a client request.",
+    "category": "Admin meetings and submissions review",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin"
+      },
+      {
+        "type": "action",
+        "description": "Open the submissions section"
+      },
+      {
+        "type": "action",
+        "description": "Open an onboarding submission"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the submission details for service, budget, meeting preference, booking state, and status are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC018",
+    "title": "Show validation for invalid teardown request",
+    "description": "A visitor sees validation feedback when the teardown website URL is missing or invalid.",
+    "category": "Contact and service request forms",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /teardown"
+      },
+      {
+        "type": "action",
+        "description": "Submit the teardown request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a validation error is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the teardown request is not submitted"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC019",
+    "title": "Open a client project workspace from the dashboard",
+    "description": "An authenticated client can open a project from the dashboard and review its workspace details.",
+    "category": "Client portal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /sign-in"
+      },
+      {
+        "type": "action",
+        "description": "Enter account credentials"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Open the client portal"
+      },
+      {
+        "type": "action",
+        "description": "Open a project from the dashboard"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the project workspace shows timeline and conversation details"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC020",
+    "title": "View founder account settings",
+    "description": "The founder can open the founder area and review account settings and administrative access information.",
+    "category": "Founder account and admin access",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /sign-in"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to the founder area"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify founder account settings are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify administrative access information is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC021",
+    "title": "Update pricing plan content",
+    "description": "This test verifies that the founder can open pricing content, edit a plan, save the change, and see the updated pricing content reflected in the CMS.",
+    "category": "CMS content management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin/content"
+      },
+      {
+        "type": "action",
+        "description": "Open the pricing content section"
+      },
+      {
+        "type": "action",
+        "description": "Open a pricing plan for editing"
+      },
+      {
+        "type": "action",
+        "description": "Edit the plan details"
+      },
+      {
+        "type": "action",
+        "description": "Save the pricing changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated pricing content is displayed in the CMS section"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC022",
+    "title": "Browse the homepage and open a case study",
+    "description": "A visitor can explore the homepage, open the projects page, and view a case study detail page.",
+    "category": "Studio marketing and portfolio browsing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the projects page"
+      },
+      {
+        "type": "action",
+        "description": "Open a case study detail page"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify case study details are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify related project content is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC023",
+    "title": "Browse the homepage and open a blog post",
+    "description": "A visitor can explore the homepage, open the blogs page, and view a published blog post detail page.",
+    "category": "Studio marketing and portfolio browsing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open the blogs page"
+      },
+      {
+        "type": "action",
+        "description": "Open a published blog post"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify blog post details are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the published article content is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC024",
+    "title": "Handle unauthorized access to the client portal",
+    "description": "A visitor who opens the client portal without signing in is redirected to the authentication flow instead of the portal content.",
+    "category": "Client portal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /client"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the authentication flow is shown instead of the client portal"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC025",
+    "title": "Update blog post content",
+    "description": "This test verifies that the founder can open a blog post in the CMS, edit its content, save the change, and see the post update in the editor list.",
+    "category": "CMS content management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin/content/blog"
+      },
+      {
+        "type": "action",
+        "description": "Open a blog post for editing"
+      },
+      {
+        "type": "action",
+        "description": "Edit the post content"
+      },
+      {
+        "type": "action",
+        "description": "Save the blog post changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated blog post appears in the editor list"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC026",
+    "title": "Update contact information",
+    "description": "This test verifies that the founder can edit the stored contact information and save revised details in the CMS.",
+    "category": "CMS content management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin/content/contact"
+      },
+      {
+        "type": "action",
+        "description": "Edit the contact information"
+      },
+      {
+        "type": "action",
+        "description": "Save the contact changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the revised contact content is displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC027",
+    "title": "Review recent audit entries",
+    "description": "This test verifies that the founder can open the audit log and review recent privileged activity entries.",
+    "category": "Admin audit log",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin"
+      },
+      {
+        "type": "action",
+        "description": "Open the audit log section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify recent audit entries are displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC028",
+    "title": "Browse the project portfolio grid",
+    "description": "A visitor can open the public portfolio page and view the project grid.",
+    "category": "Studio marketing and portfolio browsing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /projects"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify project cards are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the portfolio content is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC029",
+    "title": "See validation feedback for an incomplete onboarding brief",
+    "description": "A visitor who submits an incomplete onboarding form sees validation feedback instead of a submission result.",
+    "category": "Project onboarding",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /onboarding"
+      },
+      {
+        "type": "action",
+        "description": "Submit the onboarding form without filling required details"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify validation feedback is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC030",
+    "title": "Update social links",
+    "description": "This test verifies that the founder can edit social links in the CMS and save the revised social profile information.",
+    "category": "CMS content management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin/content/social"
+      },
+      {
+        "type": "action",
+        "description": "Edit the social links"
+      },
+      {
+        "type": "action",
+        "description": "Save the social link changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the revised social links are displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC031",
+    "title": "Browse the public blog index",
+    "description": "A visitor can open the published articles index and view available blog posts.",
+    "category": "Studio marketing and portfolio browsing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /blogs"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify published blog posts are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the article index is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC032",
+    "title": "Update testimonial content",
+    "description": "This test verifies that the founder can edit testimonial entries and save the revised testimonials in the CMS.",
+    "category": "CMS content management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin/content/testimonials"
+      },
+      {
+        "type": "action",
+        "description": "Edit a testimonial entry"
+      },
+      {
+        "type": "action",
+        "description": "Save the testimonial changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the revised testimonials are displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC033",
+    "title": "Request a password reset",
+    "description": "A user can request a password reset and see feedback that the request was received.",
+    "category": "Authentication and account access",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /reset-password"
+      },
+      {
+        "type": "action",
+        "description": "Enter an account email address"
+      },
+      {
+        "type": "action",
+        "description": "Request the password reset"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify reset request feedback is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC034",
+    "title": "Update discount announcement",
+    "description": "This test verifies that the founder can edit an active discount announcement and save the updated discount content in the CMS.",
+    "category": "CMS content management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the sign-in form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin/content/discounts"
+      },
+      {
+        "type": "action",
+        "description": "Edit the discount content"
+      },
+      {
+        "type": "action",
+        "description": "Save the discount changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the revised discount content is displayed"
+      }
+    ],
+    "priority": "Medium"
+  }
+]

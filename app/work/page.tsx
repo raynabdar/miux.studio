@@ -68,7 +68,7 @@ export default function WorkPage() {
           </div>
 
           <motion.div layout className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-10">
-            <AnimatePresence mode="popLayout">
+            <AnimatePresence initial={false} mode="popLayout">
               {filteredProjects.map((project, idx) => (
                 <motion.div
                   layout

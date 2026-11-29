@@ -419,10 +419,15 @@ export const GlassPrismHero = React.forwardRef<
 
     /* prism and light path, solved on the CPU with Snell's law for every wavelength */
     const geometry = () => {
-      const R = Math.min(W * 0.14, H * 0.2, 190),
+      const narrow = W < 640;
+      const R = narrow
+          ? Math.min(W * 0.34, H * 0.24, 150)
+          : Math.min(W * 0.14, H * 0.2, 190),
         C: V2 = [
           W * 0.5,
-          Math.min(H * 0.58, Math.max(H * 0.46, textBottom + R * 0.6)),
+          narrow
+            ? Math.min(H * 0.62, Math.max(H * 0.5, textBottom + R * 1.12))
+            : Math.min(H * 0.58, Math.max(H * 0.46, textBottom + R * 0.6)),
         ],
         a = ang + 0.4;
       const V = [0, 1, 2].map((k) => {

@@ -27,11 +27,15 @@ const isPublicRoute = createRouteMatcher([
   '/api(.*)',
 ])
 
-// Marketing pages never read Clerk state, so skipping the middleware there drops
-// the dev-instance handshake redirect chain that otherwise runs before first paint.
-const isMarketingRoute = createRouteMatcher([
+// Public marketing + auth entry routes that never call server-side `auth()`, so skipping
+// clerkMiddleware drops the dev-instance handshake/network round-trip and prevents proxy hangs.
+const isPublicNoMiddlewareRoute = createRouteMatcher([
   '/',
   '/start',
+  '/onboarding(.*)',
+  '/sign-in(.*)',
+  '/sign-up(.*)',
+  '/reset-password(.*)',
   '/blog(.*)',
   '/blogs(.*)',
   '/work(.*)',
@@ -61,7 +65,7 @@ type ProxyHandler = (
 // site instead of throwing on every request.
 let clerkHandler: ProxyHandler | null = null
 
-function withClerk(request: NextRequest, event: NextFetchEvent) {
+async function withClerk(request: NextRequest, event: NextFetchEvent) {
   clerkHandler ??= clerkMiddleware(async (auth, req) => {
     if (isPublicRoute(req)) return
 
@@ -72,13 +76,24 @@ function withClerk(request: NextRequest, event: NextFetchEvent) {
       return NextResponse.redirect(signInUrl)
     }
   }) as unknown as ProxyHandler
-  return clerkHandler(request, event)
+
+  try {
+    return await clerkHandler(request, event)
+  } catch (err) {
+    console.error('[proxy] Clerk middleware error:', err)
+    if (isPublicRoute(request)) {
+      return NextResponse.next()
+    }
+    const signInUrl = new URL('/sign-in', request.url)
+    signInUrl.searchParams.set('redirect_url', request.url)
+    return NextResponse.redirect(signInUrl)
+  }
 }
 
 // Proxy adds the first cheap layer only. Every protected page/action re-checks
 // the session and stored role server-side (see lib/auth/session.ts).
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
-  if (isMarketingRoute(request)) {
+  if (isPublicNoMiddlewareRoute(request)) {
     return NextResponse.next()
   }
 

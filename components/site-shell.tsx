@@ -434,13 +434,21 @@ export function Navbar({ heroNight = false }: { heroNight?: boolean } = {}) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.98 }}
               transition={{ type: "spring", stiffness: 380, damping: 28 }}
-              className="mt-2 origin-top overflow-hidden rounded-3xl border border-[#141414]/[0.10] p-5 md:hidden"
+              className={cn(
+                "mt-2 origin-top overflow-hidden rounded-3xl border p-5 md:hidden",
+                overHeroNight
+                  ? "border-[#F6F5F0]/[0.18]"
+                  : "border-[#141414]/[0.12]",
+              )}
               style={{
-                backgroundColor: "rgba(246, 245, 240, 0.94)",
+                backgroundColor: overHeroNight
+                  ? "rgba(20, 20, 20, 0.30)"
+                  : "rgba(246, 245, 240, 0.16)",
                 backdropFilter: "blur(28px) saturate(180%)",
                 WebkitBackdropFilter: "blur(28px) saturate(180%)",
-                boxShadow:
-                  "0 18px 40px -16px rgba(20, 20, 20, 0.18), inset 0 1px 1px 0 rgba(255, 255, 255, 0.85)",
+                boxShadow: overHeroNight
+                  ? "0 18px 40px -16px rgba(0, 0, 0, 0.35), inset 0 1px 1px 0 rgba(246, 245, 240, 0.22)"
+                  : "0 18px 40px -16px rgba(20, 20, 20, 0.14), inset 0 1px 1px 0 rgba(255, 255, 255, 0.32)",
               }}
             >
               <div
@@ -463,11 +471,16 @@ export function Navbar({ heroNight = false }: { heroNight?: boolean } = {}) {
                       stiffness: 350,
                       damping: 26,
                     }}
-                    className={`rounded-2xl px-4 py-3 text-base font-medium transition-colors ${
-                      isHomePage && activeSection === link.href.replace("#", "")
-                        ? "bg-[#141414]/[0.08] text-[#141414]"
-                        : "text-[#5C5A55] hover:bg-[#141414]/[0.04] hover:text-[#141414]"
-                    }`}
+                    className={cn(
+                      "rounded-2xl px-4 py-3 text-base font-medium transition-colors",
+                      overHeroNight
+                        ? isHomePage && activeSection === link.href.replace("#", "")
+                          ? "bg-[#F6F5F0]/[0.14] text-[#F6F5F0]"
+                          : "text-[#F6F5F0]/85 hover:bg-[#F6F5F0]/[0.08] hover:text-[#F6F5F0]"
+                        : isHomePage && activeSection === link.href.replace("#", "")
+                          ? "bg-[#141414]/[0.10] text-[#141414]"
+                          : "text-[#141414]/80 hover:bg-[#141414]/[0.06] hover:text-[#141414]",
+                    )}
                   >
                     {link.label}
                   </motion.a>
@@ -577,6 +590,15 @@ export function Footer() {
       id="site-footer"
       name="Miux Studio"
       brandHref="/"
+      logo={
+        <Image
+          src="/logo.png"
+          alt=""
+          width={28}
+          height={28}
+          className="h-7 w-7 shrink-0 object-contain brightness-0"
+        />
+      }
       tagline="Selective creative studio in Dhaka, engineering brand systems and high-converting digital platforms for teams across APAC and the UAE."
       location="Bangladesh-based — serving APAC and the UAE"
       email="hello@miux.studio"

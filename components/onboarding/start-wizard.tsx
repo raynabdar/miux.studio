@@ -54,14 +54,41 @@ function Progress({ current }: { current: 0 | 1 | 2 }) {
   )
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+type WizardField = 'fullName' | 'email' | 'company' | 'message'
+
+function validateWizardField(field: WizardField, rawValue: string): string | undefined {
+  const value = rawValue.trim()
+  if (field === 'fullName' && value.length < 2) return 'Please enter your full name'
+  if (field === 'email') {
+    if (!value) return 'Please enter your email address'
+    if (!EMAIL_PATTERN.test(value)) return 'Please enter a valid email address'
+  }
+  if (field === 'company' && value.length < 2) return 'Please enter your company name'
+  if (field === 'message' && value.length < 10) {
+    return 'Please share at least 10 characters about your project'
+  }
+  return undefined
+}
+
 export default function StartWizard({ siteKey, meetingUrl, existing, earlySignUpEnabled }: Props) {
   const [submission, setSubmission] = useState<ExistingSubmission | null>(existing)
   const [acknowledged, setAcknowledged] = useState(existing?.acknowledged ?? false)
   const [token, setToken] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<WizardField, string>>>({})
   const [pending, startTransition] = useTransition()
   const [ackPending, setAckPending] = useState(false)
   const turnstileRef = useRef<TurnstileInstance | null>(null)
+
+  function handleFieldBlur(field: WizardField, value: string) {
+    setFieldErrors((prev) => ({ ...prev, [field]: validateWizardField(field, value) }))
+  }
+
+  function handleFieldChange(field: WizardField, value: string) {
+    if (!fieldErrors[field]) return
+    setFieldErrors((prev) => ({ ...prev, [field]: validateWizardField(field, value) }))
+  }
 
   const accountUnlocked = Boolean(submission) && (acknowledged || earlySignUpEnabled)
 
@@ -220,9 +247,18 @@ export default function StartWizard({ siteKey, meetingUrl, existing, earlySignUp
             minLength={2}
             maxLength={120}
             autoComplete="name"
+            aria-invalid={Boolean(fieldErrors.fullName)}
+            aria-describedby={fieldErrors.fullName ? 'fullName-error' : undefined}
+            onBlur={(e) => handleFieldBlur('fullName', e.currentTarget.value)}
+            onChange={(e) => handleFieldChange('fullName', e.currentTarget.value)}
             className={fieldClass}
             placeholder="Your name"
           />
+          {fieldErrors.fullName && (
+            <p id="fullName-error" role="alert" className="mt-1.5 text-xs text-red-600">
+              {fieldErrors.fullName}
+            </p>
+          )}
         </div>
         <div>
           <label htmlFor="email" className={labelClass}>
@@ -235,9 +271,18 @@ export default function StartWizard({ siteKey, meetingUrl, existing, earlySignUp
             required
             maxLength={254}
             autoComplete="email"
+            aria-invalid={Boolean(fieldErrors.email)}
+            aria-describedby={fieldErrors.email ? 'email-error' : undefined}
+            onBlur={(e) => handleFieldBlur('email', e.currentTarget.value)}
+            onChange={(e) => handleFieldChange('email', e.currentTarget.value)}
             className={fieldClass}
             placeholder="you@company.com"
           />
+          {fieldErrors.email && (
+            <p id="email-error" role="alert" className="mt-1.5 text-xs text-red-600">
+              {fieldErrors.email}
+            </p>
+          )}
         </div>
         <div>
           <label htmlFor="company" className={labelClass}>
@@ -250,9 +295,18 @@ export default function StartWizard({ siteKey, meetingUrl, existing, earlySignUp
             minLength={2}
             maxLength={160}
             autoComplete="organization"
+            aria-invalid={Boolean(fieldErrors.company)}
+            aria-describedby={fieldErrors.company ? 'company-error' : undefined}
+            onBlur={(e) => handleFieldBlur('company', e.currentTarget.value)}
+            onChange={(e) => handleFieldChange('company', e.currentTarget.value)}
             className={fieldClass}
             placeholder="Company name"
           />
+          {fieldErrors.company && (
+            <p id="company-error" role="alert" className="mt-1.5 text-xs text-red-600">
+              {fieldErrors.company}
+            </p>
+          )}
         </div>
         <div>
           <label htmlFor="service" className={labelClass}>
@@ -301,9 +355,18 @@ export default function StartWizard({ siteKey, meetingUrl, existing, earlySignUp
             minLength={10}
             maxLength={5000}
             rows={4}
+            aria-invalid={Boolean(fieldErrors.message)}
+            aria-describedby={fieldErrors.message ? 'message-error' : undefined}
+            onBlur={(e) => handleFieldBlur('message', e.currentTarget.value)}
+            onChange={(e) => handleFieldChange('message', e.currentTarget.value)}
             className={`${fieldClass} resize-y`}
             placeholder="What are you building, and what does success look like?"
           />
+          {fieldErrors.message && (
+            <p id="message-error" role="alert" className="mt-1.5 text-xs text-red-600">
+              {fieldErrors.message}
+            </p>
+          )}
         </div>
       </div>
 

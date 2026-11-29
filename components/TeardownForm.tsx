@@ -4,15 +4,62 @@ import { useState } from 'react'
 import { ArrowUpRight, Loader2 } from 'lucide-react'
 
 type Status = 'idle' | 'submitting' | 'success' | 'error'
+type FieldName = 'name' | 'email' | 'website'
+type FieldErrors = Partial<Record<FieldName, string>>
+
+const WEBSITE_PATTERN = /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}(\/.*)?$/i
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function validateField(field: FieldName, rawValue: string): string | undefined {
+  const value = rawValue.trim()
+  if (field === 'name') {
+    if (value.length < 2) return 'Please enter your name'
+  } else if (field === 'email') {
+    if (!value) return 'Please enter your email address'
+    if (!EMAIL_PATTERN.test(value)) return 'Please enter a valid email address'
+  } else if (field === 'website') {
+    if (!value) return 'Please enter your website address'
+    if (value.length < 4 || !WEBSITE_PATTERN.test(value)) {
+      return 'Please enter a valid website address'
+    }
+  }
+  return undefined
+}
 
 export function TeardownForm() {
   const [status, setStatus] = useState<Status>('idle')
   const [message, setMessage] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+
+  function handleBlur(field: FieldName, value: string) {
+    const error = validateField(field, value)
+    setFieldErrors((prev) => ({ ...prev, [field]: error }))
+  }
+
+  function handleChange(field: FieldName, value: string) {
+    if (!fieldErrors[field]) return
+    const error = validateField(field, value)
+    setFieldErrors((prev) => ({ ...prev, [field]: error }))
+  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
+
+    const nextErrors: FieldErrors = {
+      name: validateField('name', String(data.get('name') ?? '')),
+      email: validateField('email', String(data.get('email') ?? '')),
+      website: validateField('website', String(data.get('website') ?? '')),
+    }
+    setFieldErrors(nextErrors)
+    const firstError = nextErrors.name || nextErrors.email || nextErrors.website
+    if (firstError) {
+      setStatus('error')
+      setMessage(firstError)
+      return
+    }
+
     setStatus('submitting')
     setMessage('')
 
@@ -63,8 +110,17 @@ export function TeardownForm() {
             required
             autoComplete="name"
             maxLength={100}
+            aria-invalid={Boolean(fieldErrors.name)}
+            aria-describedby={fieldErrors.name ? 'teardown-name-error' : undefined}
+            onBlur={(e) => handleBlur('name', e.currentTarget.value)}
+            onChange={(e) => handleChange('name', e.currentTarget.value)}
             className={fieldClass}
           />
+          {fieldErrors.name && (
+            <p id="teardown-name-error" role="alert" className="mt-1.5 text-xs text-orange-600">
+              {fieldErrors.name}
+            </p>
+          )}
         </div>
         <div>
           <label htmlFor="teardown-email" className="text-xs font-medium uppercase tracking-[0.14em] text-[#5C5A55]">
@@ -77,8 +133,17 @@ export function TeardownForm() {
             required
             autoComplete="email"
             maxLength={254}
+            aria-invalid={Boolean(fieldErrors.email)}
+            aria-describedby={fieldErrors.email ? 'teardown-email-error' : undefined}
+            onBlur={(e) => handleBlur('email', e.currentTarget.value)}
+            onChange={(e) => handleChange('email', e.currentTarget.value)}
             className={fieldClass}
           />
+          {fieldErrors.email && (
+            <p id="teardown-email-error" role="alert" className="mt-1.5 text-xs text-orange-600">
+              {fieldErrors.email}
+            </p>
+          )}
         </div>
       </div>
 
@@ -94,8 +159,17 @@ export function TeardownForm() {
           required
           placeholder="yourdomain.com"
           maxLength={300}
+          aria-invalid={Boolean(fieldErrors.website)}
+          aria-describedby={fieldErrors.website ? 'teardown-website-error' : undefined}
+          onBlur={(e) => handleBlur('website', e.currentTarget.value)}
+          onChange={(e) => handleChange('website', e.currentTarget.value)}
           className={fieldClass}
         />
+        {fieldErrors.website && (
+          <p id="teardown-website-error" role="alert" className="mt-1.5 text-xs text-orange-600">
+            {fieldErrors.website}
+          </p>
+        )}
       </div>
 
       <div>
