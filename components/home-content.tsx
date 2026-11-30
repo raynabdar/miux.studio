@@ -1,14 +1,16 @@
 "use client";
 
 import { BookACallButton } from "@/components/ui/book-a-call-button";
+import { CloudShader } from "@/components/ui/cloud-shader";
+import FadeContent from "@/components/ui/fade-content";
+import { Folder, type FolderEntry } from "@/components/ui/folder";
 import { InteractiveGrid } from "@/components/ui/interactive-grid";
-import { ProjectDeck, type DeckProject } from "@/components/ui/project-deck";
+import { ScrollStack, ScrollStackItem } from "@/components/ui/scroll-stack";
+import TimelineBlock01 from "@/components/ui/timeline-block-01";
 import { CompanyCardMarquee } from "@/components/LogoMarquee";
 import { Footer, Navbar } from "@/components/site-shell";
-import { ShaderBackground } from "@/components/ui/shader-background";
 import { BlurRevealTitle } from "@/components/ui/blur-reveal-title";
 import { BentoFeatures } from "@/components/ui/bento-features";
-import { CareersValues } from "@/components/ui/careers-values";
 import FAQs from "@/components/ui/faqs-component";
 import { TypedChars, TypewriterSegments, WordStagger } from "@/components/ui/hero-type";
 import Pricing from "@/components/ui/pricing";
@@ -22,7 +24,7 @@ import type { PublicPlan, PublicTestimonial } from "@/lib/cms/defaults";
 import { cn } from "@/lib/utils";
 import { useSkipMountAnimation } from "@/lib/use-skip-mount-animation";
 import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -118,18 +120,22 @@ function Hero() {
       aria-label="Websites for Brands and Digital Businesses"
       className="relative w-full overflow-hidden bg-[#F6F5F0] text-[#141414]"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <ShaderBackground className="absolute inset-0" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
+      >
+        <CloudShader
+          speed={1}
+          count={6}
+          cloudColor="#fbf8f2"
+          skyTopColor="#3876ba"
+          skyBottomColor="#8cbfe8"
+          className="h-full w-full"
+        />
+        {/* Soft legibility veil + seamless horizon fade into page ground */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(255,255,255,0.52)_0%,rgba(246,245,240,0.28)_55%,rgba(246,245,240,0.08)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#F6F5F0] via-[#F6F5F0]/70 to-transparent sm:h-56" />
       </div>
-      {/* Keeps the copy field calm over the moving colour and matches the site's warm off-white / stone palette. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(246,245,240,0.88)_0%,rgba(236,234,227,0.62)_50%,rgba(246,245,240,0.35)_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F6F5F0] via-[#F6F5F0]/70 to-transparent"
-      />
 
       <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1150px] flex-col px-4 pt-24 pb-6 sm:px-6 sm:pt-28 sm:pb-8 lg:px-8">
         <div className="flex flex-1 flex-col items-center justify-center py-8 sm:py-12">
@@ -304,8 +310,9 @@ function Hero() {
               >
                 <span className="inline-flex items-center gap-2 text-[#141414]">
                   <span>Book a 45-min call</span>
-                  <ArrowUpRight
-                    className="size-[18px] shrink-0 text-orange-600 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  <ArrowUpRightIcon
+                    size={18}
+                    className="inline-flex shrink-0 items-center justify-center text-orange-600 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
                 </span>
@@ -378,28 +385,6 @@ function About() {
         smoothing={0.24}
         blur={0.07}
         className="[--ist-emphasis:#C2410C] max-sm:[--ist-track:auto] max-sm:[--ist-stage:auto] max-sm:[&_.ist-stage]:py-[14vh]"
-        footer={
-          <div
-            className="mt-7 flex items-center justify-center -space-x-2 sm:mt-9"
-            aria-label="Studio founders"
-          >
-            {FOUNDER_AVATARS.slice(0, 3).map((person, index) => (
-              <span
-                key={person.id}
-                title={person.name}
-                className={cn(
-                  "relative grid size-7 place-items-center overflow-hidden rounded-full border-2 border-[#F6F5F0] text-[10px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(20,20,20,0.32)] sm:size-8 sm:text-[11px]",
-                  index % 2 === 0
-                    ? "bg-gradient-to-br from-orange-500 to-amber-600"
-                    : "bg-gradient-to-br from-[#2E2D2A] to-[#141414]",
-                )}
-                style={{ zIndex: 3 - index }}
-              >
-                {initialsOf(person.name)}
-              </span>
-            ))}
-          </div>
-        }
       />
     </section>
   );
@@ -510,17 +495,25 @@ function ServicesSection() {
                 className="object-cover transition-all duration-500 ease-out"
                 style={{
                   opacity: active ? 1 : 0,
-                  transform: active ? "scale(1)" : "scale(1.1)",
-                  filter: active ? "none" : "blur(10px)",
+                  transform: active ? "scale(1)" : "scale(1.08)",
+                  filter: active ? "none" : "blur(8px)",
                 }}
               />
             );
           })}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 to-transparent" />
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1100px]">
+      <FadeContent
+        effect="fade"
+        blur={4}
+        duration={0.65}
+        ease="power2.out"
+        stagger={0.08}
+        threshold={0.08}
+        className="relative z-10 mx-auto w-full max-w-[1100px]"
+      >
         <div className="mx-auto mb-10 flex max-w-2xl flex-col items-center gap-4 text-center sm:mb-14">
           <div>
             <span className="font-display text-sm italic text-orange-700">
@@ -584,10 +577,11 @@ function ServicesSection() {
                           )}
                         />
                       </span>
-                      <ArrowUpRight
+                      <ArrowUpRightIcon
                         aria-hidden="true"
+                        size={20}
                         className={cn(
-                          "size-5 shrink-0 text-orange-600 transition-all duration-300 ease-out",
+                          "inline-flex shrink-0 items-center justify-center text-orange-600 transition-all duration-300 ease-out",
                           active
                             ? "translate-x-0 translate-y-0 opacity-100"
                             : "-translate-x-2 translate-y-2 opacity-0",
@@ -608,34 +602,37 @@ function ServicesSection() {
             );
           })}
         </ol>
-      </div>
+      </FadeContent>
     </section>
   );
 }
 
 /* ───────────────────────────────────────────────────────────────────── */
-/*  4. WORK (id="work") — Continuous scroll flow                         */
+/*  4. WORK (id="work") — Interactive Glass Folders                      */
 /* ───────────────────────────────────────────────────────────────────── */
 
-const DECK_ACCENTS = ["#EA580C", "#1F57C3", "#7A1C1C", "#1D6B45"] as const;
+const WORK_FOLDERS = [
+  { label: "Brand & Identity", items: projects.slice(0, 3) },
+  { label: "Web & Product", items: projects.slice(3, 6) },
+  { label: "WebGL & SaaS", items: projects.slice(6, 10) },
+];
 
 function Work() {
-  const deckProjects: DeckProject[] = projects.slice(0, 4).map((project, idx) => ({
-    name: project.title,
-    summary: project.description,
-    url: `/work/${project.slug}`,
-    display: project.category,
-    image: project.image,
-    accent: DECK_ACCENTS[idx % DECK_ACCENTS.length],
-  }));
-
   return (
     <section
       id="work"
       aria-label="Selected work"
-      className="relative scroll-mt-24 bg-[#F6F5F0] pb-4 pt-14 sm:scroll-mt-28 sm:pt-16"
+      className="relative scroll-mt-24 overflow-x-clip bg-[#F6F5F0] pb-12 pt-14 sm:scroll-mt-28 sm:pb-20 sm:pt-16"
     >
-      <div className="relative z-10 mx-auto mb-10 flex w-full max-w-[1180px] flex-col items-center gap-4 px-5 text-center sm:mb-14">
+      <FadeContent
+        effect="fade"
+        blur={4}
+        duration={0.65}
+        ease="power2.out"
+        stagger={0.08}
+        threshold={0.08}
+        className="relative z-10 mx-auto mb-10 flex w-full max-w-[1180px] flex-col items-center gap-4 px-5 text-center sm:mb-14"
+      >
         <div>
           <span className="font-display text-sm italic text-orange-700">
             01 — Selected
@@ -647,21 +644,91 @@ function Work() {
             Our Work
           </BlurRevealTitle>
         </div>
+
         <Link
           href="/work"
           className="group inline-flex items-center gap-2 text-sm font-medium text-[#5C5A55] transition-colors hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600"
         >
           All case studies
-          <ArrowUpRight
+          <ArrowUpRightIcon
             aria-hidden="true"
-            className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            size={16}
+            className="inline-flex items-center justify-center transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
           />
         </Link>
+      </FadeContent>
+
+      <div className="relative z-10 mx-auto w-full max-w-[920px]">
+        <ScrollStack
+          useWindowScroll
+          itemDistance={50}
+          itemStackDistance={45}
+          stackPosition="14%"
+          itemScale={0.05}
+          baseScale={0.77}
+          dimAmount={0.22}
+          blurAmount={4}
+          tiltAmount={13}
+          rotationAmount={0}
+          holdDistance={140}
+          smoothScroll
+          snap
+        >
+          {WORK_FOLDERS.map((group, index) => {
+            const folderTilts = [
+              { rotateClass: "-rotate-[4deg]", tilt: 1.25 },
+              { rotateClass: "rotate-[3.5deg]", tilt: 0.95 },
+              { rotateClass: "-rotate-[2.5deg]", tilt: 1.4 },
+            ];
+            const folderTilt = folderTilts[index % folderTilts.length];
+            const folderItems: FolderEntry[] = group.items.map((project) => ({
+              title: project.title,
+              image: project.image,
+              alt: project.description,
+              href: `/work/${project.slug}`,
+              rating: 5,
+            }));
+            return (
+              <ScrollStackItem
+                key={group.label}
+                transparent
+                itemClassName="flex min-h-[380px] items-center justify-center py-6 sm:min-h-[480px] sm:py-10"
+              >
+                <div
+                  className={cn(
+                    "flex origin-center scale-[0.86] items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:rotate-0 sm:scale-100",
+                    folderTilt.rotateClass,
+                  )}
+                >
+                  <Folder
+                    label={group.label}
+                    items={folderItems}
+                    mode="flap"
+                    variant="glass"
+                    layout="spread"
+                    color="#f97316"
+                    paperColor="#fffdfc"
+                    tabPosition="right"
+                    openOn="click"
+                    size={2.35}
+                    frost={0.5}
+                    tilt={folderTilt.tilt}
+                    speed={0.8}
+                    bounce={0.4}
+                    peek
+                    intro
+                    draggable
+                    zoomOnClick
+                    theme="light"
+                  />
+                </div>
+              </ScrollStackItem>
+            );
+          })}
+        </ScrollStack>
       </div>
 
-      <ProjectDeck projects={deckProjects} ground="#F6F5F0" />
-
-      <div className="relative z-10 mx-auto flex max-w-[1180px] justify-center pt-4 pb-12 sm:pt-6">
+      <div className="relative z-10 mx-auto flex max-w-[1180px] justify-center pt-6 pb-6 sm:pt-10">
         <Link
           href="/work"
           className="group relative inline-flex items-center gap-1.5 py-1 text-sm font-medium text-[#5C5A55] transition-colors duration-300 ease-out hover:text-orange-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 sm:text-base"
@@ -673,9 +740,10 @@ function Work() {
               className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-orange-600 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
             />
           </span>
-          <ArrowUpRight
+          <ArrowUpRightIcon
             aria-hidden="true"
-            className="size-4 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            size={16}
+            className="inline-flex items-center justify-center transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
           />
         </Link>
       </div>
@@ -687,90 +755,14 @@ function Work() {
 /*  4.2 APPROACH (id="approach")                                         */
 /* ───────────────────────────────────────────────────────────────────── */
 
-const APPROACH_STEPS = [
-  {
-    step: "01",
-    title: "Discovery & Strategy",
-    description:
-      "We dissect your business model, customer psychology, and competitive landscape to define a clear roadmap with measurable deliverables.",
-  },
-  {
-    step: "02",
-    title: "Iterative Design Sprints",
-    description:
-      "Rapid visual explorations, wireframing, and interactive prototypes with transparent progress updates and continuous stakeholder alignment.",
-  },
-  {
-    step: "03",
-    title: "Modern Engineering",
-    description:
-      "Pixel-perfect implementation built on Next.js, Tailwind CSS, and WebGL with rigorous attention to speed, SEO, and accessible interaction.",
-  },
-  {
-    step: "04",
-    title: "Launch & Growth Tuning",
-    description:
-      "Seamless deployment, analytics tracking, and ongoing sprint support ensuring conversion velocity from day one.",
-  },
-];
-
 function ApproachSection() {
   return (
     <section
       id="approach"
       aria-label="Studio Approach and Methodology"
-      className="relative scroll-mt-24 bg-[#F6F5F0] pt-16 sm:scroll-mt-28 sm:pt-24"
+      className="relative scroll-mt-24 bg-[#F6F5F0] py-12 sm:scroll-mt-28 sm:py-20"
     >
-      <div className="mx-auto grid w-full max-w-[1100px] gap-12 px-4 pb-16 sm:px-5 sm:pb-24 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <span className="font-display text-sm italic text-orange-700">
-            Method
-          </span>
-          <BlurRevealTitle
-            as="h2"
-            className="mt-2 text-3xl font-semibold tracking-[-0.06em] text-[#141414] sm:text-5xl md:text-6xl"
-          >
-            Approach
-          </BlurRevealTitle>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#5C5A55] sm:text-base">
-            A disciplined, sprint-based workflow focused on craft, speed, and
-            tangible business metrics.
-          </p>
-          <Link
-            href="/meeting"
-            className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#141414] transition-colors hover:text-orange-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600"
-          >
-            Walk through it in 45 minutes
-            <ArrowUpRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-
-        <ol className="relative">
-          <div
-            aria-hidden="true"
-            className="absolute inset-y-2 left-[7px] w-px bg-gradient-to-b from-orange-500/70 via-[#141414]/[0.14] to-transparent"
-          />
-          {APPROACH_STEPS.map((item) => (
-            <li key={item.step} className="relative pb-10 pl-10 last:pb-0">
-              <span
-                aria-hidden="true"
-                className="absolute left-0 top-1.5 flex size-3.5 items-center justify-center rounded-full border border-orange-500/60 bg-[#F6F5F0]"
-              >
-                <span className="size-1.5 rounded-full bg-orange-600" />
-              </span>
-              <span className="font-display text-sm text-orange-700">
-                {item.step}
-              </span>
-              <h3 className="mt-1 text-xl font-semibold tracking-tight text-[#141414] sm:text-2xl">
-                {item.title}
-              </h3>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5C5A55] sm:text-base">
-                {item.description}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <TimelineBlock01 />
     </section>
   );
 }
@@ -824,7 +816,15 @@ function FinalCTA() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-24 bg-gradient-to-t from-[#F6F5F0] to-transparent"
       />
-      <div className="pointer-events-none relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
+      <FadeContent
+        effect="fade"
+        blur={4}
+        duration={0.65}
+        ease="power2.out"
+        stagger={0.08}
+        threshold={0.08}
+        className="pointer-events-none relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center"
+      >
         <BlurRevealTitle
           as="h2"
           className="text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.05em] text-[#141414] sm:text-5xl md:text-6xl"
@@ -843,7 +843,7 @@ function FinalCTA() {
             className="w-full max-w-[280px] sm:w-auto"
           />
         </div>
-      </div>
+      </FadeContent>
     </section>
   );
 }
@@ -920,44 +920,51 @@ export default function HomeContent({
         <ServicesSection />
         <Work />
         <ApproachSection />
-        <Stats />
-        <CareersValues />
+        <FadeContent effect="fade" blur={4} duration={0.65} ease="power2.out" threshold={0.08}>
+          <Stats />
+        </FadeContent>
         <Pricing plans={cmsPlans} />
-        <section
-          aria-label="Social Marketing and Web Design"
-          className="relative w-full overflow-hidden bg-[#F6F5F0] py-2 sm:py-6"
-        >
-          <h2 className="sr-only">Social Marketing &amp; Web Design</h2>
-          <TextLoop
-            text="Social Marketing ✦ Web Design"
-            shape="wave"
-            speed={55}
-            direction="forward"
-            separator="✦"
-            curviness={46}
-            tilt={2}
-            fontSize={46}
-            fontWeight={800}
-            letterSpacing={2}
-            uppercase
-            ribbon
-            ribbonColor="#f97316"
-            ribbonWidth={86}
-            edgeFade={0}
-            cross
-            crossAngle={17}
-            draggable={false}
-            scrollBoost={0}
-            outline={false}
-            pauseOnHover
-            outlineWidth={1.5}
-            color="#f0f0f0"
-            crossColor="#f0f0f0"
-            className="min-h-[150px] sm:min-h-[240px]"
-          />
-        </section>
-        <Testimonials items={cmsTestimonials} />
-        <FAQs items={faqs} />
+        <FadeContent effect="fade" blur={4} duration={0.65} ease="power2.out" threshold={0.08}>
+          <section
+            aria-label="Social Marketing and Web Design"
+            className="relative flex h-[210px] w-full items-center justify-center overflow-hidden bg-[#F6F5F0] sm:h-[290px] md:h-[350px] lg:h-[420px]"
+          >
+            <h2 className="sr-only">Social Marketing &amp; Web Design</h2>
+            <TextLoop
+              text="Social Marketing ✦ Web Design"
+              shape="wave"
+              speed={55}
+              direction="forward"
+              separator="✦"
+              curviness={46}
+              tilt={2}
+              fontSize={42}
+              fontWeight={800}
+              letterSpacing={2}
+              uppercase
+              ribbon
+              ribbonColor="#f97316"
+              ribbonWidth={78}
+              edgeFade={0}
+              cross
+              crossAngle={17}
+              draggable={false}
+              scrollBoost={0}
+              outline={false}
+              pauseOnHover
+              outlineWidth={1.5}
+              color="#f0f0f0"
+              crossColor="#f0f0f0"
+              className="w-full shrink-0 origin-center scale-[1.24] sm:scale-[1.1] lg:scale-[1.06] [&_svg]:h-auto [&_svg]:w-full"
+            />
+          </section>
+        </FadeContent>
+        <FadeContent effect="fade" blur={4} duration={0.65} ease="power2.out" threshold={0.08}>
+          <Testimonials items={cmsTestimonials} />
+        </FadeContent>
+        <FadeContent effect="fade" blur={4} duration={0.65} ease="power2.out" threshold={0.08}>
+          <FAQs items={faqs} />
+        </FadeContent>
         <FinalCTA />
       </main>
       <Footer />

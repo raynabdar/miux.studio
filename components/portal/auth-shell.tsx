@@ -13,7 +13,7 @@ export default function AuthShell({
   return (
     <main className="min-h-[100svh] w-full bg-[#F6F5F0] p-3 text-[#141414] sm:p-5">
       <div className="mx-auto grid min-h-[calc(100svh-1.5rem)] w-full max-w-[1440px] gap-3 sm:min-h-[calc(100svh-2.5rem)] sm:gap-4 lg:grid-cols-[minmax(0,0.94fr)_minmax(0,1.06fr)]">
-        <section className="flex flex-col rounded-[24px] border border-[#141414]/12 bg-white px-6 py-8 sm:px-10 lg:px-14 lg:py-12 xl:px-16">
+        <section className="flex flex-col rounded-[24px] border border-[#141414]/12 bg-white px-4 py-6 sm:px-10 sm:py-8 lg:px-14 lg:py-12 xl:px-16">
           <header className="flex items-center justify-between">
             <Link
               href="/"

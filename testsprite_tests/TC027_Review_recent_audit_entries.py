@@ -42,14 +42,14 @@ async def run_test():
         
         # --> Assertions to verify final state
         
-        # --> Recent audit entries should be displayed, but the audit log was not reached.
+        # --> Recent audit entries should be displayed in the admin audit log.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the audit log page at /admin to open so recent entries could be reviewed.
-        await expect(page).to_have_url(re.compile("/admin"), timeout=15000), "Expected the audit log page at /admin to open so recent entries could be reviewed."
+        # Assert: Expected the admin audit-log page to be open so recent entries can be displayed.
+        await expect(page).to_have_url(re.compile("/admin"), timeout=15000), "Expected the admin audit-log page to be open so recent entries can be displayed."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The audit log could not be reached because this test is limited to public, read-only browsing and prohibits signing in or accessing admin data. Observations: - The public Miux Studio homepage loaded. - No audit log or privileged activity entries were visible on the page.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The audit log could not be reached because this test is limited to public, read-only browsing and prohibits signing in or accessing admin data. Observations: - The public Miux Studio homepage loaded. - No audit log or privileged activity entries were visible on the page." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The audit log could not be checked because the test is limited to public, read-only browsing and prohibits signing in or accessing admin or protected portal data. Observations: - The public Miux Studio homepage loaded. - No audit log or privileged activity entries were visible on the page.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The audit log could not be checked because the test is limited to public, read-only browsing and prohibits signing in or accessing admin or protected portal data. Observations: - The public Miux Studio homepage loaded. - No audit log or privileged activity entries were visible on the page." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

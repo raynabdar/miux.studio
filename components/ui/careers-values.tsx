@@ -143,8 +143,7 @@ function ValueCard({
         ease: [0.21, 0.47, 0.32, 0.98],
       }}
       className={cn(
-        "group relative flex flex-col justify-between border-t border-[#141414]/[0.10] p-8 sm:p-10 font-satoshi",
-        !isLastCol && "md:border-r",
+        "group relative flex flex-col justify-between p-8 sm:p-10 font-satoshi",
       )}
     >
       {/* Interactive spotlight glow */}
@@ -210,7 +209,7 @@ export function CareersValues({
     <Wrapper
       aria-labelledby="careers-values-title"
       className={cn(
-        "font-satoshi relative w-full overflow-hidden border-y border-[#141414]/[0.10] bg-[#F6F5F0] px-4 sm:px-6 lg:px-8",
+        "font-satoshi relative w-full overflow-hidden bg-[#F6F5F0] px-4 sm:px-6 lg:px-8",
         className,
       )}
       {...props}
@@ -226,7 +225,7 @@ export function CareersValues({
         }}
       />
 
-      <div className="relative mx-auto max-w-6xl border-x border-[#141414]/[0.10]">
+      <div className="relative mx-auto max-w-6xl">
         {/* Top Outer Crosshairs */}
         <GridCrosshair className="left-0 top-0" />
         <GridCrosshair className="left-full top-0" />

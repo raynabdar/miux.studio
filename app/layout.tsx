@@ -1,7 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
-import BackToTop from '@/components/BackToTop'
-import MiniDotFlameCursor from '@/components/MiniDotFlameCursor'
 import SitePreloader from '@/components/SitePreloader'
+import { GradualBlur } from '@/components/ui/gradual-blur'
 import { NoiseGradientBackground } from 'noise-gradient-bg'
 import CmsProvider from '@/components/cms/cms-provider'
 import DiscountBanner from '@/components/cms/discount-banner'
@@ -212,8 +211,36 @@ export default async function RootLayout({
           {children}
           <DiscountBanner />
         </CmsProvider>
-        <BackToTop />
-        <MiniDotFlameCursor />
+        <GradualBlur
+          position="top"
+          target="page"
+          height="5.5rem"
+          strength={1.75}
+          layers={12}
+          curve="linear"
+          exponential
+          tint="rgba(255, 244, 231, 0.4)"
+          autoHide
+          opacity={0.5}
+          saturation={0.45}
+          hoverIntensity={0.9}
+          zIndex={35}
+        />
+        <GradualBlur
+          position="bottom"
+          target="page"
+          height="5.5rem"
+          strength={1.75}
+          layers={12}
+          curve="linear"
+          exponential
+          tint="rgba(255, 244, 231, 0.4)"
+          autoHide
+          opacity={0.5}
+          saturation={0.45}
+          hoverIntensity={0.9}
+          zIndex={35}
+        />
 
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

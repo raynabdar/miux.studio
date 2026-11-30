@@ -125,8 +125,8 @@ export function InteractiveGrid({
           fill="currentColor"
           stroke="currentColor"
           strokeOpacity={0.1}
-          // Light up at once, then fade out slowly once the pointer has left.
-          className="transition-[fill-opacity] duration-1000 ease-out [fill-opacity:0] data-[active=true]:duration-0 data-[active=true]:[fill-opacity:0.15] motion-reduce:transition-none"
+          // Smoothly light up on hover, linger briefly, then glide out.
+          className="transition-[fill-opacity] duration-[1400ms] delay-75 ease-[cubic-bezier(0.22,1,0.36,1)] [fill-opacity:0] data-[active=true]:delay-0 data-[active=true]:duration-150 data-[active=true]:[fill-opacity:0.16] motion-reduce:transition-none"
         />
       ))}
     </svg>

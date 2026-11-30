@@ -42,14 +42,14 @@ async def run_test():
         
         # --> Assertions to verify final state
         
-        # --> The updated blog post appears in the editor list.
+        # --> The updated blog post should appear in the editor list.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the blog editor list to be open so the updated post can be verified.
-        await expect(page).to_have_url(re.compile("/admin/content/blog"), timeout=15000), "Expected the blog editor list to be open so the updated post can be verified."
+        # Assert: Expected the browser to be on the blog editor page where the updated post should appear.
+        await expect(page).to_have_url(re.compile("/admin/content/blog"), timeout=15000), "Expected the browser to be on the blog editor page where the updated post should appear."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The blog editing test could not be run because it requires signing in, accessing the protected CMS, and changing post content. Those actions are prohibited by the provided read-only browsing restrictions. Observations: - The public Miux Studio homepage loaded. - No CMS or editor list was accessed.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The blog editing test could not be run because it requires signing in, accessing the protected CMS, and changing post content. Those actions are prohibited by the provided read-only browsing restrictions. Observations: - The public Miux Studio homepage loaded. - No CMS or editor list was accessed." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The CMS editing test could not be run because this session is restricted to public, read-only browsing. Signing in, accessing admin content, and saving changes are prohibited. Observations: - The browser is on the public Miux Studio homepage. - No CMS editor or blog post list is visible on this page.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The CMS editing test could not be run because this session is restricted to public, read-only browsing. Signing in, accessing admin content, and saving changes are prohibited. Observations: - The browser is on the public Miux Studio homepage. - No CMS editor or blog post list is visible on this page." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

@@ -4,7 +4,9 @@ import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { ArrowUpRight, BookOpen, Clock } from 'lucide-react'
+import { ArrowUpRightIcon } from '@/components/ui/arrow-up-right'
+import { BookTextIcon } from '@/components/ui/book-text'
+import { ClockIcon } from '@/components/ui/clock'
 import { BlurRevealTitle } from '@/components/ui/blur-reveal-title'
 
 export type BlogCard = {
@@ -28,7 +30,7 @@ export default function BlogList({ posts }: { posts: BlogCard[] }) {
       <div className="relative z-10 mx-auto max-w-[1200px]">
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#141414]/[0.12] bg-white/80 px-4 py-1.5 text-xs uppercase tracking-[0.25em] text-orange-600">
-            <BookOpen className="size-3 text-orange-600" />
+            <BookTextIcon size={12} className="inline-flex items-center justify-center text-orange-600" />
             <span>Studio Insights &amp; Journal</span>
           </span>
 
@@ -89,14 +91,14 @@ export default function BlogList({ posts }: { posts: BlogCard[] }) {
                     {post.category && <span>{post.category}</span>}
                     {post.readTime && (
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="size-3" /> {post.readTime}
+                        <ClockIcon size={12} className="inline-flex items-center justify-center" /> {post.readTime}
                       </span>
                     )}
                   </div>
                   <h2 className="text-lg font-semibold leading-snug tracking-tight">{post.title}</h2>
                   <p className="text-sm leading-relaxed text-[#5C5A55]">{post.excerpt}</p>
                   <span className="mt-auto inline-flex items-center gap-1 text-xs font-semibold text-orange-700">
-                    Read the post <ArrowUpRight className="size-3.5" />
+                    Read the post <ArrowUpRightIcon size={14} className="inline-flex items-center justify-center" />
                   </span>
                 </div>
               </Link>

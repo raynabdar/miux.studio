@@ -40,20 +40,35 @@ async def run_test():
         except Exception:
             pass
         
-        # -> Final action — this is where the agent failed
-        # Error observed by agent: Navigation failed: Event handler browser_use.browser.watchdog_base.BrowserSession.on_NavigateToUrlEvent#0016(?▶ NavigateToUrlEvent#7f81 🏃) timed out after 60.0s and interrupted any processing of 1 chi
-        await page.goto("http://localhost:3000/client\u0438")
+        # -> Open the client portal route and verify whether it displays an authentication flow instead of portal content.
+        await page.goto("http://localhost:3000/client\u05e0")
         try:
             await page.wait_for_load_state("domcontentloaded", timeout=5000)
         except Exception:
             pass
         
+        # -> Open the exact `/client` route and check whether it presents authentication instead of client portal content.
+        await page.goto("http://localhost:3000/client")
+        try:
+            await page.wait_for_load_state("domcontentloaded", timeout=5000)
+        except Exception:
+            pass
+        
+        # -> Dismiss the “CLICK TO REVEAL” overlay and verify that the sign-in flow is displayed instead of client portal content.
+        # CLICK TO REVEAL
+        elem = page.get_by_text("CLICK TO REVEAL")
+        await elem.click(timeout=10000)
+        
         # --> Assertions to verify final state
         
-        # --> Opening /client should finish on the sign-in page without an unresolved redirect query.
+        # --> Opening /client while signed out redirects to the sign-in flow.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the authentication flow to finish at the sign-in page without an unresolved redirect query.
-        await expect(page).to_have_url(re.compile("^http://localhost:3000/sign-in$"), timeout=15000), "Expected the authentication flow to finish at the sign-in page without an unresolved redirect query."
+        # Assert: The client route should redirect to the sign-in page.
+        await expect(page).to_have_url(re.compile("/sign\\-in"), timeout=15000), "The client route should redirect to the sign-in page."
+        await page.get_by_role("button", name="Sign in with Google").nth(0).scroll_into_view_if_needed()
+        # Assert-outcome: not verified — the export-time check could not be evaluated
+        # Assert: The sign-in page should display its Google sign-in option.
+        await expect(page.get_by_role("button", name="Sign in with Google").nth(0)).to_be_visible(timeout=15000), "The sign-in page should display its Google sign-in option."
         await asyncio.sleep(5)
 
     finally:

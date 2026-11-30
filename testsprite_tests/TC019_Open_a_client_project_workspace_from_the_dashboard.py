@@ -42,14 +42,14 @@ async def run_test():
         
         # --> Assertions to verify final state
         
-        # --> The project workspace is not open to show its timeline and conversation details.
+        # --> The client project workspace should open after a project is selected from the dashboard.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the URL to include the project workspace.
-        await expect(page).to_have_url(re.compile("project"), timeout=15000), "Expected the URL to include the project workspace."
+        # Assert: Expected the project workspace to open at a project URL.
+        await expect(page).to_have_url(re.compile("/projects/"), timeout=15000), "Expected the project workspace to open at a project URL."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The project workspace could not be reviewed because this test is limited to public, read-only browsing and prohibits signing in or accessing protected portal data. Observations: - The public Miux Studio homepage is displayed. - The visible navigation includes Home, About, Services, Work, Approach, and Pricing. - No client dashboard, project timeline, or conversation details were vi...
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The project workspace could not be reviewed because this test is limited to public, read-only browsing and prohibits signing in or accessing protected portal data. Observations: - The public Miux Studio homepage is displayed. - The visible navigation includes Home, About, Services, Work, Approach, and Pricing. - No client dashboard, project timeline, or conversation details were vi..." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The project workspace could not be reviewed because the requested behavior requires signing in and accessing protected client portal data, which the test restrictions prohibit. Observations: - The public Miux Studio homepage is visible. - No sign-in or protected portal access was attempted.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The project workspace could not be reviewed because the requested behavior requires signing in and accessing protected client portal data, which the test restrictions prohibit. Observations: - The public Miux Studio homepage is visible. - No sign-in or protected portal access was attempted." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

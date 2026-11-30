@@ -40,7 +40,7 @@ async def run_test():
         except Exception:
             pass
         
-        # -> Open the public teardown page and inspect its visible form without submitting it.
+        # -> Open the public teardown page and inspect what it visibly offers without submitting the form.
         await page.goto("http://localhost:3000/teardown")
         try:
             await page.wait_for_load_state("domcontentloaded", timeout=5000)
@@ -48,15 +48,13 @@ async def run_test():
             pass
         
         # --> Assertions to verify final state
-        
-        # --> The teardown request receives a visible success confirmation.
-        # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the teardown form to display a submission confirmation.
-        await expect(page.locator("form").nth(0)).to_contain_text("submitted", timeout=15000), "Expected the teardown form to display a submission confirmation."
+        # Assert-outcome: failed
+        # Assert: reproduce the recorded failure (no generated assertion fails on the final page)
+        assert False, "Test failed during execution: see the run log"
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The teardown request could not be submitted because this run is limited to public, read-only browsing. Successful submission feedback and a recorded request could not be verified. Observations: - The teardown form is visible on the public page. - Name, email, and website fields are marked required; notes are optional.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The teardown request could not be submitted because this run is limited to public, read-only browsing. Successful submission feedback and a recorded request could not be verified. Observations: - The teardown form is visible on the public page. - Name, email, and website fields are marked required; notes are optional." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The teardown submission behavior could not be verified because submitting teardown forms is prohibited by the read-only test constraint. The page displays the request form, but successful submission feedback and recorded submission state were not checked. Observations: - The page shows required name, email, and website fields, plus optional notes. - A “Request the teardown” button ...
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The teardown submission behavior could not be verified because submitting teardown forms is prohibited by the read-only test constraint. The page displays the request form, but successful submission feedback and recorded submission state were not checked. Observations: - The page shows required name, email, and website fields, plus optional notes. - A \u201cRequest the teardown\u201d button ..." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

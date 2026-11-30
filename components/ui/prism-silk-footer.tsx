@@ -28,6 +28,7 @@
 // <style> where every rule is .psf- prefixed, and nothing fetched.
 
 import * as React from "react"
+import { scrollToTop } from "@/lib/smooth-scroll"
 
 export interface PrismSilkPalette {
   /** Paper at the top of the footer. Also the background before WebGL paints. */
@@ -1390,7 +1391,7 @@ export default function PrismSilkFooter({
   }
 
   const toTop = () => {
-    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" })
+    scrollToTop()
   }
 
   const year = new Date().getFullYear()

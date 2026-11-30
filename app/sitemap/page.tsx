@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Navbar, Footer } from '@/components/site-shell'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRightIcon } from '@/components/ui/arrow-up-right'
 
 export const metadata: Metadata = {
   title: 'Sitemap | Miux Studio',
@@ -86,7 +86,7 @@ export default function SitemapPage() {
                         <span className="font-medium text-[#141414] group-hover:text-orange-600 transition-colors">
                           {link.label}
                         </span>
-                        <ArrowUpRight className="size-4 text-[#78756E] group-hover:text-orange-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                        <ArrowUpRightIcon size={16} className="inline-flex items-center justify-center text-[#78756E] group-hover:text-orange-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                       </div>
                       <p className="mt-2 text-xs text-[#5C5A55] leading-relaxed">
                         {link.description}

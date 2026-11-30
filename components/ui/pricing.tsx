@@ -2,19 +2,18 @@
 
 import React, { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowUpRight,
-  Briefcase,
-  Check,
-  CheckCheck,
-  CheckCircle2,
-  AlertCircle,
-  Database,
-  Loader2,
-  Server,
-} from "lucide-react";
+import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
+import { BadgeAlertIcon } from "@/components/ui/badge-alert";
+import { BriefcaseBusinessIcon } from "@/components/ui/briefcase-business";
+import { CheckIcon } from "@/components/ui/check";
+import { CheckCheckIcon } from "@/components/ui/check-check";
+import { CircleCheckIcon } from "@/components/ui/circle-check";
+import { DatabaseBackupIcon } from "@/components/ui/database-backup";
+import { LoaderCircleIcon } from "@/components/ui/loader-circle";
+import { ServerIcon } from "@/components/ui/server";
 import Link from "next/link";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Compare } from "@/components/ui/compare";
 import { TimelineContent } from "@/components/ui/timeline-animation";
 import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal";
 import { ProgressiveBlur } from "@/components/ProgressiveBlur";
@@ -66,9 +65,9 @@ const DEFAULT_PLANS: PricingPlan[] = [
     buttonText: "Get started",
     buttonVariant: "outline",
     features: [
-      { text: "Brand Identity & Design System", icon: <Briefcase size={18} /> },
-      { text: "Responsive Next.js Architecture", icon: <Database size={18} /> },
-      { text: "Core SEO & Speed Optimization", icon: <Server size={18} /> },
+      { text: "Brand Identity & Design System", icon: <BriefcaseBusinessIcon size={18} className="inline-flex items-center justify-center" /> },
+      { text: "Responsive Next.js Architecture", icon: <DatabaseBackupIcon size={18} className="inline-flex items-center justify-center" /> },
+      { text: "Core SEO & Speed Optimization", icon: <ServerIcon size={18} className="inline-flex items-center justify-center" /> },
     ],
     includes: [
       "Starter includes:",
@@ -89,9 +88,9 @@ const DEFAULT_PLANS: PricingPlan[] = [
     buttonVariant: "default",
     popular: true,
     features: [
-      { text: "Full Brand & Web Application", icon: <Briefcase size={18} /> },
-      { text: "Custom CMS & API Integrations", icon: <Database size={18} /> },
-      { text: "Conversion Optimization & Motion", icon: <Server size={18} /> },
+      { text: "Full Brand & Web Application", icon: <BriefcaseBusinessIcon size={18} className="inline-flex items-center justify-center" /> },
+      { text: "Custom CMS & API Integrations", icon: <DatabaseBackupIcon size={18} className="inline-flex items-center justify-center" /> },
+      { text: "Conversion Optimization & Motion", icon: <ServerIcon size={18} className="inline-flex items-center justify-center" /> },
     ],
     includes: [
       "Everything in Starter, plus:",
@@ -111,9 +110,9 @@ const DEFAULT_PLANS: PricingPlan[] = [
     buttonText: "Get started",
     buttonVariant: "outline",
     features: [
-      { text: "Dedicated Product Team", icon: <Briefcase size={18} /> },
-      { text: "Custom Software Engineering", icon: <Database size={18} /> },
-      { text: "24/7 Priority SLA & Support", icon: <Server size={18} /> },
+      { text: "Dedicated Product Team", icon: <BriefcaseBusinessIcon size={18} className="inline-flex items-center justify-center" /> },
+      { text: "Custom Software Engineering", icon: <DatabaseBackupIcon size={18} className="inline-flex items-center justify-center" /> },
+      { text: "24/7 Priority SLA & Support", icon: <ServerIcon size={18} className="inline-flex items-center justify-center" /> },
     ],
     includes: [
       "Everything in Growth, plus:",
@@ -370,7 +369,7 @@ function CustomOfferSection() {
         <div className="flex flex-col justify-between">
           <div>
             <h3 className="text-2xl font-semibold tracking-tight text-[#141414] sm:text-3xl">
-              Offer us your custom plan &amp; set your price
+              Set your price
             </h3>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5C5A55] sm:text-base">
               Have a specific budget or tailored scope in mind? Propose your price, pick the
@@ -490,10 +489,7 @@ function CustomOfferSection() {
 
             {/* Deliverables multi-select */}
             <div className="mt-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5C5A55]">
-                What should your custom plan include?
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2">
                 {CUSTOM_DELIVERABLES.map((item) => {
                   const active = selectedServices.includes(item);
                   return (
@@ -509,7 +505,7 @@ function CustomOfferSection() {
                           : "border-[#141414]/[0.12] bg-white text-[#5C5A55] hover:border-[#141414]/30 hover:text-[#141414]"
                       )}
                     >
-                      {active && <Check className="size-3 text-orange-600" aria-hidden="true" />}
+                      {active && <CheckIcon size={12} className="inline-flex items-center justify-center text-orange-600" aria-hidden="true" />}
                       <span>{item}</span>
                     </button>
                   );
@@ -603,13 +599,13 @@ function CustomOfferSection() {
             >
               {status === "submitting" ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  <LoaderCircleIcon size={16} className="inline-flex items-center justify-center animate-spin" aria-hidden="true" />
                   <span>Sending offer…</span>
                 </>
               ) : (
                 <>
                   <span>Offer {usd.format(price)} Custom Plan</span>
-                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                  <ArrowUpRightIcon size={16} className="inline-flex items-center justify-center" aria-hidden="true" />
                 </>
               )}
             </button>
@@ -619,7 +615,7 @@ function CustomOfferSection() {
               className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#141414]/[0.12] bg-white px-4 py-2.5 text-xs font-semibold text-[#141414] transition-colors hover:border-orange-400 hover:bg-orange-50/40"
             >
               <span>Prefer to negotiate live? Book a 45-min call</span>
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              <ArrowUpRightIcon size={14} className="inline-flex items-center justify-center" aria-hidden="true" />
             </Link>
 
             {feedback && (
@@ -634,9 +630,9 @@ function CustomOfferSection() {
                 )}
               >
                 {status === "success" ? (
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                  <CircleCheckIcon size={16} className="mt-0.5 inline-flex shrink-0 items-center justify-center text-emerald-600" />
                 ) : (
-                  <AlertCircle className="mt-0.5 size-4 shrink-0 text-orange-700" />
+                  <BadgeAlertIcon size={16} className="mt-0.5 inline-flex shrink-0 items-center justify-center text-orange-700" />
                 )}
                 <span>{feedback}</span>
               </div>
@@ -821,7 +817,7 @@ export default function PricingSection5({
                         )}
                       >
                         <span>{plan.buttonText || "Get started"}</span>
-                        <ArrowUpRight className="size-4" aria-hidden="true" />
+                        <ArrowUpRightIcon size={16} className="inline-flex items-center justify-center" aria-hidden="true" />
                       </Link>
 
                       {/* Secondary clean white button */}
@@ -863,7 +859,7 @@ export default function PricingSection5({
                         {plan.includes.slice(1).map((feature, featureIndex) => (
                           <li key={featureIndex} className="flex items-center">
                             <span className="mr-3 grid size-6 shrink-0 place-content-center rounded-full border border-orange-500 bg-white">
-                              <CheckCheck className="size-3.5 text-orange-500" />
+                              <CheckCheckIcon size={14} className="inline-flex items-center justify-center text-orange-500" />
                             </span>
                             <span className="text-sm text-[#5C5A55]">
                               {feature}
@@ -884,6 +880,17 @@ export default function PricingSection5({
 
         {/* Compare What Is Included In Each Tier */}
         <div className="relative mt-8 overflow-hidden rounded-2xl border border-[#141414]/[0.10] bg-white px-6 py-5 shadow-sm">
+          <div className="relative mb-5 aspect-video w-full overflow-hidden rounded-xl border border-[#141414]/[0.08] bg-[#ECEAE3]">
+            <Compare
+              firstImage="/pricing/compare-first.jpg"
+              secondImage="/pricing/compare-second.jpg"
+              firstImageClassName="object-cover object-center"
+              secondImageClassname="object-cover object-center"
+              className="h-full w-full"
+              slideMode="hover"
+            />
+          </div>
+
           <button
             type="button"
             aria-expanded={compareOpen}

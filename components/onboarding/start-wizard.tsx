@@ -1,7 +1,6 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
-import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
+import { useState, useTransition } from 'react'
 import { BUDGET_RANGES, PROJECT_TYPES } from '@/lib/schemas'
 import { acknowledgeMeeting, submitOnboarding } from '@/app/start/actions'
 
@@ -12,7 +11,6 @@ export type ExistingSubmission = {
 }
 
 type Props = {
-  siteKey: string | null
   meetingUrl: string
   existing: ExistingSubmission | null
   earlySignUpEnabled: boolean
@@ -26,7 +24,7 @@ const labelClass = 'mb-1.5 block text-xs font-medium text-[#5C5A55]'
 function Progress({ current }: { current: 0 | 1 | 2 }) {
   const steps = ['Project', 'Meeting', 'Account']
   return (
-    <ol className="mb-8 flex items-center gap-2" aria-label="Onboarding progress">
+    <ol className="mb-8 flex flex-wrap items-center gap-x-2 gap-y-2" aria-label="Onboarding progress">
       {steps.map((step, index) => (
         <li key={step} className="flex items-center gap-2">
           <span
@@ -71,15 +69,13 @@ function validateWizardField(field: WizardField, rawValue: string): string | und
   return undefined
 }
 
-export default function StartWizard({ siteKey, meetingUrl, existing, earlySignUpEnabled }: Props) {
+export default function StartWizard({ meetingUrl, existing, earlySignUpEnabled }: Props) {
   const [submission, setSubmission] = useState<ExistingSubmission | null>(existing)
   const [acknowledged, setAcknowledged] = useState(existing?.acknowledged ?? false)
-  const [token, setToken] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<WizardField, string>>>({})
   const [pending, startTransition] = useTransition()
   const [ackPending, setAckPending] = useState(false)
-  const turnstileRef = useRef<TurnstileInstance | null>(null)
 
   function handleFieldBlur(field: WizardField, value: string) {
     setFieldErrors((prev) => ({ ...prev, [field]: validateWizardField(field, value) }))
@@ -104,15 +100,12 @@ export default function StartWizard({ siteKey, meetingUrl, existing, earlySignUp
       budgetRange: String(formData.get('budgetRange') ?? ''),
       message: String(formData.get('message') ?? ''),
       meetingPreference: String(formData.get('meetingPreference') ?? ''),
-      turnstileToken: token,
     }
 
     startTransition(async () => {
       const result = await submitOnboarding(payload)
       if (!result.ok) {
         setError(result.message)
-        setToken('')
-        turnstileRef.current?.reset()
         return
       }
       setSubmission({
@@ -393,19 +386,6 @@ export default function StartWizard({ siteKey, meetingUrl, existing, earlySignUp
         </div>
       </fieldset>
 
-      <div className="mt-6">
-        {siteKey && (
-          <Turnstile
-            ref={turnstileRef}
-            siteKey={siteKey}
-            options={{ theme: 'light', action: 'onboarding' }}
-            onSuccess={(value) => setToken(value)}
-            onExpire={() => setToken('')}
-            onError={() => setToken('')}
-          />
-        )}
-      </div>
-
       {error && (
         <p role="alert" className="mt-4 text-xs text-red-600">
           {error}
@@ -415,7 +395,7 @@ export default function StartWizard({ siteKey, meetingUrl, existing, earlySignUp
       <button
         type="submit"
         disabled={pending}
-        className="mt-6 inline-flex items-center justify-center rounded-full bg-[#141414] px-6 py-3 text-sm font-semibold text-[#F6F5F0] transition-transform hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60"
+        className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#141414] px-6 py-3 text-sm font-semibold text-[#F6F5F0] transition-transform hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 sm:w-auto"
       >
         {pending ? 'Saving…' : 'Continue'}
       </button>

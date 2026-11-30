@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowUpRight, Loader2 } from 'lucide-react'
+import { ArrowUpRightIcon } from '@/components/ui/arrow-up-right'
+import { LoaderCircleIcon } from '@/components/ui/loader-circle'
 
 type Status = 'idle' | 'submitting' | 'success' | 'error'
 type FieldName = 'name' | 'email' | 'website'
@@ -198,13 +199,13 @@ export function TeardownForm() {
       >
         {status === 'submitting' ? (
           <>
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <LoaderCircleIcon size={16} className="inline-flex items-center justify-center animate-spin" aria-hidden="true" />
             Sending
           </>
         ) : (
           <>
             Request the teardown
-            <ArrowUpRight className="size-4" aria-hidden="true" />
+            <ArrowUpRightIcon size={16} className="inline-flex items-center justify-center" aria-hidden="true" />
           </>
         )}
       </button>

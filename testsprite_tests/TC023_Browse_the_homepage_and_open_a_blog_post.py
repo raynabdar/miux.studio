@@ -40,25 +40,43 @@ async def run_test():
         except Exception:
             pass
         
-        # -> Continue exploring the homepage to find a visible link to the blogs page.
+        # -> Scroll down the homepage to reveal the visible link to the blogs page.
         await page.mouse.wheel(0, 300)
         
-        # -> Open the “Read our blogs to know more” link to view the public blogs page.
-        # Read our blogs to know more. link
-        elem = page.get_by_role("link", name="Read our blogs to know more.")
+        # -> Continue down the homepage toward the footer and locate the visible Blog navigation link.
+        await page.mouse.wheel(0, 300)
+        
+        # -> Open the homepage menu and check for a visible Blogs navigation option.
+        # Open menu button
+        elem = page.get_by_role("button", name="Open menu")
         await elem.click(timeout=10000)
         
-        # -> Open the published post titled “Why Most Modern Design Systems Break at Scale (and How to Fix It)” and verify its detail page content.
-        # Design Systems 6 min read Why Most Modern Design... link
-        elem = page.get_by_role("link", name="Why Most Modern Design")
+        # -> Return to the top of the homepage and inspect its visible navigation for the Blog link.
+        await page.mouse.wheel(0, 300)
+        
+        # -> Open the homepage navigation menu and inspect whether it exposes a visible Blogs link.
+        # Open menu button
+        elem = page.get_by_role("button", name="Open menu")
+        await elem.click(timeout=10000)
+        
+        # -> Open the public Blogs page and confirm whether blog listings are visible.
+        await page.goto("http://localhost:3000/blogs")
+        try:
+            await page.wait_for_load_state("domcontentloaded", timeout=5000)
+        except Exception:
+            pass
+        
+        # -> Dismiss the “CLICK TO REVEAL” overlay and inspect the visible article listings.
+        # CLICK TO REVEAL
+        elem = page.get_by_text("CLICK TO REVEAL")
         await elem.click(timeout=10000)
         
         # --> Assertions to verify final state
         
-        # --> The published Design Systems blog post detail page is open.
+        # --> The published post “Why Most Modern Design Systems Break at Scale (and How to Fix It)” opened at its detail page.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: The published blog post detail page is open.
-        await expect(page).to_have_url(re.compile("/blogs/design\\-systems\\-that\\-scale"), timeout=15000), "The published blog post detail page is open."
+        # Assert: The published post detail page is open.
+        await expect(page).to_have_url(re.compile("/blogs/design\\-systems\\-that\\-scale"), timeout=15000), "The published post detail page is open."
         await asyncio.sleep(5)
 
     finally:

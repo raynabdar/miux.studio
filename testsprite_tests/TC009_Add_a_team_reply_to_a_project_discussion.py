@@ -42,14 +42,14 @@ async def run_test():
         
         # --> Assertions to verify final state
         
-        # --> The project conversation update is displayed.
+        # --> The project workspace should display the conversation update.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the project conversation update to be displayed.
-        await expect(page.get_by_label("Websites for Brands and").nth(0)).to_contain_text("conversation update", timeout=15000), "Expected the project conversation update to be displayed."
+        # Assert: Expected the project workspace to be open so the conversation update can be displayed.
+        await expect(page).to_have_url(re.compile("/project"), timeout=15000), "Expected the project workspace to be open so the conversation update can be displayed."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The project conversation behavior could not be verified — testing is limited to public, read-only browsing and prohibits signing in, accessing protected portal data, or changing project data. Observations: - The public Miux Studio homepage is displayed. - A page search found general conversation marketing text, but no visible team portal or project workspace reference.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The project conversation behavior could not be verified \u2014 testing is limited to public, read-only browsing and prohibits signing in, accessing protected portal data, or changing project data. Observations: - The public Miux Studio homepage is displayed. - A page search found general conversation marketing text, but no visible team portal or project workspace reference." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The project conversation behavior could not be checked — the available page is the public Miux Studio homepage, and this test is limited to read-only browsing without signing in or accessing protected portal data. Observations: - The page displayed Miux Studio agency marketing content. - No project workspace or conversation interface was visible.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The project conversation behavior could not be checked \u2014 the available page is the public Miux Studio homepage, and this test is limited to read-only browsing without signing in or accessing protected portal data. Observations: - The page displayed Miux Studio agency marketing content. - No project workspace or conversation interface was visible." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

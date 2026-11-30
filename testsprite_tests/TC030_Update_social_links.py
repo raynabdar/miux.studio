@@ -42,14 +42,14 @@ async def run_test():
         
         # --> Assertions to verify final state
         
-        # --> The social links CMS page is open so the revised links can be verified.
+        # --> The social content page should be open so the revised social links can be verified.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the social links CMS page to be open so the revised links can be verified.
-        await expect(page).to_have_url(re.compile("/admin/content/social"), timeout=15000), "Expected the social links CMS page to be open so the revised links can be verified."
+        # Assert: Expected the social content page to be open so the revised links can be verified.
+        await expect(page).to_have_url(re.compile("/admin/content/social"), timeout=15000), "Expected the social content page to be open so the revised links can be verified."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED Editing and saving social links in the CMS could not be verified because this test is restricted to public, read-only browsing and prohibits sign-in, admin access, and changes to project data. Observations: - The public Miux Studio homepage was displayed. - No CMS editing or save behavior was accessed or tested.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED Editing and saving social links in the CMS could not be verified because this test is restricted to public, read-only browsing and prohibits sign-in, admin access, and changes to project data. Observations: - The public Miux Studio homepage was displayed. - No CMS editing or save behavior was accessed or tested." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The CMS social-link editing test could not be run because this session is limited to public, read-only browsing and prohibits signing in, accessing admin pages, or changing project data. Observations: - The public Miux Studio homepage is displayed. - No CMS social-link editor or revised social-link information was accessed or verified.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The CMS social-link editing test could not be run because this session is limited to public, read-only browsing and prohibits signing in, accessing admin pages, or changing project data. Observations: - The public Miux Studio homepage is displayed. - No CMS social-link editor or revised social-link information was accessed or verified." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

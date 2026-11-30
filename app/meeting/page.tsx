@@ -4,7 +4,9 @@ import { Footer, Navbar } from "@/components/site-shell";
 import { SITE, STATS } from "@/lib/data";
 import Cal, { getCalApi } from "@calcom/embed-react";
 import { motion } from "framer-motion";
-import { CheckCircle2, MessageCircle } from "lucide-react";
+import { CircleCheckIcon } from "@/components/ui/circle-check";
+import { MessageCircleIcon } from "@/components/ui/message-circle";
+import { STUDIO_MAP_DOTS, WorldMap } from "@/components/ui/world-map";
 import { useEffect } from "react";
 
 export default function MeetingPage() {
@@ -87,7 +89,7 @@ export default function MeetingPage() {
                     title="Open WhatsApp chat with Miux Studio"
                     className="inline-flex items-center gap-1 font-semibold text-emerald-700 underline decoration-emerald-600/40 underline-offset-4 transition-colors hover:text-emerald-600 hover:decoration-emerald-600"
                   >
-                    <MessageCircle className="size-4 inline -mt-0.5" />
+                    <MessageCircleIcon size={16} className="inline-flex -mt-0.5 items-center justify-center" />
                     <span>WhatsApp</span>
                   </a>
                 </>
@@ -135,18 +137,45 @@ export default function MeetingPage() {
           {/* Direct Support Note */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-[#5C5A55]">
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="size-3.5 text-orange-600" />
+              <CircleCheckIcon size={14} className="inline-flex items-center justify-center text-orange-600" />
               <span>Direct senior partner consultation</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="size-3.5 text-orange-600" />
+              <CircleCheckIcon size={14} className="inline-flex items-center justify-center text-orange-600" />
               <span>Zero sales pressure &amp; clear fixed scope</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="size-3.5 text-orange-600" />
+              <CircleCheckIcon size={14} className="inline-flex items-center justify-center text-orange-600" />
               <span>Asia &amp; UAE time zone friendly</span>
             </span>
           </div>
+
+          {/* Global Time-Zone Coverage Map */}
+          <section
+            aria-label="Global call availability"
+            className="mt-12 overflow-hidden rounded-2xl border border-[#141414]/[0.10] bg-white p-6 shadow-sm sm:mt-16 sm:p-8"
+          >
+            <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-[0.22em] text-orange-600">
+                  Worldwide Booking
+                </p>
+                <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.04em] text-[#141414] sm:text-3xl">
+                  Working with founders across time zones
+                </h2>
+              </div>
+              <p className="max-w-sm text-xs leading-relaxed text-[#5C5A55] sm:text-right sm:text-sm">
+                Seamless async and live sprints across Dhaka, Dubai, Singapore, London, New York, and Sydney.
+              </p>
+            </div>
+            <WorldMap
+              dots={STUDIO_MAP_DOTS}
+              lineColor="#f97316"
+              dotColor="#14141430"
+              backgroundColor="#ffffff"
+              className="border border-[#141414]/[0.06]"
+            />
+          </section>
         </div>
       </main>
 

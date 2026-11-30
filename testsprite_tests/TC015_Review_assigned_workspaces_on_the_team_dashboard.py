@@ -42,19 +42,14 @@ async def run_test():
         
         # --> Assertions to verify final state
         
-        # --> Assigned projects should be displayed in the team portal.
+        # --> Assigned projects and workspace information should be available in the team portal.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected assigned projects to be displayed.
-        await expect(page.get_by_label("Navigate to Approach section").nth(0)).to_contain_text("Assigned projects", timeout=15000), "Expected assigned projects to be displayed."
-        
-        # --> Workspace information should be displayed in the team portal.
-        # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected workspace information to be displayed.
-        await expect(page.get_by_label("Navigate to About section").nth(0)).to_contain_text("Workspace information", timeout=15000), "Expected workspace information to be displayed."
+        # Assert: Expected the page URL to include “portal” when the team portal is open.
+        await expect(page).to_have_url(re.compile("portal"), timeout=15000), "Expected the page URL to include \u201cportal\u201d when the team portal is open."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The team portal behavior could not be verified because this run is limited to public, read-only browsing and explicitly prohibits signing in or accessing protected portal data. Observations: - The public Miux Studio homepage loaded. - No sign-in was attempted and no assigned-project or workspace information was accessed.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The team portal behavior could not be verified because this run is limited to public, read-only browsing and explicitly prohibits signing in or accessing protected portal data. Observations: - The public Miux Studio homepage loaded. - No sign-in was attempted and no assigned-project or workspace information was accessed." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The team portal could not be verified because this run is restricted to public, read-only browsing and explicitly forbids signing in or accessing protected portal data. Observations: - The page displayed the public Miux Studio homepage. - No team-portal link or assigned-project/workspace view was visible on the page.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The team portal could not be verified because this run is restricted to public, read-only browsing and explicitly forbids signing in or accessing protected portal data. Observations: - The page displayed the public Miux Studio homepage. - No team-portal link or assigned-project/workspace view was visible on the page." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

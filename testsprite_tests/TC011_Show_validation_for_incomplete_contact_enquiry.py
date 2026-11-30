@@ -40,35 +40,59 @@ async def run_test():
         except Exception:
             pass
         
-        # -> Open the contact flow using the visible “Get Started” link and inspect the contact page without submitting its form.
-        # Get Started link
-        elem = page.get_by_role("link", name="Get Started with Miux Studio")
+        # -> Open the contact experience using the visible “Get Started” link and inspect its form.
+        # Open the contact experience using the visible “Get Started” link and inspect its form.
+        elem = page.get_by_role("link", name="Get Started", exact=True)
         await elem.click(timeout=10000)
         
-        # -> Inspect the lower portion of the project form for visible validation messages without submitting it.
-        await page.mouse.wheel(0, 300)
+        # -> Open the contact experience using the visible “Get Started” link.
+        # Get Started link
+        elem = page.get_by_role("link", name="Get Started", exact=True)
+        await elem.click(timeout=10000)
         
-        # -> Enter a malformed email address and move focus to another field to check for visible validation feedback without submitting the form.
-        # you@company.com email field
-        elem = page.get_by_role("textbox", name="Email address")
+        # -> Open the public contact page and inspect its form without submitting it.
+        await page.goto("http://localhost:3000/contact")
+        try:
+            await page.wait_for_load_state("domcontentloaded", timeout=5000)
+        except Exception:
+            pass
+        
+        # -> Dismiss the “CLICK TO REVEAL” overlay and inspect the visible contact form without submitting it.
+        # CLICK TO REVEAL
+        elem = page.get_by_text("CLICK TO REVEAL")
+        await elem.click(timeout=10000)
+        
+        # -> Enter an invalid email address and move focus away from the email field to check whether visible validation feedback appears without submitting.
+        # email email field
+        elem = page.get_by_role("textbox", name="Email")
         await elem.wait_for(state="visible", timeout=10000)
         await elem.fill("not-an-email")
         
-        # -> Enter a malformed email address and move focus to another field to check for visible validation feedback without submitting the form.
-        # Company name text field
-        elem = page.get_by_role("textbox", name="Company or organization")
+        # -> Enter an invalid email address and move focus away from the email field to check whether visible validation feedback appears without submitting.
+        # message text area
+        elem = page.get_by_role("textbox", name="Message")
+        await elem.click(timeout=10000)
+        
+        # -> Blur the empty “Full name” field and check for visible required-field feedback without submitting the enquiry form.
+        # name text field
+        elem = page.get_by_role("textbox", name="Full name")
+        await elem.click(timeout=10000)
+        
+        # -> Blur the empty “Full name” field and check for visible required-field feedback without submitting the enquiry form.
+        # message text area
+        elem = page.get_by_role("textbox", name="Message")
         await elem.click(timeout=10000)
         
         # --> Assertions to verify final state
         
-        # --> The project form remains unsubmitted on the start page.
+        # --> The enquiry form remains on the Contact page without being submitted.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the form to remain on /start without being submitted.
-        await expect(page).to_have_url(re.compile("/start"), timeout=15000), "Expected the form to remain on /start without being submitted."
+        # Assert: Expected the enquiry form to remain on the Contact page without being submitted.
+        await expect(page).to_have_url(re.compile("/contact"), timeout=15000), "Expected the enquiry form to remain on the Contact page without being submitted."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED Submission-triggered validation could not be verified because the public read-only restriction prohibits submitting the project form. No validation message appeared after the malformed email value was entered and focus moved away. Observations: - The email field contained “not-an-email” and was marked invalid. - Several required fields were blank, with no visible validation message...
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED Submission-triggered validation could not be verified because the public read-only restriction prohibits submitting the project form. No validation message appeared after the malformed email value was entered and focus moved away. Observations: - The email field contained \u201cnot-an-email\u201d and was marked invalid. - Several required fields were blank, with no visible validation message..." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED Validation triggered by submitting the enquiry form could not be verified because form submission is prohibited. No validation feedback appeared after blurring the invalid email or empty Full name field. Observations: - The Email field contained “not-an-email.” - The Full name field was empty. - No visible validation feedback appeared after focus moved away from either field; the f...
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED Validation triggered by submitting the enquiry form could not be verified because form submission is prohibited. No validation feedback appeared after blurring the invalid email or empty Full name field. Observations: - The Email field contained \u201cnot-an-email.\u201d - The Full name field was empty. - No visible validation feedback appeared after focus moved away from either field; the f..." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

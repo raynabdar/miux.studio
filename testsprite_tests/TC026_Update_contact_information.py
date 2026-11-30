@@ -42,14 +42,14 @@ async def run_test():
         
         # --> Assertions to verify final state
         
-        # --> The revised contact content should be displayed in the CMS contact editor.
+        # --> The revised contact content is displayed on the contact CMS page.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the CMS contact editor to be open so the revised contact content can be displayed.
-        await expect(page).to_have_url(re.compile("/admin/content/contact"), timeout=15000), "Expected the CMS contact editor to be open so the revised contact content can be displayed."
+        # Assert: Expected the browser to reach the contact CMS page where the revised contact content can be displayed.
+        await expect(page).to_have_url(re.compile("/admin/content/contact"), timeout=15000), "Expected the browser to reach the contact CMS page where the revised contact content can be displayed."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The CMS contact-editing behavior could not be tested because the provided constraints prohibit signing in, accessing admin pages, and changing project data. Observations: - The public Miux Studio homepage is displayed. - Admin access and project-data changes are prohibited for this test.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The CMS contact-editing behavior could not be tested because the provided constraints prohibit signing in, accessing admin pages, and changing project data. Observations: - The public Miux Studio homepage is displayed. - Admin access and project-data changes are prohibited for this test." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The contact-information editing test could not be run because the stated restrictions prohibit signing in, accessing the admin CMS, and changing project data. Observations: - The public Miux Studio homepage is displayed. - CMS contact editing and saving were not accessed or tested.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The contact-information editing test could not be run because the stated restrictions prohibit signing in, accessing the admin CMS, and changing project data. Observations: - The public Miux Studio homepage is displayed. - CMS contact editing and saving were not accessed or tested." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

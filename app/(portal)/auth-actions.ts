@@ -10,6 +10,11 @@ import {
 } from '@/lib/security/lockout'
 import { sendOwnerAlert } from '@/lib/email/notify-owner'
 import { emailField } from '@/lib/validation/onboarding'
+import {
+  clearLocalSession,
+  registerDummyAccount,
+  signInLocalAccount,
+} from '@/lib/auth/local-session'
 
 async function requestIp() {
   const headerStore = await headers()
@@ -96,5 +101,47 @@ export async function checkPasswordResetLimit(
   if (!limit.ok) {
     return { ok: false, message: 'Too many reset requests. Please try again later.' }
   }
+  return { ok: true }
+}
+
+export async function localSignInAction(input: {
+  email: string
+  password: string
+}): Promise<{ ok: true; redirectTo: string } | { ok: false }> {
+  const email = typeof input?.email === 'string' ? input.email.trim().toLowerCase() : ''
+  const password = typeof input?.password === 'string' ? input.password : ''
+  const session = await signInLocalAccount(email, password)
+  if (!session) return { ok: false }
+  return {
+    ok: true,
+    redirectTo: session.role === 'founder' ? '/admin' : '/client',
+  }
+}
+
+export async function localSignUpAction(input: {
+  email: string
+  password: string
+  fullName?: string
+}): Promise<{ ok: true; redirectTo: string } | { ok: false; message: string }> {
+  const email = typeof input?.email === 'string' ? input.email.trim().toLowerCase() : ''
+  const password = typeof input?.password === 'string' ? input.password : ''
+  const fullName = typeof input?.fullName === 'string' ? input.fullName.trim() : ''
+
+  if (!email || !email.includes('@')) {
+    return { ok: false, message: 'Please enter a valid email address.' }
+  }
+  if (!password) {
+    return { ok: false, message: 'Please enter a password.' }
+  }
+
+  const session = await registerDummyAccount({ email, password, fullName })
+  return {
+    ok: true,
+    redirectTo: session.role === 'founder' ? '/admin' : '/client',
+  }
+}
+
+export async function localSignOutAction(): Promise<{ ok: true }> {
+  await clearLocalSession()
   return { ok: true }
 }

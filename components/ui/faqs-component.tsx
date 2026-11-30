@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Plus } from 'lucide-react'
+import { PlusIcon } from '@/components/ui/plus'
 import Link from 'next/link'
 import { ProgressiveBlur } from '@/components/ProgressiveBlur'
 import { BlurRevealTitle } from '@/components/ui/blur-reveal-title'
@@ -80,10 +80,11 @@ export default function FAQs({
                       className="flex w-full cursor-pointer items-center gap-4 py-5 text-left text-base font-medium text-[#141414] transition-colors hover:text-[#141414]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 sm:text-lg"
                     >
                       <span className="flex-1 pr-4">{item.question}</span>
-                      <Plus
+                      <PlusIcon
                         aria-hidden="true"
+                        size={16}
                         className={cn(
-                          'size-4 shrink-0 text-[#5C5A55] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                          'inline-flex shrink-0 items-center justify-center text-[#5C5A55] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
                           isOpen && 'rotate-45 text-orange-600',
                         )}
                       />

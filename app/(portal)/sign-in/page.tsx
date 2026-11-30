@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import AuthShell from '@/components/portal/auth-shell'
-import SignInForm from '@/components/portal/sign-in-form'
+import AuthSplitView from '@/components/portal/auth-split-view'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Sign In — Miux Studio',
@@ -8,12 +9,5 @@ export const metadata: Metadata = {
 }
 
 export default function SignInPage() {
-  return (
-    <AuthShell
-      title="Welcome back"
-      subtitle="Sign in to your Miux account. Sessions are managed by Clerk."
-    >
-      <SignInForm />
-    </AuthShell>
-  )
+  return <AuthSplitView mode="sign-in" />
 }

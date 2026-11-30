@@ -40,27 +40,16 @@ async def run_test():
         except Exception:
             pass
         
-        # -> Inspect the public homepage footer for any visible founder-area navigation without opening protected pages.
-        await page.mouse.wheel(0, 300)
-        
-        # -> Scroll to the public homepage footer and check whether any founder-area navigation is visible.
-        await page.mouse.wheel(0, 300)
-        
         # --> Assertions to verify final state
         
-        # --> Founder account settings are displayed in the founder area.
+        # --> A founder-area entry is available to review account settings and administrative access information.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected founder account settings to be displayed.
-        await expect(page.get_by_label("Miux Studio - Return to").nth(0)).to_contain_text("Founder account settings", timeout=15000), "Expected founder account settings to be displayed."
-        
-        # --> Administrative access information is displayed in the founder area.
-        # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected administrative access information to be displayed.
-        await expect(page.get_by_label("Miux Studio - Return to").nth(0)).to_contain_text("Administrative access information", timeout=15000), "Expected administrative access information to be displayed."
+        # Assert: Expected the public navigation to expose a founder-area entry for reviewing account settings and administrative access information.
+        await expect(page.get_by_label("Primary navigation").nth(0)).to_contain_text("Founder", timeout=15000), "Expected the public navigation to expose a founder-area entry for reviewing account settings and administrative access information."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The founder area could not be reached or verified because this test is limited to public, read-only browsing and prohibits sign-in or access to protected portal data. Observations: - The public homepage footer showed general site, service, and legal links, but no founder-area navigation was visible. - Founder account settings and administrative access information were not displayed...
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The founder area could not be reached or verified because this test is limited to public, read-only browsing and prohibits sign-in or access to protected portal data. Observations: - The public homepage footer showed general site, service, and legal links, but no founder-area navigation was visible. - Founder account settings and administrative access information were not displayed..." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The founder account settings and administrative access information could not be reviewed because the test is limited to public browsing and prohibits sign-in or access to protected portal data. No public founder-area link was visible on the homepage. Observations: - The public link inventory showed agency, services, work, and contact navigation, but no founder-area link. - A Sign I...
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The founder account settings and administrative access information could not be reviewed because the test is limited to public browsing and prohibits sign-in or access to protected portal data. No public founder-area link was visible on the homepage. Observations: - The public link inventory showed agency, services, work, and contact navigation, but no founder-area link. - A Sign I..." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

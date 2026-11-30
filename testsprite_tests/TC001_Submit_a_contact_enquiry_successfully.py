@@ -40,21 +40,43 @@ async def run_test():
         except Exception:
             pass
         
-        # -> Open the public contact experience using the visible “Get Started” link and inspect it without submitting.
+        # -> Open the contact flow using the visible “Get Started” link and inspect the public form without submitting it.
+        # Open the contact flow using the visible “Get Started” link and inspect the public form without submitting it.
+        elem = page.get_by_role("link", name="Get Started", exact=True)
+        await elem.click(timeout=10000)
+        
+        # -> Open the contact flow using the visible “Get Started” link.
         # Get Started link
-        elem = page.get_by_role("link", name="Get Started with Miux Studio")
+        elem = page.get_by_role("link", name="Get Started", exact=True)
+        await elem.click(timeout=10000)
+        
+        # -> Open the public contact page using the visible “Get Started” link, without submitting any form.
+        # Get Started link
+        elem = page.get_by_role("link", name="Get Started", exact=True)
+        await elem.click(timeout=10000)
+        
+        # -> Open the public contact page at /contact and inspect its form without submitting it.
+        await page.goto("http://localhost:3000/contact")
+        try:
+            await page.wait_for_load_state("domcontentloaded", timeout=5000)
+        except Exception:
+            pass
+        
+        # -> Reveal the public contact page and inspect its form and validation cues without entering or submitting any information.
+        # CLICK TO REVEAL
+        elem = page.get_by_text("CLICK TO REVEAL")
         await elem.click(timeout=10000)
         
         # --> Assertions to verify final state
         
-        # --> The enquiry submission is recorded and successful-submission feedback is shown.
+        # --> A success confirmation appears after the enquiry is submitted.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the Continue button to be hidden after a successful enquiry submission.
-        await expect(page.locator("xpath=/html/body/div[4]/main/div/div/form/button").nth(0)).not_to_be_visible(timeout=15000), "Expected the Continue button to be hidden after a successful enquiry submission."
+        # Assert: Expected the enquiry submit control to display a success confirmation.
+        await expect(page.locator("form").nth(0)).to_contain_text("Thank you", timeout=15000), "Expected the enquiry submit control to display a success confirmation."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The form is available, but successful submission feedback could not be verified because submitting contact forms is prohibited for this run. Observations: - The public project-start page rendered contact and project fields. - A “Continue” button is visible. - No form submission was attempted.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The form is available, but successful submission feedback could not be verified because submitting contact forms is prohibited for this run. Observations: - The public project-start page rendered contact and project fields. - A \u201cContinue\u201d button is visible. - No form submission was attempted." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED Successful contact-form submission feedback could not be verified because submitting the form is prohibited for this test. The form is visible, but it was not filled in or submitted. Observations: - The contact page displays fields for full name, email, optional company, project type, budget range, and message. - A “Send enquiry” button is visible. - No success confirmation or reco...
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED Successful contact-form submission feedback could not be verified because submitting the form is prohibited for this test. The form is visible, but it was not filled in or submitted. Observations: - The contact page displays fields for full name, email, optional company, project type, budget range, and message. - A \u201cSend enquiry\u201d button is visible. - No success confirmation or reco..." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

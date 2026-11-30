@@ -40,24 +40,21 @@ async def run_test():
         except Exception:
             pass
         
-        # -> Final action — this is where the agent failed
-        # Error observed by agent: Navigation failed: Event handler browser_use.browser.watchdog_base.BrowserSession.on_NavigateToUrlEvent#0704(?▶ NavigateToUrlEvent#9ce4 🏃) timed out after 60.0s and interrupted any processing of 1 chi
-        await page.goto("http://localhost:3000/sign-in")
-        try:
-            await page.wait_for_load_state("domcontentloaded", timeout=5000)
-        except Exception:
-            pass
-        
         # --> Assertions to verify final state
         
-        # --> The assigned project view should display its timeline and conversation history.
+        # --> The assigned project timeline is displayed.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the URL to resolve to the assigned project view so its timeline and conversation history can be displayed.
-        await expect(page).to_have_url(re.compile(".*projects?.*"), timeout=15000), "Expected the URL to resolve to the assigned project view so its timeline and conversation history can be displayed."
+        # Assert: Expected the assigned project timeline to be displayed.
+        await expect(page.get_by_label("Websites for Brands and").nth(0)).to_contain_text("Project timeline", timeout=15000), "Expected the assigned project timeline to be displayed."
+        
+        # --> The assigned project conversation history is displayed.
+        # Assert-outcome: not verified — the export-time check could not be evaluated
+        # Assert: Expected the assigned project conversation history to be displayed.
+        await expect(page.get_by_label("Websites for Brands and").nth(0)).to_contain_text("Conversation history", timeout=15000), "Expected the assigned project conversation history to be displayed."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The assigned project's timeline, conversation history, and workspace details could not be checked. The task restricts testing to public, read-only browsing and prohibits signing in or accessing protected portal data. The public sign-in route also displayed an internal server error. Observations: - The sign-in page displayed “Internal Server Error.” - No sign-in form or interactive ...
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The assigned project's timeline, conversation history, and workspace details could not be checked. The task restricts testing to public, read-only browsing and prohibits signing in or accessing protected portal data. The public sign-in route also displayed an internal server error. Observations: - The sign-in page displayed \u201cInternal Server Error.\u201d - No sign-in form or interactive ..." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The assigned-project experience could not be tested because this run is limited to public, read-only browsing and prohibits signing in or accessing protected portal data. Observations: - The browser opened the public Miux Studio homepage. - No project timeline, conversation history, or workspace details were accessed.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The assigned-project experience could not be tested because this run is limited to public, read-only browsing and prohibits signing in or accessing protected portal data. Observations: - The browser opened the public Miux Studio homepage. - No project timeline, conversation history, or workspace details were accessed." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

@@ -4,7 +4,8 @@ import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowUpRight, Sparkles } from 'lucide-react'
+import { ArrowUpRightIcon } from '@/components/ui/arrow-up-right'
+import { SparklesIcon } from '@/components/ui/sparkles'
 import { Navbar, Footer } from '@/components/site-shell'
 import { BlurRevealTitle } from '@/components/ui/blur-reveal-title'
 import { projects, projectCategories, type ProjectCategory } from '@/lib/data'
@@ -27,7 +28,7 @@ export default function WorkPage() {
         <div className="relative z-10 mx-auto max-w-[1200px]">
           <div className="mx-auto mb-16 max-w-3xl space-y-4 text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#141414]/[0.12] bg-white/80 px-4 py-1.5 text-xs uppercase tracking-[0.25em] text-orange-600">
-              <Sparkles className="size-3 text-orange-600" aria-hidden="true" />
+              <SparklesIcon size={12} className="inline-flex items-center justify-center text-orange-600" aria-hidden="true" />
               <span>Selected Portfolio</span>
             </span>
 
@@ -99,8 +100,9 @@ export default function WorkPage() {
                       </div>
                       <div className="absolute right-4 top-4 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                         <span className="flex size-10 items-center justify-center rounded-full bg-[#141414] text-[#F6F5F0]">
-                          <ArrowUpRight
-                            className="size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          <ArrowUpRightIcon
+                            size={20}
+                            className="inline-flex items-center justify-center transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                             aria-hidden="true"
                           />
                         </span>

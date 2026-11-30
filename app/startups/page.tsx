@@ -3,7 +3,9 @@ import { Footer, Navbar } from "@/components/site-shell";
 import { SITE } from "@/lib/data";
 import { startupEntries } from "@/lib/startups";
 import { getStartups } from "@/lib/cms/queries";
-import { ArrowUpRight, Check, Globe } from "lucide-react";
+import { CheckIcon } from "@/components/ui/check";
+import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
+import { EarthIcon } from "@/components/ui/earth";
 import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -200,8 +202,9 @@ export default async function StartupsPage() {
               {startupsByRegion.map((group) => (
                 <div key={group.label}>
                   <div className="flex items-center gap-3">
-                    <Globe
-                      className="size-4 text-orange-600"
+                    <EarthIcon
+                      size={16}
+                      className="inline-flex items-center justify-center text-orange-600"
                       aria-hidden="true"
                     />
                     <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-[#2E2D2A]">
@@ -275,8 +278,9 @@ export default async function StartupsPage() {
                             {entry.slug && (
                               <span className="inline-flex items-center gap-1 text-xs font-medium text-orange-600 transition-colors group-hover:text-orange-500">
                                 View
-                                <ArrowUpRight
-                                  className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                <ArrowUpRightIcon
+                                  size={14}
+                                  className="inline-flex items-center justify-center transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                                   aria-hidden="true"
                                 />
                               </span>
@@ -321,22 +325,25 @@ export default async function StartupsPage() {
               </p>
               <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#2E2D2A]">
                 <li className="inline-flex items-center gap-2">
-                  <Check
-                    className="size-3.5 text-orange-600"
+                  <CheckIcon
+                    size={14}
+                    className="inline-flex items-center justify-center text-orange-600"
                     aria-hidden="true"
                   />
                   Fixed monthly scope
                 </li>
                 <li className="inline-flex items-center gap-2">
-                  <Check
-                    className="size-3.5 text-orange-600"
+                  <CheckIcon
+                    size={14}
+                    className="inline-flex items-center justify-center text-orange-600"
                     aria-hidden="true"
                   />
                   Senior partner lead
                 </li>
                 <li className="inline-flex items-center gap-2">
-                  <Check
-                    className="size-3.5 text-orange-600"
+                  <CheckIcon
+                    size={14}
+                    className="inline-flex items-center justify-center text-orange-600"
                     aria-hidden="true"
                   />
                   No hourly billing
@@ -349,7 +356,7 @@ export default async function StartupsPage() {
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#141414] px-7 py-3.5 text-sm font-semibold text-[#F6F5F0] transition-colors hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
               >
                 Book a call
-                <ArrowUpRight className="size-4" aria-hidden="true" />
+                <ArrowUpRightIcon size={16} className="inline-flex items-center justify-center" aria-hidden="true" />
               </Link>
               <Link
                 href="/teardown"

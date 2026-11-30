@@ -23,7 +23,7 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
 import { cn } from "@/lib/utils";
 import { ProgressiveBlur } from "@/components/ProgressiveBlur";
 
@@ -241,7 +241,7 @@ function Visit({ p, ground }: { p: DeckProject; ground: string }) {
         className="grid size-11 place-items-center rounded-full text-white transition-transform duration-200 ease-out group-hover:rotate-45 group-active:scale-90 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 sm:size-[52px]"
         style={{ background: p.accent, outlineColor: p.accent }}
       >
-        <ArrowUpRight className="size-5 sm:size-6" strokeWidth={2.2} />
+        <ArrowUpRightIcon size={22} className="inline-flex items-center justify-center" />
       </span>
     </>
   );

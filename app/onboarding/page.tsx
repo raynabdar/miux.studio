@@ -1,7 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
+import Link from 'next/link'
+import { CircleCheckIcon } from '@/components/ui/circle-check'
+import { BadgeAlertIcon } from '@/components/ui/badge-alert'
+import { CheckIcon } from '@/components/ui/check'
+import { LoaderCircleIcon } from '@/components/ui/loader-circle'
+import { ArrowUpRightIcon } from '@/components/ui/arrow-up-right'
 import { Navbar, Footer } from '@/components/site-shell'
 import { MagneticButton } from '@/components/magnetic-button'
 
@@ -163,7 +168,7 @@ export default function OnboardingPage() {
           {submitSuccess ? (
             <div className="rounded-2xl border border-[#141414]/[0.10] bg-white/85 p-8 sm:p-12 text-center shadow-sm backdrop-blur-md">
               <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-orange-500/10 text-orange-600">
-                <CheckCircle2 className="size-8" />
+                <CircleCheckIcon size={32} className="inline-flex items-center justify-center" />
               </div>
               <h1 className="mt-6 text-2xl sm:text-3xl font-semibold tracking-tight text-[#141414]">
                 Thank You
@@ -171,6 +176,21 @@ export default function OnboardingPage() {
               <p className="mt-3 text-sm text-[#5C5A55] max-w-md mx-auto">
                 Your onboarding answers have been submitted. Our team will review your project details and follow up promptly.
               </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href="/sign-up"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#141414] px-5 py-2.5 text-xs font-semibold text-[#F6F5F0] transition-colors hover:bg-[#262626]"
+                >
+                  <span>Create workspace account</span>
+                  <ArrowUpRightIcon size={14} className="inline-flex items-center justify-center" />
+                </Link>
+                <Link
+                  href="/sign-in"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#141414]/15 bg-white px-5 py-2.5 text-xs font-semibold text-[#141414] transition-colors hover:border-orange-500/50"
+                >
+                  <span>Sign in</span>
+                </Link>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-12">
@@ -189,6 +209,21 @@ export default function OnboardingPage() {
                   A few structured questions so we can scope your project accurately before the
                   first call. It takes about ten minutes.
                 </p>
+                <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                  <Link
+                    href="/sign-up"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#141414] px-4 py-2 text-xs font-medium text-[#F6F5F0] transition-colors hover:bg-[#262626]"
+                  >
+                    <span>Or sign up directly</span>
+                    <ArrowUpRightIcon size={13} className="inline-flex items-center justify-center" />
+                  </Link>
+                  <Link
+                    href="/sign-in"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#141414]/15 bg-white px-4 py-2 text-xs font-medium text-[#141414] transition-colors hover:border-orange-500/50"
+                  >
+                    <span>Already have an account? Sign in</span>
+                  </Link>
+                </div>
               </div>
 
               {serverError && (
@@ -196,7 +231,7 @@ export default function OnboardingPage() {
                   role="alert"
                   className="flex items-start gap-3 rounded-xl border border-red-500/25 bg-red-50 p-4 text-sm text-red-700"
                 >
-                  <AlertCircle className="size-5 shrink-0 text-red-600" />
+                  <BadgeAlertIcon size={20} className="inline-flex shrink-0 items-center justify-center text-red-600" />
                   <p>{serverError}</p>
                 </div>
               )}
@@ -300,7 +335,7 @@ export default function OnboardingPage() {
                               : 'border-[#141414]/25 bg-transparent'
                           }`}
                         >
-                          {isSelected && <Check className="size-3.5 stroke-[2.5]" />}
+                          {isSelected && <CheckIcon size={14} className="inline-flex items-center justify-center" />}
                         </div>
                         <span>{service}</span>
                       </button>
@@ -535,7 +570,7 @@ export default function OnboardingPage() {
                 >
                   {isSubmitting ? (
                     <span className="flex items-center gap-2">
-                      <Loader2 className="size-4 animate-spin" />
+                      <LoaderCircleIcon size={16} className="inline-flex items-center justify-center animate-spin" />
                       Submitting…
                     </span>
                   ) : (

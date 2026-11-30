@@ -1,7 +1,9 @@
 'use client'
 
 import { useId } from 'react'
-import { BarChart3, ChevronDown, Spline } from 'lucide-react'
+import { ChartColumnIncreasingIcon } from '@/components/ui/chart-column-increasing'
+import { ChevronDownIcon } from '@/components/ui/chevron-down'
+import { ChartSplineIcon } from '@/components/ui/chart-spline'
 import { cn } from '@/lib/utils'
 import type { ChartView } from './metric-chart'
 
@@ -17,8 +19,8 @@ interface ViewToggleProps {
 }
 
 const VIEWS = [
-  { value: 'curve' as const, label: 'Curve view', icon: Spline },
-  { value: 'bars' as const, label: 'Bar view', icon: BarChart3 },
+  { value: 'curve' as const, label: 'Curve view', icon: ChartSplineIcon },
+  { value: 'bars' as const, label: 'Bar view', icon: ChartColumnIncreasingIcon },
 ]
 
 export function ViewToggle({ value, onChange, className }: ViewToggleProps) {
@@ -48,7 +50,7 @@ export function ViewToggle({ value, onChange, className }: ViewToggleProps) {
                 : 'text-[#78756E] hover:text-[#141414]',
             )}
           >
-            <Icon size={12} strokeWidth={2.25} aria-hidden="true" />
+            <Icon size={12} className="inline-flex items-center justify-center" aria-hidden="true" />
           </button>
         )
       })}
@@ -92,11 +94,10 @@ export function PeriodSelect({
           </option>
         ))}
       </select>
-      <ChevronDown
+      <ChevronDownIcon
         size={11}
-        strokeWidth={2.25}
         aria-hidden="true"
-        className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#737373]"
+        className="pointer-events-none absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center justify-center text-[#737373]"
       />
     </div>
   )

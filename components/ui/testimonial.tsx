@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { ArrowUpRight, Globe } from "lucide-react";
+import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
+import { EarthIcon } from "@/components/ui/earth";
 import { BlurRevealTitle } from "@/components/ui/blur-reveal-title";
 import Image from "next/image";
 import { testimonials as TESTIMONIALS_DATA, type TestimonialItem } from "@/lib/testimonials";
@@ -144,7 +145,7 @@ function Testimonial3DCard({ item }: { item: TestimonialItem }) {
                   className="text-xs font-medium text-orange-600 transition-colors duration-700 group-hover:text-white/95 hover:underline inline-flex items-center gap-0.5"
                 >
                   <span>{item.handle}</span>
-                  <ArrowUpRight className="size-3 opacity-70" />
+                  <ArrowUpRightIcon size={12} className="inline-flex items-center justify-center opacity-70" />
                 </a>
               </div>
 
@@ -161,7 +162,7 @@ function Testimonial3DCard({ item }: { item: TestimonialItem }) {
                   className="text-xs font-medium text-[#2E2D2A] transition-colors duration-700 group-hover:text-white underline decoration-dotted underline-offset-2 inline-flex items-center gap-1"
                 >
                   <span>{item.company}</span>
-                  <Globe className="size-2.5 opacity-60" />
+                  <EarthIcon size={10} className="inline-flex items-center justify-center opacity-60" />
                 </a>
               </div>
             </div>

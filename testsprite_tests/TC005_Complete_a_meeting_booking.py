@@ -40,29 +40,26 @@ async def run_test():
         except Exception:
             pass
         
-        # -> Open the public meeting scheduler using the “Book a 45-min call” link and inspect the available booking options without submitting.
+        # -> Open the public meeting booking page using the “Book a 45-min call” link and inspect its visible options without submitting a booking.
         # Book a 45-min call link
         elem = page.get_by_role("link", name="Book a 45-min call — 45-")
         await elem.click(timeout=10000)
         
-        # -> Check below the fold of the public meeting page for rendered booking options, without selecting or submitting anything.
-        await page.mouse.wheel(0, 300)
+        # -> Open the public meeting booking interface using the visible “Book a 45-min call” link, without submitting a booking.
+        # Book a 45-min call link
+        elem = page.get_by_role("link", name="Book a 45-min call — 45-")
+        await elem.click(timeout=10000)
         
         # --> Assertions to verify final state
         
-        # --> A booking confirmation should appear in the meeting scheduler.
+        # --> The meeting booking flow reaches the booking page.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the meeting scheduler to show a booking confirmation.
-        await expect(page.locator("xpath=/html/body/div[4]/div/main/div[2]/div[2]/div/cal-inline/div/div[2]").nth(0)).to_contain_text("Booking confirmed", timeout=15000), "Expected the meeting scheduler to show a booking confirmation."
-        
-        # --> The meeting should be shown as booked.
-        # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the meeting scheduler to show that the meeting is booked.
-        await expect(page.locator("xpath=/html/body/div[4]/div/main/div[2]/div[2]/div/cal-inline/div/div[2]").nth(0)).to_contain_text("Meeting booked", timeout=15000), "Expected the meeting scheduler to show that the meeting is booked."
+        # Assert: Expected the page URL to contain /meeting after opening the meeting booking flow.
+        await expect(page).to_have_url(re.compile("/meeting"), timeout=15000), "Expected the page URL to contain /meeting after opening the meeting booking flow."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The booking flow could not be verified. The public meeting scheduler remained on a Loading screen, and the test instructions prohibit selecting a time or submitting a booking. Observations: - The embedded meeting scheduler displayed a Loading status. - No available meeting times or booking confirmation were visible.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The booking flow could not be verified. The public meeting scheduler remained on a Loading screen, and the test instructions prohibit selecting a time or submitting a booking. Observations: - The embedded meeting scheduler displayed a Loading status. - No available meeting times or booking confirmation were visible." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The public meeting booking flow could not be verified to completion because submitting a meeting booking is explicitly prohibited. The booking page and confirmation state were not reached. Observations: - The homepage displayed a “Book a 45-min call” link. - Clicking the link left the browser on the homepage. - No meeting time options or booking confirmation were visible.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The public meeting booking flow could not be verified to completion because submitting a meeting booking is explicitly prohibited. The booking page and confirmation state were not reached. Observations: - The homepage displayed a \u201cBook a 45-min call\u201d link. - Clicking the link left the browser on the homepage. - No meeting time options or booking confirmation were visible." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

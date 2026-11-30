@@ -263,7 +263,7 @@ export function CompanyCardMarquee({
         <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#F6F5F0] to-transparent sm:h-14" />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1280px] overflow-hidden">
+      <div className="relative z-10 mx-auto w-full overflow-hidden">
         {/* Left endpoint progressive blur (pure blur over orange, no white fill) */}
         <div
           aria-hidden="true"
@@ -308,7 +308,7 @@ export function CompanyCardMarquee({
                 key={setIndex}
                 ref={setIndex === 0 ? firstSetRef : undefined}
                 aria-hidden={setIndex === 1 ? "true" : undefined}
-                className="flex items-center gap-12 sm:gap-16 md:gap-20 pr-12 sm:pr-16 md:pr-20 shrink-0"
+                className="flex items-center gap-16 sm:gap-24 md:gap-28 lg:gap-32 pr-16 sm:pr-24 md:pr-28 lg:pr-32 shrink-0"
               >
                 {logos.map((logo, idx) => {
                   const itemKey = `${logo.name}-${setIndex}-${idx}`;

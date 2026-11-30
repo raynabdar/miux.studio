@@ -42,19 +42,14 @@ async def run_test():
         
         # --> Assertions to verify final state
         
-        # --> Assigned projects are displayed on the client dashboard.
+        # --> Assigned projects were not displayed on the public page.
         # Assert-outcome: not verified — the export-time check could not be evaluated
         # Assert: Expected assigned projects to be displayed.
-        await expect(page.get_by_label("Websites for Brands and").nth(0)).to_contain_text("Assigned projects", timeout=15000), "Expected assigned projects to be displayed."
-        
-        # --> Recent activity is displayed on the client dashboard.
-        # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected recent activity to be displayed.
-        await expect(page.get_by_label("Websites for Brands and").nth(0)).to_contain_text("Recent activity", timeout=15000), "Expected recent activity to be displayed."
+        await expect(page.get_by_label("Websites for Brands and").nth(0)).to_contain_text("assigned projects", timeout=15000), "Expected assigned projects to be displayed."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The dashboard behavior could not be tested because the provided restrictions prohibit signing in and accessing protected client portal data. Observations: - The public Miux Studio homepage loaded. - No assigned projects or recent activity were visible on the public page.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The dashboard behavior could not be tested because the provided restrictions prohibit signing in and accessing protected client portal data. Observations: - The public Miux Studio homepage loaded. - No assigned projects or recent activity were visible on the public page." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The client dashboard could not be checked because this test is limited to public, read-only browsing and prohibits signing in or accessing protected portal data. Observations: - The public Miux Studio homepage loaded. - No assigned-project or recent-activity dashboard content was visible.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The client dashboard could not be checked because this test is limited to public, read-only browsing and prohibits signing in or accessing protected portal data. Observations: - The public Miux Studio homepage loaded. - No assigned-project or recent-activity dashboard content was visible." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

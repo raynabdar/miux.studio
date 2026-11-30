@@ -44,12 +44,12 @@ async def run_test():
         
         # --> The meeting request should be shown in the reviewed state.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the admin meetings workflow to be open so the meeting request’s reviewed state can be verified.
-        await expect(page).to_have_url(re.compile("/admin"), timeout=15000), "Expected the admin meetings workflow to be open so the meeting request\u2019s reviewed state can be verified."
+        # Assert: Expected the meetings dashboard to be open at a URL containing /admin before confirming the request's reviewed state.
+        await expect(page).to_have_url(re.compile("/admin"), timeout=15000), "Expected the meetings dashboard to be open at a URL containing /admin before confirming the request's reviewed state."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The meeting review workflow could not be tested because this run is limited to public, read-only browsing and explicitly prohibits admin or protected portal access and changing project data. Observations: - The public Miux Studio homepage is displayed. - No meeting dashboard or pending meeting request was accessed.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The meeting review workflow could not be tested because this run is limited to public, read-only browsing and explicitly prohibits admin or protected portal access and changing project data. Observations: - The public Miux Studio homepage is displayed. - No meeting dashboard or pending meeting request was accessed." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The meetings review workflow could not be tested because this run is restricted to public, read-only browsing and explicitly prohibits signing in, accessing admin data, or changing project data. Observations: - The public Miux Studio homepage is displayed. - The meeting dashboard and pending request were not accessed.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The meetings review workflow could not be tested because this run is restricted to public, read-only browsing and explicitly prohibits signing in, accessing admin data, or changing project data. Observations: - The public Miux Studio homepage is displayed. - The meeting dashboard and pending request were not accessed." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

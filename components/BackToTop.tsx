@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
+import { ArrowUpIcon } from "@/components/ui/arrow-up";
 import { useEffect, useState } from "react";
 import { scrollToTop } from "@/lib/smooth-scroll";
 import { cn } from "@/lib/utils";
@@ -68,9 +68,10 @@ export default function BackToTop() {
           : "pointer-events-none translate-y-2.5 scale-90 opacity-0 blur-[6px]",
       )}
     >
-      <ArrowUp
+      <ArrowUpIcon
         aria-hidden="true"
-        className="relative z-10 size-3.5 stroke-[2.4] transition-transform duration-300 group-hover:-translate-y-0.5 sm:size-4"
+        size={15}
+        className="relative z-10 inline-flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-0.5"
       />
     </button>
   );

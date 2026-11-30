@@ -42,14 +42,14 @@ async def run_test():
         
         # --> Assertions to verify final state
         
-        # --> The updated client status should be displayed in the client record.
+        # --> The updated client status should be shown in the admin client record.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the client record to be open so its updated status can be displayed.
-        await expect(page).to_have_url(re.compile("/clients"), timeout=15000), "Expected the client record to be open so its updated status can be displayed."
+        # Assert: Expected the page to be in the admin area to verify the updated client status.
+        await expect(page).to_have_url(re.compile("admin"), timeout=15000), "Expected the page to be in the admin area to verify the updated client status."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The client-status behavior could not be tested because this run is limited to public, read-only browsing and prohibits signing in or accessing admin or protected client data. Observations: - The public Miux Studio homepage loaded. - No client record or status controls were accessed.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The client-status behavior could not be tested because this run is limited to public, read-only browsing and prohibits signing in or accessing admin or protected client data. Observations: - The public Miux Studio homepage loaded. - No client record or status controls were accessed." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The client status update feature could not be tested — this run is limited to public, read-only browsing and prohibits signing in, accessing admin data, or changing project data. Observations: - The public Miux Studio landing page loaded. - No client record or admin interface was accessed.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The client status update feature could not be tested \u2014 this run is limited to public, read-only browsing and prohibits signing in, accessing admin data, or changing project data. Observations: - The public Miux Studio landing page loaded. - No client record or admin interface was accessed." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, ArrowRight, Clock } from 'lucide-react'
+import { ArrowLeftIcon } from '@/components/ui/arrow-left'
+import { ArrowRightIcon } from '@/components/ui/arrow-right'
+import { ClockIcon } from '@/components/ui/clock'
 import { Navbar, Footer } from '@/components/site-shell'
 import BlogPostBody from '@/components/blog-post-body'
 import { SITE } from '@/lib/data'
@@ -82,14 +84,14 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
             href="/blogs"
             className="mb-8 inline-flex items-center gap-2 text-xs font-semibold text-[#5C5A55] hover:text-orange-700"
           >
-            <ArrowLeft className="size-3.5" /> All posts
+            <ArrowLeftIcon size={14} className="inline-flex items-center justify-center" /> All posts
           </Link>
 
           <div className="mb-4 flex flex-wrap items-center gap-3 text-[11px] uppercase tracking-[0.16em] text-[#8A857C]">
             {post.category && <span>{post.category}</span>}
             {post.readTime && (
               <span className="inline-flex items-center gap-1">
-                <Clock className="size-3" /> {post.readTime}
+                <ClockIcon size={12} className="inline-flex items-center justify-center" /> {post.readTime}
               </span>
             )}
             <span>{post.date}</span>
@@ -124,7 +126,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
                     className="flex items-center justify-between gap-4 rounded-2xl border border-[#141414]/10 bg-white/70 px-4 py-3 text-sm font-semibold hover:border-orange-500/40"
                   >
                     <span>{item.title}</span>
-                    <ArrowRight className="size-4 shrink-0 text-orange-600" />
+                    <ArrowRightIcon size={16} className="inline-flex shrink-0 items-center justify-center text-orange-600" />
                   </Link>
                 </li>
               ))}

@@ -4,77 +4,87 @@ import { isFounder } from '@/lib/auth/session'
 const EPOCH = new Date(0)
 
 export async function getClientOverview(clerkId: string) {
-  const db = getDb()
+  try {
+    const db = getDb()
 
-  const [projects, updates, notifications, conversations, pendingMeeting] = await Promise.all([
-    db.project.findMany({
-      where: { clientId: clerkId },
-      orderBy: { updatedAt: 'desc' },
-      take: 6,
-      select: { id: true, name: true, status: true, expectedCompletion: true },
-    }),
-    db.projectUpdate.findMany({
-      where: { project: { clientId: clerkId } },
-      orderBy: { createdAt: 'desc' },
-      take: 5,
-      select: {
-        id: true,
-        title: true,
-        createdAt: true,
-        projectId: true,
-        project: { select: { name: true } },
-      },
-    }),
-    db.notification.findMany({
-      where: { recipientClerkId: clerkId, readAt: null },
-      orderBy: { createdAt: 'desc' },
-      take: 6,
-      select: { id: true, type: true, title: true, body: true, linkUrl: true, createdAt: true },
-    }),
-    db.conversation.findMany({
-      where: { project: { clientId: clerkId } },
-      orderBy: { lastMessageAt: 'desc' },
-      take: 5,
-      select: {
-        id: true,
-        projectId: true,
-        lastMessageAt: true,
-        clientLastReadAt: true,
-        project: { select: { name: true } },
-        messages: {
-          orderBy: { createdAt: 'desc' },
-          take: 1,
-          select: { body: true, senderRole: true, createdAt: true },
+    const [projects, updates, notifications, conversations, pendingMeeting] = await Promise.all([
+      db.project.findMany({
+        where: { clientId: clerkId },
+        orderBy: { updatedAt: 'desc' },
+        take: 6,
+        select: { id: true, name: true, status: true, expectedCompletion: true },
+      }),
+      db.projectUpdate.findMany({
+        where: { project: { clientId: clerkId } },
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+        select: {
+          id: true,
+          title: true,
+          createdAt: true,
+          projectId: true,
+          project: { select: { name: true } },
         },
-      },
-    }),
-    db.meetingRequest.findFirst({
-      where: { clientId: clerkId, status: 'pending' },
-      select: { id: true, createdAt: true },
-    }),
-  ])
+      }),
+      db.notification.findMany({
+        where: { recipientClerkId: clerkId, readAt: null },
+        orderBy: { createdAt: 'desc' },
+        take: 6,
+        select: { id: true, type: true, title: true, body: true, linkUrl: true, createdAt: true },
+      }),
+      db.conversation.findMany({
+        where: { project: { clientId: clerkId } },
+        orderBy: { lastMessageAt: 'desc' },
+        take: 5,
+        select: {
+          id: true,
+          projectId: true,
+          lastMessageAt: true,
+          clientLastReadAt: true,
+          project: { select: { name: true } },
+          messages: {
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            select: { body: true, senderRole: true, createdAt: true },
+          },
+        },
+      }),
+      db.meetingRequest.findFirst({
+        where: { clientId: clerkId, status: 'pending' },
+        select: { id: true, createdAt: true },
+      }),
+    ])
 
-  const unreadByConversation = await Promise.all(
-    conversations.map((conversation) =>
-      db.message.count({
-        where: {
-          conversationId: conversation.id,
-          senderRole: 'team_member',
-          createdAt: { gt: conversation.clientLastReadAt ?? EPOCH },
-        },
-      })
+    const unreadByConversation = await Promise.all(
+      conversations.map((conversation) =>
+        db.message.count({
+          where: {
+            conversationId: conversation.id,
+            senderRole: 'team_member',
+            createdAt: { gt: conversation.clientLastReadAt ?? EPOCH },
+          },
+        })
+      )
     )
-  )
 
-  return {
-    projects,
-    updates,
-    notifications,
-    conversations: conversations.map((conversation, index) => ({
-      ...conversation,
-      unread: unreadByConversation[index] ?? 0,
-    })),
-    pendingMeeting,
+    return {
+      projects,
+      updates,
+      notifications,
+      conversations: conversations.map((conversation, index) => ({
+        ...conversation,
+        unread: unreadByConversation[index] ?? 0,
+      })),
+      pendingMeeting,
+    }
+  } catch {
+    return {
+      projects: [],
+      updates: [],
+      notifications: [],
+      conversations: [],
+      pendingMeeting: null,
+    }
   }
 }
 

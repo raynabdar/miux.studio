@@ -7,7 +7,7 @@ import {
   useReducedMotion,
   type Transition,
 } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -28,7 +28,8 @@ export interface BookACallButtonProps {
 
 type Stage = "idle" | "paired" | "engaged";
 
-const SPRING: Transition = { type: "spring", stiffness: 300, damping: 32, mass: 0.85 };
+const SPRING: Transition = { type: "spring", stiffness: 190, damping: 26, mass: 1.05 };
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const INSTANT: Transition = { duration: 0.01 };
 
 /**
@@ -42,7 +43,7 @@ export function BookACallButton({
   badgeText = "YOU",
   avatarSrc = "/founder.jpg",
   href = "/meeting",
-  stageDelayMs = 480,
+  stageDelayMs = 620,
   onBookCall,
   className,
   ariaLabel,
@@ -50,27 +51,34 @@ export function BookACallButton({
 }: BookACallButtonProps) {
   const [stage, setStage] = useState<Stage>("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reduce = useReducedMotion();
 
-  const clearTimer = useCallback(() => {
+  const clearTimers = useCallback(() => {
     if (timer.current !== null) {
       clearTimeout(timer.current);
       timer.current = null;
     }
+    if (leaveTimer.current !== null) {
+      clearTimeout(leaveTimer.current);
+      leaveTimer.current = null;
+    }
   }, []);
 
-  useEffect(() => clearTimer, [clearTimer]);
+  useEffect(() => clearTimers, [clearTimers]);
 
   const enter = useCallback(() => {
-    clearTimer();
-    setStage("paired");
-    timer.current = setTimeout(() => setStage("engaged"), stageDelayMs);
-  }, [clearTimer, stageDelayMs]);
+    clearTimers();
+    timer.current = setTimeout(() => {
+      setStage("paired");
+      timer.current = setTimeout(() => setStage("engaged"), stageDelayMs);
+    }, 65);
+  }, [clearTimers, stageDelayMs]);
 
   const leave = useCallback(() => {
-    clearTimer();
-    setStage("idle");
-  }, [clearTimer]);
+    clearTimers();
+    leaveTimer.current = setTimeout(() => setStage("idle"), 140);
+  }, [clearTimers]);
 
   const idle = stage === "idle";
   const paired = stage === "paired";
@@ -96,9 +104,9 @@ export function BookACallButton({
           "group relative inline-flex h-14 min-w-[224px] items-center justify-center overflow-hidden rounded-full bg-[#F97316] px-6 text-[15px] font-semibold tracking-[-0.01em] text-[#141414] select-none",
           "ring-1 ring-inset ring-white/35",
           "shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-2px_6px_rgba(154,52,0,0.22),0_18px_44px_-18px_rgba(249,115,22,0.65)]",
-          "transition-[background-color,box-shadow] duration-300 ease-out",
-          "hover:bg-[#FB7A22] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.55),inset_0_-2px_6px_rgba(154,52,0,0.22),0_22px_50px_-20px_rgba(249,115,22,0.75)]",
-          "active:scale-[0.99]",
+          "transition-[background-color,box-shadow,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "hover:-translate-y-0.5 hover:bg-[#FB7A22] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.55),inset_0_-2px_6px_rgba(154,52,0,0.22),0_24px_54px_-18px_rgba(249,115,22,0.8)]",
+          "active:scale-[0.985]",
           "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600",
           className,
         )}
@@ -107,43 +115,48 @@ export function BookACallButton({
           {idle ? (
             <motion.span
               key="idle"
-              initial={reduce ? { opacity: 1 } : { opacity: 0, y: 16, filter: "blur(3px)" }}
+              initial={reduce ? { opacity: 1 } : { opacity: 0, y: 14, filter: "blur(4px)" }}
               animate={{
                 opacity: 1,
                 y: 0,
                 filter: "blur(0px)",
-                transition: reduce ? INSTANT : { duration: 0.24, delay: 0.08 },
+                transition: reduce ? INSTANT : { duration: 0.36, delay: 0.1, ease: EASE_OUT },
               }}
               exit={
                 reduce
                   ? { opacity: 0 }
                   : {
                       opacity: 0,
-                      y: -22,
-                      filter: "blur(3px)",
-                      transition: { duration: 0.16 },
+                      y: -18,
+                      filter: "blur(4px)",
+                      transition: { duration: 0.24, ease: EASE_OUT },
                     }
               }
               className="absolute inset-0 flex items-center justify-center gap-2 px-6 whitespace-nowrap"
             >
               <span>{label}</span>
-              <ArrowUpRight
+              <ArrowUpRightIcon
                 aria-hidden="true"
-                className="size-[18px] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                size={18}
+                className="inline-flex shrink-0 items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               />
             </motion.span>
           ) : (
             <motion.span
               key="active"
               initial={reduce ? { opacity: 1 } : { opacity: 0 }}
-              animate={{ opacity: 1, transition: { duration: 0.14, delay: 0.04 } }}
+              animate={{
+                opacity: 1,
+                transition: reduce ? INSTANT : { duration: 0.28, delay: 0.06, ease: EASE_OUT },
+              }}
               exit={
                 reduce
                   ? { opacity: 0 }
                   : {
                       opacity: 0,
-                      scale: 0.95,
-                      transition: { duration: 0.14 },
+                      scale: 0.96,
+                      filter: "blur(3px)",
+                      transition: { duration: 0.24, ease: EASE_OUT },
                     }
               }
               className="relative flex items-center"
@@ -152,10 +165,10 @@ export function BookACallButton({
                 initial={
                   reduce
                     ? { opacity: 1 }
-                    : { x: -16, scale: 0.6, rotate: -22, opacity: 0, filter: "blur(5px)" }
+                    : { x: -16, scale: 0.65, rotate: -18, opacity: 0, filter: "blur(5px)" }
                 }
                 animate={{ x: 0, scale: 1, rotate: 0, opacity: 1, filter: "blur(0px)" }}
-                transition={morph}
+                transition={reduce ? INSTANT : { ...morph, delay: 0.05 }}
                 className="relative z-10 size-10 shrink-0 overflow-hidden rounded-full bg-[#F6F5F0] shadow-[0_2px_10px_rgba(20,20,20,0.28)]"
               >
                 <Image
@@ -182,7 +195,7 @@ export function BookACallButton({
                   scale: paired ? 1 : 0.3,
                   rotate: paired ? 0 : 90,
                 }}
-                transition={morph}
+                transition={reduce ? INSTANT : { ...morph, delay: paired ? 0.1 : 0 }}
                 className="inline-flex h-3.5 shrink-0 items-center justify-center overflow-hidden"
               >
                 <span className="text-[15px] font-bold leading-none">+</span>
@@ -192,7 +205,7 @@ export function BookACallButton({
                 initial={
                   reduce
                     ? { opacity: 1 }
-                    : { x: 16, scale: 0.6, rotate: 20, opacity: 0, filter: "blur(5px)" }
+                    : { x: 16, scale: 0.65, rotate: 16, opacity: 0, filter: "blur(5px)" }
                 }
                 animate={{
                   x: 0,
@@ -202,7 +215,7 @@ export function BookACallButton({
                   filter: "blur(0px)",
                   marginLeft: engaged ? -18 : 0,
                 }}
-                transition={morph}
+                transition={reduce ? INSTANT : { ...morph, delay: paired ? 0.14 : 0 }}
                 className="relative z-20 grid size-10 shrink-0 place-items-center rounded-full bg-white text-[10px] font-bold uppercase tracking-[0.02em] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.28)]"
               >
                 {badgeText}
@@ -221,7 +234,9 @@ export function BookACallButton({
                     filter: engaged || reduce ? "blur(0px)" : "blur(6px)",
                   }}
                   transition={
-                    reduce ? INSTANT : { duration: 0.3, delay: engaged ? 0.22 : 0 }
+                    reduce
+                      ? INSTANT
+                      : { duration: 0.42, delay: engaged ? 0.24 : 0, ease: EASE_OUT }
                   }
                   className="inline-block whitespace-nowrap pl-2"
                 >

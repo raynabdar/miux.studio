@@ -40,21 +40,34 @@ async def run_test():
         except Exception:
             pass
         
-        # -> Open the onboarding page using the visible “Get Started” link and inspect its public form without submitting it.
-        # Get Started link
-        elem = page.get_by_role("link", name="Get Started with Miux Studio")
+        # -> Open the public onboarding page and inspect its visible form without submitting it.
+        await page.goto("http://localhost:3000/onboarding")
+        try:
+            await page.wait_for_load_state("domcontentloaded", timeout=5000)
+        except Exception:
+            pass
+        
+        # -> Inspect the remaining onboarding fields for contact details, meeting preference, and visible validation or submission feedback without changing or submitting the form.
+        await page.mouse.wheel(0, 300)
+        
+        # -> Scroll farther down the onboarding page to inspect the remaining questions, contact details, meeting preference, and any visible non-submission cues.
+        await page.mouse.wheel(0, 300)
+        
+        # -> Reveal the public onboarding page by selecting “CLICK TO REVEAL,” then continue inspecting without changing or submitting the form.
+        # CLICK TO REVEAL
+        elem = page.get_by_text("CLICK TO REVEAL")
         await elem.click(timeout=10000)
         
         # --> Assertions to verify final state
         
-        # --> A successful onboarding submission should advance beyond the form and show its result.
+        # --> A successful onboarding submission result is not shown on the page.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the onboarding form’s Continue button to be hidden after successful submission.
-        await expect(page.locator("xpath=/html/body/div[4]/main/div/div/form/button").nth(0)).not_to_be_visible(timeout=15000), "Expected the onboarding form\u2019s Continue button to be hidden after successful submission."
+        # Assert: Expected a success result to appear in the page status.
+        await expect(page.locator("body").nth(0)).to_contain_text("success", timeout=15000), "Expected a success result to appear in the page status."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The onboarding form is publicly available, but its successful submission result could not be verified because submitting the form is prohibited by the read-only testing restriction. Observations: - The page displays the “Start a project” onboarding form with required contact and project fields. - Service and budget selectors and “Yes”/“No” meeting-preference options are visible. - ...
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The onboarding form is publicly available, but its successful submission result could not be verified because submitting the form is prohibited by the read-only testing restriction. Observations: - The page displays the \u201cStart a project\u201d onboarding form with required contact and project fields. - Service and budget selectors and \u201cYes\u201d/\u201cNo\u201d meeting-preference options are visible. - ..." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED A successful onboarding submission could not be verified because testing is limited to public, read-only browsing and the form must not be submitted. Observations: - The onboarding page displays the form, including a meeting-preference question. - A “Submit Answers” button is visible. - No successful submission result is shown.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED A successful onboarding submission could not be verified because testing is limited to public, read-only browsing and the form must not be submitted. Observations: - The onboarding page displays the form, including a meeting-preference question. - A \u201cSubmit Answers\u201d button is visible. - No successful submission result is shown." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

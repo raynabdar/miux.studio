@@ -42,14 +42,14 @@ async def run_test():
         
         # --> Assertions to verify final state
         
-        # --> The administrative dashboard should be open instead of the public homepage.
+        # --> The admin dashboard is opened so its administrative sections can be accessed.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the current URL to identify the administrative dashboard.
-        await expect(page).to_have_url(re.compile("admin"), timeout=15000), "Expected the current URL to identify the administrative dashboard."
+        # Assert: Expected the page URL to include the admin dashboard route.
+        await expect(page).to_have_url(re.compile("admin"), timeout=15000), "Expected the page URL to include the admin dashboard route."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The administrative dashboard could not be checked — this test is restricted to public, read-only browsing and prohibits signing in or accessing protected admin content. Observations: - The public Miux Studio homepage was displayed. - No administrative dashboard or administrative sections were accessed.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The administrative dashboard could not be checked \u2014 this test is restricted to public, read-only browsing and prohibits signing in or accessing protected admin content. Observations: - The public Miux Studio homepage was displayed. - No administrative dashboard or administrative sections were accessed." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The admin dashboard and its administrative sections could not be tested — the provided restrictions prohibit signing in or accessing protected portal data. Observations: - The public Miux Studio homepage is displayed. - No admin dashboard content or administrative sections were accessed.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The admin dashboard and its administrative sections could not be tested \u2014 the provided restrictions prohibit signing in or accessing protected portal data. Observations: - The public Miux Studio homepage is displayed. - No admin dashboard content or administrative sections were accessed." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

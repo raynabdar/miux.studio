@@ -42,14 +42,14 @@ async def run_test():
         
         # --> Assertions to verify final state
         
-        # --> The submissions dashboard should be open so the onboarding submission details can be inspected.
+        # --> The submissions dashboard should be open to inspect the onboarding submission details.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the page URL to contain /admin so the submissions dashboard is open.
-        await expect(page).to_have_url(re.compile("/admin"), timeout=15000), "Expected the page URL to contain /admin so the submissions dashboard is open."
+        # Assert: Expected the URL to include /admin so the submissions dashboard can be inspected.
+        await expect(page).to_have_url(re.compile("/admin"), timeout=15000), "Expected the URL to include /admin so the submissions dashboard can be inspected."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The submissions dashboard could not be checked because the testing scope is limited to public, read-only browsing and prohibits signing in or accessing admin and protected portal data. Observations: - The public Miux Studio homepage is displayed. - No submissions dashboard or onboarding submission details were accessed.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The submissions dashboard could not be checked because the testing scope is limited to public, read-only browsing and prohibits signing in or accessing admin and protected portal data. Observations: - The public Miux Studio homepage is displayed. - No submissions dashboard or onboarding submission details were accessed." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The submissions dashboard could not be inspected because the test is limited to public, read-only browsing and explicitly prohibits signing in or accessing admin or protected portal data. Observations: - The public Miux Studio landing page loaded. - No submission details were inspected.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The submissions dashboard could not be inspected because the test is limited to public, read-only browsing and explicitly prohibits signing in or accessing admin or protected portal data. Observations: - The public Miux Studio landing page loaded. - No submission details were inspected." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

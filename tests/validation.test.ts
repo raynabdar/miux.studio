@@ -31,9 +31,9 @@ describe('onboarding validation', () => {
     expect(startSubmissionSchema.safeParse({ ...valid, budgetRange: '$1' }).success).toBe(false)
   })
 
-  it('rejects short messages and missing challenge tokens', () => {
+  it('rejects short messages and missing required fields', () => {
     expect(startSubmissionSchema.safeParse({ ...valid, message: 'hi' }).success).toBe(false)
-    expect(startSubmissionSchema.safeParse({ ...valid, turnstileToken: '' }).success).toBe(false)
+    expect(startSubmissionSchema.safeParse({ ...valid, fullName: '' }).success).toBe(false)
   })
 })
 

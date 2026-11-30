@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Check, Clock, Mail } from 'lucide-react'
+import { MailCheckIcon } from '@/components/ui/mail-check'
+import { ArrowRightIcon } from '@/components/ui/arrow-right'
+import { ArrowUpRightIcon } from '@/components/ui/arrow-up-right'
+import { CheckIcon } from '@/components/ui/check'
+import { ClockIcon } from '@/components/ui/clock'
 import { Navbar, Footer } from '@/components/site-shell'
 import { TeardownForm } from '@/components/TeardownForm'
 import { SITE } from '@/lib/data'
@@ -116,15 +120,15 @@ export default function TeardownPage() {
 
               <ul className="mt-8 space-y-3 text-sm text-[#2E2D2A]">
                 <li className="flex items-start gap-3">
-                  <Check className="mt-0.5 size-4 shrink-0 text-orange-600" aria-hidden="true" />
+                  <CheckIcon size={16} className="mt-0.5 inline-flex shrink-0 items-center justify-center text-orange-600" aria-hidden="true" />
                   Written by a person, not an automated scanner
                 </li>
                 <li className="flex items-start gap-3">
-                  <Clock className="mt-0.5 size-4 shrink-0 text-orange-600" aria-hidden="true" />
+                  <ClockIcon size={16} className="mt-0.5 inline-flex shrink-0 items-center justify-center text-orange-600" aria-hidden="true" />
                   Returned within two working days
                 </li>
                 <li className="flex items-start gap-3">
-                  <Mail className="mt-0.5 size-4 shrink-0 text-orange-600" aria-hidden="true" />
+                  <MailCheckIcon size={16} className="mt-0.5 inline-flex shrink-0 items-center justify-center text-orange-600" aria-hidden="true" />
                   No obligation to hire us
                 </li>
               </ul>
@@ -135,14 +139,14 @@ export default function TeardownPage() {
                   className="inline-flex items-center gap-2 rounded-full border border-[#141414]/[0.16] bg-white/75 px-6 py-3 text-sm font-medium text-[#141414] transition-colors hover:border-[#141414]/35 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
                 >
                   See work we have shipped
-                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                  <ArrowUpRightIcon size={16} className="inline-flex items-center justify-center" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/meeting"
                   className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-[#5C5A55] transition-colors hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
                 >
                   Or book a 45-minute call
-                  <ArrowRight className="size-4" aria-hidden="true" />
+                  <ArrowRightIcon size={16} className="inline-flex items-center justify-center" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -232,7 +236,7 @@ export default function TeardownPage() {
               className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#141414] px-7 py-3.5 text-sm font-semibold text-[#F6F5F0] transition-colors hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
             >
               Book a call
-              <ArrowUpRight className="size-4" aria-hidden="true" />
+              <ArrowUpRightIcon size={16} className="inline-flex items-center justify-center" aria-hidden="true" />
             </Link>
           </div>
         </section>

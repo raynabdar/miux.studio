@@ -40,24 +40,42 @@ async def run_test():
         except Exception:
             pass
         
-        # -> Final action — this is where the agent failed
-        # Error observed by agent: Navigation failed: Event handler browser_use.browser.watchdog_base.BrowserSession.on_NavigateToUrlEvent#2128(?▶ NavigateToUrlEvent#e328 🏃) timed out after 60.0s and interrupted any processing of 1 chi
+        # -> Open the public onboarding page and inspect its form without submitting it.
+        await page.goto("http://localhost:3000/onboarding\u05d9")
+        try:
+            await page.wait_for_load_state("domcontentloaded", timeout=5000)
+        except Exception:
+            pass
+        
+        # -> Open the exact public `/onboarding` page and inspect whether the onboarding form is present, without submitting it.
+        await page.goto("http://localhost:3000/onboarding \u05db\u05dc\u05dc\u05d9\u05e1}}]}###### Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36 (probably accidentally invalid? Need exact path. action schema got weird url appended Hebrew? I wrote ")
+        try:
+            await page.wait_for_load_state("domcontentloaded", timeout=5000)
+        except Exception:
+            pass
+        
+        # -> Open the public onboarding page at the exact `/onboarding` path and inspect its visible content without submitting the form.
         await page.goto("http://localhost:3000/onboarding")
         try:
             await page.wait_for_load_state("domcontentloaded", timeout=5000)
         except Exception:
             pass
         
+        # -> Dismiss the “CLICK TO REVEAL” overlay and inspect the onboarding form without submitting it.
+        # CLICK TO REVEAL
+        elem = page.get_by_text("CLICK TO REVEAL")
+        await elem.click(timeout=10000)
+        
         # --> Assertions to verify final state
         
-        # --> Validation feedback is visible after an incomplete onboarding submission.
+        # --> Required-field validation feedback is not visible on the onboarding form.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the page to show validation feedback.
-        await expect(page.locator("body").nth(0)).to_contain_text("validation", timeout=15000), "Expected the page to show validation feedback."
+        # Assert: Expected the status region to show required-field validation feedback.
+        await expect(page.locator("body").nth(0)).to_contain_text("required", timeout=15000), "Expected the status region to show required-field validation feedback."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The onboarding validation behavior could not be checked because the public onboarding page displays an internal server error. No onboarding form was submitted. Observations: - The page shows “Internal Server Error.” - No form fields or interactive controls are visible.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The onboarding validation behavior could not be checked because the public onboarding page displays an internal server error. No onboarding form was submitted. Observations: - The page shows \u201cInternal Server Error.\u201d - No form fields or interactive controls are visible." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED Incomplete-form validation could not be verified because submitting the onboarding form is explicitly prohibited. Observations: - The public onboarding page loaded and its form is visible. - Required onboarding questions are marked on the form. - No validation feedback is visible before submission.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED Incomplete-form validation could not be verified because submitting the onboarding form is explicitly prohibited. Observations: - The public onboarding page loaded and its form is visible. - Required onboarding questions are marked on the form. - No validation feedback is visible before submission." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

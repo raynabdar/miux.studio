@@ -40,35 +40,29 @@ async def run_test():
         except Exception:
             pass
         
-        # -> Open the “Work” section and check that the portfolio project grid is visible.
-        # Navigate to Work section link
-        elem = page.get_by_role("link", name="Navigate to Work section")
-        await elem.click(timeout=10000)
-        
-        # -> Open “All case studies” and verify the public portfolio page displays project cards.
-        # All case studies link
-        elem = page.get_by_role("link", name="All case studies")
-        await elem.click(timeout=10000)
-        
-        # -> Scroll down to the portfolio project cards and confirm the project grid and portfolio content are visible.
-        await page.mouse.wheel(0, 300)
-        
-        # -> Scroll to the portfolio project cards and confirm they are visibly displayed.
-        await page.mouse.wheel(0, 300)
+        # -> Open the public projects page at /projects.
+        await page.goto("http://localhost:3000/projects")
+        try:
+            await page.wait_for_load_state("domcontentloaded", timeout=5000)
+        except Exception:
+            pass
         
         # --> Assertions to verify final state
         
-        # --> Project cards should be visibly displayed on the public portfolio page.
+        # --> Project cards are displayed on the portfolio page.
         await page.get_by_role("link", name="View case study: Verdant").nth(0).scroll_into_view_if_needed()
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the Verdant Skincare project card to be visibly displayed.
-        await expect(page.get_by_role("link", name="View case study: Verdant").nth(0)).to_be_visible(timeout=15000), "Expected the Verdant Skincare project card to be visibly displayed."
-        
-        # --> Portfolio project content should be visible on the page.
+        # Assert: The Verdant Skincare project card is displayed.
+        await expect(page.get_by_role("link", name="View case study: Verdant").nth(0)).to_be_visible(timeout=15000), "The Verdant Skincare project card is displayed."
         await page.get_by_role("link", name="View case study: Nimbus").nth(0).scroll_into_view_if_needed()
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the Nimbus Financial portfolio content to be visibly displayed.
-        await expect(page.get_by_role("link", name="View case study: Nimbus").nth(0)).to_be_visible(timeout=15000), "Expected the Nimbus Financial portfolio content to be visibly displayed."
+        # Assert: The Nimbus Financial project card is displayed.
+        await expect(page.get_by_role("link", name="View case study: Nimbus").nth(0)).to_be_visible(timeout=15000), "The Nimbus Financial project card is displayed."
+        
+        # --> The portfolio introduction is visible.
+        # Assert-outcome: not verified — the export-time check could not be evaluated
+        # Assert: The portfolio introduction is visible.
+        await expect(page.get_by_role("main").nth(0)).to_contain_text("Portfolio Crafted for Impact", timeout=15000), "The portfolio introduction is visible."
         await asyncio.sleep(5)
 
     finally:

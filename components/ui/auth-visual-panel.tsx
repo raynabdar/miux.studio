@@ -2,7 +2,7 @@
 
 import { GrainGradient } from '@paper-design/shaders-react'
 import { useReducedMotion } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRightIcon } from '@/components/ui/arrow-up-right'
 import Link from 'next/link'
 
 export default function AuthVisualPanel() {
@@ -46,7 +46,7 @@ export default function AuthVisualPanel() {
             className="mt-8 inline-flex items-center gap-2 rounded-full border border-[#F6F5F0]/35 bg-[#141414]/25 px-5 py-2.5 text-sm font-medium text-[#F6F5F0] backdrop-blur-sm transition-colors hover:border-[#F6F5F0]/60 hover:bg-[#141414]/35"
           >
             See our work
-            <ArrowUpRight className="size-4" aria-hidden="true" />
+            <ArrowUpRightIcon size={16} className="inline-flex items-center justify-center" aria-hidden="true" />
           </Link>
         </div>
 

@@ -40,41 +40,46 @@ async def run_test():
         except Exception:
             pass
         
-        # -> Open the public teardown page and inspect its URL field and validation behavior without submitting the request.
+        # -> Open the public teardown page and inspect its form and any visible validation states without submitting.
+        await page.goto("http://localhost:3000/teardown\u0d17")
+        try:
+            await page.wait_for_load_state("domcontentloaded", timeout=5000)
+        except Exception:
+            pass
+        
+        # -> Open the public “Free Website Teardown” page using its visible navigation link.
+        # Free Website Teardown link
+        elem = page.get_by_role("link", name="Free Website Teardown Free")
+        await elem.click(timeout=10000)
+        
+        # -> Open the public “Free Website Teardown” page using its visible navigation link.
+        # Free Website Teardown link
+        elem = page.get_by_role("link", name="Free Website Teardown Free")
+        await elem.click(timeout=10000)
+        
+        # -> Open the public “Free Website Teardown” page at /teardown and inspect its visible form without submitting it.
         await page.goto("http://localhost:3000/teardown")
         try:
             await page.wait_for_load_state("domcontentloaded", timeout=5000)
         except Exception:
             pass
         
-        # -> Enter an invalid website value and blur the website field to check for visible validation feedback without submitting the teardown request.
-        # yourdomain.com text field
-        elem = page.get_by_role("textbox", name="Website to review")
-        await elem.wait_for(state="visible", timeout=10000)
-        await elem.fill("not a valid website")
-        
-        # -> Enter an invalid website value and blur the website field to check for visible validation feedback without submitting the teardown request.
-        # email email field
-        elem = page.get_by_role("textbox", name="Email")
-        await elem.click(timeout=10000)
-        
-        # -> Clear the website field and move focus away to check whether a missing URL triggers visible validation feedback without submitting the form.
-        # yourdomain.com text field
-        elem = page.get_by_role("textbox", name="Website to review")
-        await elem.wait_for(state="visible", timeout=10000)
-        await elem.fill("")
-        
-        # -> Clear the website field and move focus away to check whether a missing URL triggers visible validation feedback without submitting the form.
-        # email email field
-        elem = page.get_by_role("textbox", name="Email")
+        # -> Dismiss the “CLICK TO REVEAL” overlay and inspect the visible teardown form without submitting it.
+        # CLICK TO REVEAL
+        elem = page.get_by_text("CLICK TO REVEAL")
         await elem.click(timeout=10000)
         
         # --> Assertions to verify final state
         
-        # --> The teardown form remains open without a submitted request.
+        # --> Entering an invalid website address displays validation feedback.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the teardown page to remain open without submitting the request.
-        await expect(page).to_have_url(re.compile("/teardown"), timeout=15000), "Expected the teardown page to remain open without submitting the request."
+        # Assert: The website field is marked invalid.
+        await expect(page.get_by_role("textbox", name="Website to review").nth(0)).to_have_attribute("aria-invalid", "true", timeout=15000), "The website field is marked invalid."
+        
+        # --> The teardown request remains unsubmitted on the teardown page.
+        # Assert-outcome: not verified — the export-time check could not be evaluated
+        # Assert: The browser remains on the teardown page.
+        await expect(page).to_have_url(re.compile("/teardown"), timeout=15000), "The browser remains on the teardown page."
         await asyncio.sleep(5)
 
     finally:

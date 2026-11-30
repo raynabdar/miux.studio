@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowLeftIcon } from '@/components/ui/arrow-left'
+import { ArrowUpRightIcon } from '@/components/ui/arrow-up-right'
 import { Navbar, Footer } from '@/components/site-shell'
 import { blogPosts, projects, SITE } from '@/lib/data'
 import { getNextProject, getProjectBySlug, workDetails } from '@/lib/work'
@@ -111,7 +112,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
                 href="/work"
                 className="inline-flex items-center gap-2 text-sm text-[#5C5A55] transition-colors hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
               >
-                <ArrowLeft className="size-4" aria-hidden="true" />
+                <ArrowLeftIcon size={16} className="inline-flex items-center justify-center" aria-hidden="true" />
                 All work
               </Link>
 
@@ -232,7 +233,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
                 className="mt-7 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#141414] px-7 py-3 text-sm font-semibold text-[#F6F5F0] transition-colors hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
               >
                 Book a call
-                <ArrowUpRight className="size-4" aria-hidden="true" />
+                <ArrowUpRightIcon size={16} className="inline-flex items-center justify-center" aria-hidden="true" />
               </Link>
             </div>
 
@@ -247,7 +248,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
                 </p>
               </div>
               <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[#141414]/[0.14] text-[#141414] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
-                <ArrowUpRight className="size-5" aria-hidden="true" />
+                <ArrowUpRightIcon size={20} className="inline-flex items-center justify-center" aria-hidden="true" />
               </span>
             </Link>
           </div>

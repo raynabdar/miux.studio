@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Footer, Navbar } from '@/components/site-shell'
 import StartWizard, { type ExistingSubmission } from '@/components/onboarding/start-wizard'
 import { getSubmissionByReferenceId } from '@/lib/onboarding/submission'
-import { getTurnstileSiteKey } from '@/lib/security/turnstile'
 import { getEarlySignUpEnabled } from '@/lib/settings'
 
 export const dynamic = 'force-dynamic'
@@ -36,8 +36,10 @@ export default async function StartPage({
   }
 
   return (
-    <main className="relative min-h-screen w-full bg-[#F6F5F0] text-[#141414]">
-      <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-5 py-8 sm:px-8">
+    <div className="flex min-h-screen flex-col bg-[#F6F5F0] text-[#141414]">
+      <Navbar />
+      <main className="relative flex-1 w-full pt-24">
+        <div className="mx-auto flex w-full max-w-2xl flex-col px-4 py-6 sm:px-8 sm:py-8">
         <header className="flex items-center justify-between">
           <Link
             href="/"
@@ -66,13 +68,14 @@ export default async function StartPage({
           </p>
 
           <StartWizard
-            siteKey={getTurnstileSiteKey()}
             meetingUrl={process.env.MEETING_URL ?? '/meeting'}
             existing={existing}
             earlySignUpEnabled={earlySignUpEnabled}
           />
         </div>
-      </div>
-    </main>
+        </div>
+      </main>
+      <Footer />
+    </div>
   )
 }

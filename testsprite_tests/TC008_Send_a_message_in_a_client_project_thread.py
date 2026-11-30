@@ -41,13 +41,15 @@ async def run_test():
             pass
         
         # --> Assertions to verify final state
-        # Assert-outcome: failed
-        # Assert: reproduce the recorded failure (no generated assertion fails on the final page)
-        assert False, "Test failed during execution: see the run log"
+        
+        # --> The updated project conversation thread is visible.
+        # Assert-outcome: not verified — the export-time check could not be evaluated
+        # Assert: Expected the updated conversation thread to appear on the page.
+        await expect(page.get_by_label("Websites for Brands and").nth(0)).to_contain_text("conversation", timeout=15000), "Expected the updated conversation thread to appear on the page."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The authenticated project conversation could not be tested because this run is limited to public, read-only browsing and prohibits signing in or changing project data. Observations: - The public Miux Studio homepage loaded. - No authenticated project conversation was opened or changed.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The authenticated project conversation could not be tested because this run is limited to public, read-only browsing and prohibits signing in or changing project data. Observations: - The public Miux Studio homepage loaded. - No authenticated project conversation was opened or changed." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The project conversation could not be tested because this run is restricted to public, read-only browsing and prohibits signing in or changing project data. Observations: - The page displayed the public Miux Studio homepage. - No authenticated project workspace or conversation history was accessed.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The project conversation could not be tested because this run is restricted to public, read-only browsing and prohibits signing in or changing project data. Observations: - The page displayed the public Miux Studio homepage. - No authenticated project workspace or conversation history was accessed." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

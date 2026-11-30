@@ -42,14 +42,14 @@ async def run_test():
         
         # --> Assertions to verify final state
         
-        # --> A client record should be available to review contact details, history, and notes.
+        # --> Client contact details, history, and notes are displayed in the admin client record.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the page URL to include “clients” so a client record could be reviewed.
-        await expect(page).to_have_url(re.compile("clients"), timeout=15000), "Expected the page URL to include \u201cclients\u201d so a client record could be reviewed."
+        # Assert: Expected the page URL to show the admin area for the client record.
+        await expect(page).to_have_url(re.compile("/admin"), timeout=15000), "Expected the page URL to show the admin area for the client record."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The client-record feature could not be verified because the test is limited to public, read-only browsing and prohibits signing in or accessing admin and protected portal data. Observations: - The public Miux Studio homepage was displayed. - No client record or protected portal data was accessed.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The client-record feature could not be verified because the test is limited to public, read-only browsing and prohibits signing in or accessing admin and protected portal data. Observations: - The public Miux Studio homepage was displayed. - No client record or protected portal data was accessed." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The client-record view could not be checked because this run is restricted to public, read-only browsing and prohibits signing in or accessing admin or protected portal data. Observations: - The public Miux Studio homepage is visible. - No admin client record or its details were accessed.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The client-record view could not be checked because this run is restricted to public, read-only browsing and prohibits signing in or accessing admin or protected portal data. Observations: - The public Miux Studio homepage is visible. - No admin client record or its details were accessed." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

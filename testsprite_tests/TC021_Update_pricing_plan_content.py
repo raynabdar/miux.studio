@@ -40,21 +40,16 @@ async def run_test():
         except Exception:
             pass
         
-        # -> Open the public Pricing section using the visible Pricing navigation link and inspect its content without making changes.
-        # Pricing link
-        elem = page.get_by_role("link", name="Navigate to Pricing section")
-        await elem.click(timeout=10000)
-        
         # --> Assertions to verify final state
         
-        # --> Updated pricing content should be displayed in the CMS section.
+        # --> The updated pricing content was not verified in the CMS.
         # Assert-outcome: not verified — the export-time check could not be evaluated
-        # Assert: Expected the CMS content section to be open.
-        await expect(page).to_have_url(re.compile("/admin/content"), timeout=15000), "Expected the CMS content section to be open."
+        # Assert: Expected the CMS content page to be open.
+        await expect(page).to_have_url(re.compile("/admin/content"), timeout=15000), "Expected the CMS content page to be open."
         
         # --> Test blocked by environment/access constraints during agent run
-        # Reason: TEST BLOCKED The CMS plan-editing behavior could not be verified because this run is restricted to public, read-only browsing and prohibits admin access and pricing changes. Observations: - The public Pricing section rendered Starter, Growth, and Enterprise plans. - No CMS editing or save controls were accessed.
-        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The CMS plan-editing behavior could not be verified because this run is restricted to public, read-only browsing and prohibits admin access and pricing changes. Observations: - The public Pricing section rendered Starter, Growth, and Enterprise plans. - No CMS editing or save controls were accessed." + " — the exported script cannot reproduce a PASS in this environment.")
+        # Reason: TEST BLOCKED The pricing edit-and-save behavior could not be verified because this test is limited to public, read-only browsing and prohibits signing in, accessing admin content, or changing project data. Observations: - The public Miux Studio homepage rendered and included pricing-related references. - No CMS plan was opened, edited, or saved.
+        raise AssertionError("Test blocked during agent run: " + "TEST BLOCKED The pricing edit-and-save behavior could not be verified because this test is limited to public, read-only browsing and prohibits signing in, accessing admin content, or changing project data. Observations: - The public Miux Studio homepage rendered and included pricing-related references. - No CMS plan was opened, edited, or saved." + " — the exported script cannot reproduce a PASS in this environment.")
         await asyncio.sleep(5)
 
     finally:

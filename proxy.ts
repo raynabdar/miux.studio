@@ -1,56 +1,19 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server'
 
-// Public marketing surface + auth entry points + endpoints that verify their
-// own requests (webhooks, cron, legacy Resend routes).
-const isPublicRoute = createRouteMatcher([
-  '/',
-  '/start',
-  '/blog(.*)',
-  '/blogs(.*)',
-  '/work(.*)',
-  '/projects(.*)',
-  '/startups(.*)',
-  '/contact(.*)',
-  '/meeting(.*)',
-  '/onboarding(.*)',
-  '/privacy(.*)',
-  '/privacy-policy(.*)',
-  '/terms(.*)',
-  '/client-terms(.*)',
-  '/teardown(.*)',
-  '/sitemap(.*)',
-  '/opengraph-image(.*)',
-  '/sign-in(.*)',
-  '/sign-up(.*)',
-  '/reset-password(.*)',
-  '/api(.*)',
-])
+const LOCAL_SESSION_COOKIE = 'miux_local_session'
 
-// Public marketing + auth entry routes that never call server-side `auth()`, so skipping
-// clerkMiddleware drops the dev-instance handshake/network round-trip and prevents proxy hangs.
-const isPublicNoMiddlewareRoute = createRouteMatcher([
-  '/',
-  '/start',
-  '/onboarding(.*)',
-  '/sign-in(.*)',
-  '/sign-up(.*)',
-  '/reset-password(.*)',
-  '/blog(.*)',
-  '/blogs(.*)',
-  '/work(.*)',
-  '/projects(.*)',
-  '/startups(.*)',
-  '/contact(.*)',
-  '/meeting(.*)',
-  '/privacy(.*)',
-  '/privacy-policy(.*)',
-  '/terms(.*)',
-  '/client-terms(.*)',
-  '/teardown(.*)',
-  '/sitemap(.*)',
-  '/opengraph-image(.*)',
-  '/api(.*)',
+// Protected portal routes that require authentication.
+// All other routes (including unknown/404 paths) pass straight through so
+// Next.js renders `app/not-found.tsx` instead of redirecting to `/sign-in`.
+const isProtectedRoute = createRouteMatcher([
+  '/admin(.*)',
+  '/client',
+  '/client/(.*)',
+  '/team(.*)',
+  '/founder(.*)',
+  '/pending(.*)',
+  '/continue(.*)',
 ])
 
 const isClerkConfigured = () =>
@@ -67,7 +30,7 @@ let clerkHandler: ProxyHandler | null = null
 
 async function withClerk(request: NextRequest, event: NextFetchEvent) {
   clerkHandler ??= clerkMiddleware(async (auth, req) => {
-    if (isPublicRoute(req)) return
+    if (!isProtectedRoute(req)) return
 
     const { userId } = await auth()
     if (!userId) {
@@ -81,7 +44,7 @@ async function withClerk(request: NextRequest, event: NextFetchEvent) {
     return await clerkHandler(request, event)
   } catch (err) {
     console.error('[proxy] Clerk middleware error:', err)
-    if (isPublicRoute(request)) {
+    if (!isProtectedRoute(request)) {
       return NextResponse.next()
     }
     const signInUrl = new URL('/sign-in', request.url)
@@ -93,16 +56,18 @@ async function withClerk(request: NextRequest, event: NextFetchEvent) {
 // Proxy adds the first cheap layer only. Every protected page/action re-checks
 // the session and stored role server-side (see lib/auth/session.ts).
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
-  if (isPublicNoMiddlewareRoute(request)) {
+  if (!isProtectedRoute(request)) {
+    return NextResponse.next()
+  }
+
+  // Allow verified local/dummy session cookie through (re-verified server-side in lib/auth/session.ts)
+  const localCookie = request.cookies.get(LOCAL_SESSION_COOKIE)?.value
+  if (localCookie && localCookie.includes('.')) {
     return NextResponse.next()
   }
 
   if (isClerkConfigured()) {
     return withClerk(request, event)
-  }
-
-  if (isPublicRoute(request)) {
-    return NextResponse.next()
   }
 
   const signInUrl = new URL('/sign-in', request.url)
