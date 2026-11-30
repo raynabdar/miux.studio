@@ -22,16 +22,31 @@ export function InteractiveGrid({
 }: InteractiveGridProps) {
   const svgRef = React.useRef<SVGSVGElement>(null);
   const [size, setSize] = React.useState({ columns: 0, rows: 0 });
-  const [active, setActive] = React.useState<number | null>(null);
+  const activeIndexRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
     const svg = svgRef.current;
     const parent = svg?.parentElement;
     if (!svg || !parent) return;
 
+    const setActiveCell = (nextIndex: number | null) => {
+      const prevIndex = activeIndexRef.current;
+      if (prevIndex === nextIndex) return;
+      if (prevIndex !== null) {
+        const prevRect = svg.children.item(prevIndex);
+        prevRect?.removeAttribute("data-active");
+      }
+      if (nextIndex !== null) {
+        const nextRect = svg.children.item(nextIndex);
+        nextRect?.setAttribute("data-active", "true");
+      }
+      activeIndexRef.current = nextIndex;
+    };
+
     const updateSize = () => {
       const { width, height } = svg.getBoundingClientRect();
       if (width <= 0 || height <= 0) return;
+      activeIndexRef.current = null;
       setSize({
         columns: Math.ceil(width / cellSize),
         rows: Math.ceil(height / cellSize),
@@ -49,7 +64,7 @@ export function InteractiveGrid({
       const row = Math.floor((event.clientY - bounds.top) / cellSize);
       const columns = Math.ceil(bounds.width / cellSize);
       const rows = Math.ceil(bounds.height / cellSize);
-      setActive(
+      setActiveCell(
         column >= 0 && row >= 0 && column < columns && row < rows
           ? row * columns + column
           : null,
@@ -66,12 +81,12 @@ export function InteractiveGrid({
 
     function onPointerUp(event: PointerEvent) {
       if (event.pointerType !== "mouse") {
-        setActive(null);
+        setActiveCell(null);
       }
     }
 
     function onPointerLeave() {
-      setActive(null);
+      setActiveCell(null);
     }
 
     parent.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -111,12 +126,7 @@ export function InteractiveGrid({
           stroke="currentColor"
           strokeOpacity={0.1}
           // Light up at once, then fade out slowly once the pointer has left.
-          className={cn(
-            "transition-[fill-opacity] ease-out motion-reduce:transition-none",
-            index === active
-              ? "duration-0 [fill-opacity:0.15]"
-              : "duration-1000 [fill-opacity:0]",
-          )}
+          className="transition-[fill-opacity] duration-1000 ease-out [fill-opacity:0] data-[active=true]:duration-0 data-[active=true]:[fill-opacity:0.15] motion-reduce:transition-none"
         />
       ))}
     </svg>

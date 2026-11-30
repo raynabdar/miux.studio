@@ -81,13 +81,17 @@ export function Navbar({ heroNight = false }: { heroNight?: boolean } = {}) {
     if (!isHomePage) return;
 
     let ticking = false;
-    const measure = () => {
-      ticking = false;
-      const homeEl = document.getElementById("home");
-      setOverHero(homeEl ? homeEl.getBoundingClientRect().bottom > 80 : false);
+    let cachedSections: Array<{ navId: string; top: number }> = [];
+    let cachedHeroBottom = 0;
+    let cachedPricingEnd = Number.POSITIVE_INFINITY;
+    let cachedViewportOffset = 0;
 
-      // Offset point inside the viewport (upper focal area)
-      const viewportPoint = window.scrollY + window.innerHeight * 0.38;
+    const updateLayoutCache = () => {
+      const scrollY = window.scrollY;
+      cachedViewportOffset = window.innerHeight * 0.38;
+      const homeEl = document.getElementById("home");
+      cachedHeroBottom = homeEl ? homeEl.getBoundingClientRect().bottom + scrollY : 0;
+
       const sections = [
         { id: "home", navId: "home" },
         { id: "about", navId: "about" },
@@ -97,21 +101,39 @@ export function Navbar({ heroNight = false }: { heroNight?: boolean } = {}) {
         { id: "pricing", navId: "pricing" },
       ] as const;
 
-      let matched = "home";
+      cachedSections = [];
       for (const s of sections) {
         const el = document.getElementById(s.id);
-        if (el && viewportPoint >= el.offsetTop - 120) {
+        if (el) {
+          cachedSections.push({ navId: s.navId, top: el.offsetTop });
+        }
+      }
+
+      const pricing = document.getElementById("pricing");
+      cachedPricingEnd = pricing
+        ? pricing.offsetTop - 100 + pricing.offsetHeight
+        : Number.POSITIVE_INFINITY;
+    };
+
+    const measure = () => {
+      ticking = false;
+      const scrollY = window.scrollY;
+      const nextOverHero = cachedHeroBottom - scrollY > 80;
+      setOverHero((prev) => (prev === nextOverHero ? prev : nextOverHero));
+
+      const viewportPoint = scrollY + cachedViewportOffset;
+      let matched = "home";
+      for (const s of cachedSections) {
+        if (viewportPoint >= s.top - 120) {
           matched = s.navId;
         }
       }
 
-      // Past the last nav section (pricing) — testimonials / FAQ / footer: nothing selected
-      const pricing = document.getElementById("pricing");
-      if (pricing && viewportPoint >= pricing.offsetTop - 100 + pricing.offsetHeight) {
+      if (viewportPoint >= cachedPricingEnd) {
         matched = "";
       }
 
-      setActiveSection(matched);
+      setActiveSection((prev) => (prev === matched ? prev : matched));
     };
 
     const handleScroll = () => {
@@ -120,12 +142,18 @@ export function Navbar({ heroNight = false }: { heroNight?: boolean } = {}) {
       window.requestAnimationFrame(measure);
     };
 
+    const handleResize = () => {
+      updateLayoutCache();
+      handleScroll();
+    };
+
+    updateLayoutCache();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll, { passive: true });
+    window.addEventListener("resize", handleResize, { passive: true });
     measure();
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
+      window.removeEventListener("resize", handleResize);
     };
   }, [isHomePage]);
 
@@ -228,7 +256,7 @@ export function Navbar({ heroNight = false }: { heroNight?: boolean } = {}) {
       <header
         ref={navRef}
         className={cn(
-          "fixed left-1/2 top-4 z-50 -translate-x-1/2 w-[calc(100%-2rem)] transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]",
+          "fixed left-1/2 top-4 z-50 -translate-x-1/2 w-[calc(100%-2rem)] transition-[max-width,transform] duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]",
           scrolled
             ? "max-w-[760px] translate-y-0.5"
             : "max-w-[960px] translate-y-0",
@@ -236,7 +264,7 @@ export function Navbar({ heroNight = false }: { heroNight?: boolean } = {}) {
       >
         <nav
           className={cn(
-            "relative overflow-hidden rounded-full border py-2.5 px-4 sm:px-6 transition-all duration-1000 ease-[cubic-bezier(0.25,1,0.5,1)]",
+            "relative overflow-hidden rounded-full border py-2.5 px-4 sm:px-6 transition-[border-color,background-color,box-shadow] duration-1000 ease-[cubic-bezier(0.25,1,0.5,1)]",
             overHeroNight
               ? "border-[#F6F5F0]/[0.18]"
               : "border-[#141414]/[0.10]",

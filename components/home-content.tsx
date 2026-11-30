@@ -12,6 +12,7 @@ import { CareersValues } from "@/components/ui/careers-values";
 import FAQs from "@/components/ui/faqs-component";
 import { TypedChars, TypewriterSegments, WordStagger } from "@/components/ui/hero-type";
 import Pricing from "@/components/ui/pricing";
+import { TextLoop } from "@/components/ui/text-loop";
 import { ShinyButton } from "@/components/ui/shiny-button";
 import ItalicSweepScrollText from "@/components/ui/italic-sweep-scroll-text";
 import Testimonials from "@/components/ui/testimonial";
@@ -228,7 +229,7 @@ function Hero() {
                   duration: 0.75,
                   ease: [0.16, 1, 0.3, 1] as const,
                 }}
-                className="text-balance text-[38px] leading-[0.98] font-semibold tracking-[-0.05em] sm:text-6xl md:text-7xl lg:text-[90px] lg:leading-[0.94]"
+                className="text-balance text-[34px] leading-[0.98] font-semibold tracking-[-0.05em] min-[390px]:text-[38px] sm:text-6xl md:text-7xl lg:text-[90px] lg:leading-[0.94]"
               >
                 <span className="sr-only">
                   Websites for Brands &amp; Digital Businesses
@@ -443,21 +444,30 @@ const STUDIO_SERVICES = [
 
 function ServicesSection() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [smoothPosition, setSmoothPosition] = useState({ x: 0, y: 0 });
+  const previewCardRef = useRef<HTMLDivElement | null>(null);
+  const smoothPositionRef = useRef({ x: 0, y: 0 });
   const targetPositionRef = useRef({ x: 0, y: 0 });
   const isVisible = hoveredIndex !== null;
 
   useEffect(() => {
-    if (!isVisible) return;
+    if (!isVisible) {
+      if (previewCardRef.current) {
+        const { x, y } = smoothPositionRef.current;
+        previewCardRef.current.style.transform = `translate3d(${x + 24}px, ${y - 96}px, 0) scale(0.8)`;
+      }
+      return;
+    }
     let rafId = 0;
     const lerp = (start: number, end: number, factor: number) =>
       start + (end - start) * factor;
 
     const animate = () => {
-      setSmoothPosition((prev) => ({
-        x: lerp(prev.x, targetPositionRef.current.x, 0.15),
-        y: lerp(prev.y, targetPositionRef.current.y, 0.15),
-      }));
+      const nextX = lerp(smoothPositionRef.current.x, targetPositionRef.current.x, 0.15);
+      const nextY = lerp(smoothPositionRef.current.y, targetPositionRef.current.y, 0.15);
+      smoothPositionRef.current = { x: nextX, y: nextY };
+      if (previewCardRef.current) {
+        previewCardRef.current.style.transform = `translate3d(${nextX + 24}px, ${nextY - 96}px, 0) scale(1)`;
+      }
       rafId = requestAnimationFrame(animate);
     };
 
@@ -478,10 +488,10 @@ function ServicesSection() {
     >
       {/* Floating cursor-following preview card (desktop pointer hover) */}
       <div
+        ref={previewCardRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-50 hidden overflow-hidden rounded-xl shadow-2xl lg:block"
+        className="pointer-events-none fixed left-0 top-0 z-50 hidden overflow-hidden rounded-xl shadow-2xl will-change-[transform,opacity] lg:block"
         style={{
-          transform: `translate3d(${smoothPosition.x + 24}px, ${smoothPosition.y - 96}px, 0) scale(${isVisible ? 1 : 0.8})`,
           opacity: isVisible ? 1 : 0,
           transition:
             "opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.06s linear",
@@ -569,8 +579,8 @@ function ServicesSection() {
                         <span
                           aria-hidden="true"
                           className={cn(
-                            "absolute -bottom-0.5 left-0 h-px bg-orange-600 transition-all duration-300 ease-out",
-                            active ? "w-full" : "w-0",
+                            "absolute -bottom-0.5 left-0 h-px w-full origin-left bg-orange-600 transition-transform duration-300 ease-out",
+                            active ? "scale-x-100" : "scale-x-0",
                           )}
                         />
                       </span>
@@ -846,9 +856,14 @@ function StickyHalfMoonBlur() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    let shown = false;
     const onScroll = () => {
       // Only activate after scrolling past the hero section so blur never hides the hero section
-      setVisible(window.scrollY > 520);
+      const next = window.scrollY > 520;
+      if (next !== shown) {
+        shown = next;
+        setVisible(next);
+      }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
@@ -859,7 +874,7 @@ function StickyHalfMoonBlur() {
     <div
       aria-hidden="true"
       className={cn(
-        "pointer-events-none fixed bottom-0 left-1/2 -translate-x-1/2 z-40 w-full max-w-[850px] h-14 sm:h-20 overflow-hidden select-none transition-opacity duration-500",
+        "pointer-events-none fixed bottom-0 left-1/2 -translate-x-1/2 z-40 w-full max-w-[850px] h-14 sm:h-20 overflow-hidden select-none transform-gpu will-change-[opacity] transition-opacity duration-500",
         visible ? "opacity-100" : "opacity-0",
       )}
     >
@@ -908,6 +923,39 @@ export default function HomeContent({
         <Stats />
         <CareersValues />
         <Pricing plans={cmsPlans} />
+        <section
+          aria-label="Social Marketing and Web Design"
+          className="relative w-full overflow-hidden bg-[#F6F5F0] py-2 sm:py-6"
+        >
+          <h2 className="sr-only">Social Marketing &amp; Web Design</h2>
+          <TextLoop
+            text="Social Marketing ✦ Web Design"
+            shape="wave"
+            speed={55}
+            direction="forward"
+            separator="✦"
+            curviness={46}
+            tilt={2}
+            fontSize={46}
+            fontWeight={800}
+            letterSpacing={2}
+            uppercase
+            ribbon
+            ribbonColor="#f97316"
+            ribbonWidth={86}
+            edgeFade={0}
+            cross
+            crossAngle={17}
+            draggable={false}
+            scrollBoost={0}
+            outline={false}
+            pauseOnHover
+            outlineWidth={1.5}
+            color="#f0f0f0"
+            crossColor="#f0f0f0"
+            className="min-h-[150px] sm:min-h-[240px]"
+          />
+        </section>
         <Testimonials items={cmsTestimonials} />
         <FAQs items={faqs} />
         <FinalCTA />

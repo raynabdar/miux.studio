@@ -421,8 +421,10 @@ export function ShaderBackground({ className }: { className?: string }) {
     let disposed = false;
     const timeAnimated = Math.abs(UNIFORMS.timeScale) > 0.0001;
 
+    const isCoarse = window.matchMedia("(pointer: coarse)").matches;
+
     const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.35 : 2);
       const rawWidth = Math.max(1, Math.round(bounds.width * dpr));
       const rawHeight = Math.max(1, Math.round(bounds.height * dpr));
       // The shader is soft and grainy; a 1.5 MP cap is invisible and keeps

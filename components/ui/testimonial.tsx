@@ -208,9 +208,9 @@ function ClientFeedback({
     >
       {/* Warm Vibrant Orange Ambient Lighting */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[1000px] h-[550px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(249,115,22,0.12)_0%,rgba(234,88,12,0.04)_45%,transparent_70%)] blur-[100px]" />
-        <div className="absolute bottom-10 -right-20 w-[500px] h-[400px] rounded-full bg-[radial-gradient(circle_at_center,rgba(249,115,22,0.09)_0%,transparent_65%)] blur-[90px]" />
-        <div className="absolute top-10 -left-20 w-[500px] h-[400px] rounded-full bg-[radial-gradient(circle_at_center,rgba(234,88,12,0.08)_0%,transparent_65%)] blur-[90px]" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[1000px] h-[550px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(249,115,22,0.12)_0%,rgba(234,88,12,0.04)_45%,transparent_70%)] blur-[100px] transform-gpu" />
+        <div className="absolute bottom-10 -right-20 w-[500px] h-[400px] rounded-full bg-[radial-gradient(circle_at_center,rgba(249,115,22,0.09)_0%,transparent_65%)] blur-[90px] transform-gpu" />
+        <div className="absolute top-10 -left-20 w-[500px] h-[400px] rounded-full bg-[radial-gradient(circle_at_center,rgba(234,88,12,0.08)_0%,transparent_65%)] blur-[90px] transform-gpu" />
       </div>
 
       <motion.div

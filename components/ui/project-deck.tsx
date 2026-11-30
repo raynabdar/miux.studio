@@ -178,11 +178,10 @@ function DeckCard({
     progress,
     (v) => 0.9 + 0.1 * arrived(i, v, count) - above(v) * 0.05,
   );
-  const filter = useTransform(
-    progress,
-    (v) =>
-      `blur(${((1 - arrived(i, v, count)) ** 2 * 12 + above(v) * 1.1).toFixed(2)}px)`,
-  );
+  const filter = useTransform(progress, (v) => {
+    const px = (1 - arrived(i, v, count)) ** 2 * 12 + above(v) * 1.1;
+    return px < 0.05 ? "none" : `blur(${px.toFixed(2)}px)`;
+  });
   const dim = useTransform(progress, (v) => above(v) * 0.15);
   const stillY = useTransform(progress, (v) =>
     arrived(i, v, count) >= 0.5 ? "0svh" : "110svh",
@@ -191,7 +190,7 @@ function DeckCard({
   return (
     <motion.article
       aria-label={`${p.name}: ${p.summary}`}
-      className="col-start-1 row-start-1 mt-[4svh] w-[min(100%,calc(84svh*16/9),1480px)] origin-[50%_25%] will-change-[transform,filter] max-sm:w-full"
+      className="col-start-1 row-start-1 mt-[4svh] w-[min(100%,calc(84svh*16/9),1480px)] origin-[50%_25%] transform-gpu [backface-visibility:hidden] will-change-[transform,filter] max-sm:w-full"
       style={{
         zIndex: i + 1,
         ...(still ? { y: stillY } : { y, rotateX, scale, filter }),
