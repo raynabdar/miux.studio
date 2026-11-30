@@ -1,17 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import * as THREE from "three";
 
 const VERTEX_SHADER = `
+  attribute vec2 aPosition;
   varying vec2 vUv;
   void main() {
-    vUv = uv;
-    gl_Position = vec4(position, 1.0);
+    vUv = aPosition * 0.5 + 0.5;
+    gl_Position = vec4(aPosition, 0.0, 1.0);
   }
 `;
 
 const FRAGMENT_SHADER = `
+  precision mediump float;
+
   uniform float uTransition;
   uniform vec2 uResolution;
   uniform float uTime;
@@ -90,11 +92,12 @@ const FRAGMENT_SHADER = `
   }
 
   void main() {
-    float pixelSize = 10.0;
-    vec2 grid = uResolution / pixelSize;
+    // Canvas renders at 0.5x CSS resolution, so pixelSize 5.0 matches 10px CSS blocks with 4x–16x less GPU work.
+    float pixelSize = 5.0;
+    vec2 grid = max(uResolution / pixelSize, vec2(1.0));
     vec2 pixelatedUv = floor(vUv * grid) / grid;
 
-    float aspect = uResolution.x / uResolution.y;
+    float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec2 correctedUv = (pixelatedUv - 0.5) * vec2(aspect, 1.0) + 0.5;
     float maxDistance = length(vec2(aspect, 1.0)) * 0.5;
 
@@ -124,19 +127,65 @@ const FRAGMENT_SHADER = `
 `;
 
 const PRELOAD_STORAGE_KEY = "miux_preloaded";
-const DISSOLVE_DURATION_MS = 3000;
+const WEBGL_DISSOLVE_MS = 1800;
+const LITE_DISSOLVE_MS = 650;
+const RENDER_SCALE = 0.5;
+
+interface NetworkInfo {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
+interface DeviceNavigator extends Navigator {
+  deviceMemory?: number;
+  connection?: NetworkInfo;
+}
+
+function isLowEndDevice(): boolean {
+  if (typeof window === "undefined") return true;
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return true;
+  const nav = navigator as DeviceNavigator;
+  if (nav.connection?.saveData) return true;
+  if (nav.connection?.effectiveType && /2g/i.test(nav.connection.effectiveType)) return true;
+  if (typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency <= 4) return true;
+  if (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 4) return true;
+  if (window.matchMedia?.("(pointer: coarse)").matches && window.innerWidth < 768) return true;
+  return false;
+}
 
 function easeInOutQuad(t: number): number {
   return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 }
 
+function compileShader(
+  gl: WebGLRenderingContext,
+  type: number,
+  source: string,
+): WebGLShader | null {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
+}
+
 export function SitePreloader() {
   const [visible, setVisible] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
+  const [liteMode, setLiteMode] = useState(true);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const revealStartRef = useRef<number | null>(null);
+  const liteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const finish = useCallback(() => {
+    if (liteTimerRef.current !== null) {
+      clearTimeout(liteTimerRef.current);
+      liteTimerRef.current = null;
+    }
     setVisible(false);
     document.documentElement.classList.remove("miux-preload-pending");
     try {
@@ -149,102 +198,145 @@ export function SitePreloader() {
     try {
       localStorage.setItem(PRELOAD_STORAGE_KEY, "true");
     } catch {}
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       finish();
       return;
     }
     revealStartRef.current = performance.now();
     setIsRevealed(true);
-  }, [finish]);
+    if (liteMode) {
+      liteTimerRef.current = setTimeout(finish, LITE_DISSOLVE_MS);
+    }
+  }, [finish, liteMode]);
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(PRELOAD_STORAGE_KEY) === "true") return;
-
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads localStorage unavailable during SSR
+      if (localStorage.getItem(PRELOAD_STORAGE_KEY) === "true") {
+        document.documentElement.classList.remove("miux-preload-pending");
+        return;
+      }
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads localStorage & hardware hints unavailable during SSR
+      setLiteMode(isLowEndDevice());
       setVisible(true);
+      document.documentElement.classList.remove("miux-preload-pending");
     } catch {
+      document.documentElement.classList.remove("miux-preload-pending");
       setVisible(false);
     }
   }, []);
 
   useEffect(() => {
     if (!visible) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Enter" || event.key === " " || event.key === "Escape") {
+        event.preventDefault();
+        handleReveal();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      if (liteTimerRef.current !== null) {
+        clearTimeout(liteTimerRef.current);
+        liteTimerRef.current = null;
+      }
+    };
+  }, [visible, handleReveal]);
 
-    let renderer: THREE.WebGLRenderer | null = null;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas,
-        antialias: true,
-        alpha: true,
-      });
-    } catch {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- fallback when WebGL context cannot be created
+  // Only spin up lightweight raw WebGL1 during the actual dissolve on capable devices (zero idle GPU loop).
+  useEffect(() => {
+    if (!visible || !isRevealed || liteMode) return;
+    const canvas = canvasRef.current;
+    if (!canvas) {
       finish();
       return;
     }
 
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x000000, 0);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-
-    const uniforms = {
-      uTransition: { value: 0.0 },
-      uResolution: { value: new THREE.Vector2(width, height) },
-      uTime: { value: 0.0 },
-      uBorderColor: { value: new THREE.Color("#f97316") },
-    };
-
-    const geometry = new THREE.PlaneGeometry(2, 2);
-    const material = new THREE.ShaderMaterial({
-      vertexShader: VERTEX_SHADER,
-      fragmentShader: FRAGMENT_SHADER,
-      uniforms,
-      transparent: true,
-      depthWrite: false,
-      depthTest: false,
+    const gl = canvas.getContext("webgl", {
+      antialias: false,
+      alpha: true,
+      depth: false,
+      stencil: false,
+      preserveDrawingBuffer: false,
+      powerPreference: "low-power",
     });
+    if (!gl) {
+      finish();
+      return;
+    }
 
-    const mesh = new THREE.Mesh(geometry, material);
-    scene.add(mesh);
+    const vert = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
+    const frag = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+    const program = gl.createProgram();
+    if (!vert || !frag || !program) {
+      finish();
+      return;
+    }
 
-    const handleResize = () => {
-      if (!renderer) return;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      renderer.setSize(w, h);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      uniforms.uResolution.value.set(w, h);
+    gl.attachShader(program, vert);
+    gl.attachShader(program, frag);
+    gl.bindAttribLocation(program, 0, "aPosition");
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteShader(vert);
+      gl.deleteShader(frag);
+      gl.deleteProgram(program);
+      finish();
+      return;
+    }
+
+    gl.useProgram(program);
+
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 3, -1, -1, 3]),
+      gl.STATIC_DRAW,
+    );
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    const uTransition = gl.getUniformLocation(program, "uTransition");
+    const uResolution = gl.getUniformLocation(program, "uResolution");
+    const uTime = gl.getUniformLocation(program, "uTime");
+    const uBorderColor = gl.getUniformLocation(program, "uBorderColor");
+
+    // #f97316 in normalized RGB
+    gl.uniform3f(uBorderColor, 249 / 255, 115 / 255, 22 / 255);
+    gl.clearColor(0, 0, 0, 0);
+
+    const syncSize = () => {
+      const w = Math.max(1, Math.round(window.innerWidth * RENDER_SCALE));
+      const h = Math.max(1, Math.round(window.innerHeight * RENDER_SCALE));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      gl.viewport(0, 0, w, h);
+      gl.uniform2f(uResolution, w, h);
     };
-    window.addEventListener("resize", handleResize);
 
-    const startTime = performance.now();
+    syncSize();
+    window.addEventListener("resize", syncSize, { passive: true });
+
+    const startTime = revealStartRef.current ?? performance.now();
     let rafId = 0;
-    let clearedPreloadCover = false;
+    let alive = true;
 
     const tick = (now: number) => {
-      uniforms.uTime.value = (now - startTime) * 0.001;
+      if (!alive) return;
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / WEBGL_DISSOLVE_MS);
 
-      if (revealStartRef.current !== null) {
-        const progress = Math.min(1, (now - revealStartRef.current) / DISSOLVE_DURATION_MS);
-        uniforms.uTransition.value = easeInOutQuad(progress);
-        if (progress >= 1) {
-          finish();
-          return;
-        }
-      }
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(uTime, elapsed * 0.001);
+      gl.uniform1f(uTransition, easeInOutQuad(progress));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-      renderer?.render(scene, camera);
-      if (!clearedPreloadCover) {
-        clearedPreloadCover = true;
-        document.documentElement.classList.remove("miux-preload-pending");
+      if (progress >= 1) {
+        finish();
+        return;
       }
       rafId = requestAnimationFrame(tick);
     };
@@ -252,13 +344,16 @@ export function SitePreloader() {
     rafId = requestAnimationFrame(tick);
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      alive = false;
+      window.removeEventListener("resize", syncSize);
       cancelAnimationFrame(rafId);
-      geometry.dispose();
-      material.dispose();
-      renderer?.dispose();
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+      gl.deleteShader(vert);
+      gl.deleteShader(frag);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
-  }, [visible, finish]);
+  }, [visible, isRevealed, liteMode, finish]);
 
   if (!visible) return null;
 
@@ -273,12 +368,33 @@ export function SitePreloader() {
       }`}
     >
       <span className="sr-only">Loading Miux Studio — click anywhere to enter</span>
-      <canvas
-        id="loader-canvas"
-        ref={canvasRef}
-        aria-hidden="true"
-        className="absolute inset-0 z-[1] h-full w-full"
-      />
+
+      {/* Solid CSS backdrop while idle or in low-end lite mode (zero idle WebGL/GPU cost) */}
+      {(liteMode || !isRevealed) && (
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 z-[1] bg-black transition-[opacity,transform] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform] ${
+            isRevealed ? "scale-[1.03] opacity-0" : "scale-100 opacity-100"
+          }`}
+        >
+          <div
+            className={`pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(249,115,22,0.22)_0%,transparent_58%)] transition-opacity duration-500 ${
+              isRevealed ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        </div>
+      )}
+
+      {/* Lightweight raw WebGL dissolve canvas mounted only during reveal on capable devices */}
+      {!liteMode && isRevealed && (
+        <canvas
+          id="loader-canvas"
+          ref={canvasRef}
+          aria-hidden="true"
+          className="absolute inset-0 z-[1] h-full w-full"
+        />
+      )}
+
       <p
         className={`relative z-[2] cursor-pointer text-sm tracking-[0.08em] text-white transition-all duration-500 ease-in-out ${
           isRevealed ? "-translate-y-[25px] opacity-0" : "translate-y-0 opacity-100"
