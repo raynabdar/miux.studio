@@ -1,32 +1,38 @@
 import { Analytics } from '@vercel/analytics/next'
 import SitePreloader from '@/components/SitePreloader'
 import { GradualBlur } from '@/components/ui/gradual-blur'
-import { NoiseGradientBackground } from 'noise-gradient-bg'
 import CmsProvider from '@/components/cms/cms-provider'
 import DiscountBanner from '@/components/cms/discount-banner'
 import { getPublicContent } from '@/lib/cms/queries'
 import type { Metadata, Viewport } from 'next'
 import { faqs, SITE, SOCIAL_LINKS } from '@/lib/data'
 import './globals.css'
-import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google'
+import localFont from 'next/font/local'
 
-const geistSans = Geist({
-  subsets: ['latin'],
-  variable: '--font-geist-sans',
+const borscha = localFont({
+  src: [
+    { path: './fonts/borscha/Borscha-Light.ttf', weight: '300', style: 'normal' },
+    { path: './fonts/borscha/Borscha-LightItalic.ttf', weight: '300', style: 'italic' },
+    { path: './fonts/borscha/Borscha-Regular.ttf', weight: '400', style: 'normal' },
+    { path: './fonts/borscha/Borscha-Italic.ttf', weight: '400', style: 'italic' },
+    { path: './fonts/borscha/Borscha-Medium.ttf', weight: '500', style: 'normal' },
+    { path: './fonts/borscha/Borscha-MediumItalic.ttf', weight: '500', style: 'italic' },
+    { path: './fonts/borscha/Borscha-SemiBold.ttf', weight: '600', style: 'normal' },
+    { path: './fonts/borscha/Borscha-SemiBoldItalic.ttf', weight: '600', style: 'italic' },
+    { path: './fonts/borscha/Borscha-Bold.ttf', weight: '700', style: 'normal' },
+    { path: './fonts/borscha/Borscha-BoldItalic.ttf', weight: '700', style: 'italic' },
+    { path: './fonts/borscha/Borscha-ExtraBold.ttf', weight: '800', style: 'normal' },
+    { path: './fonts/borscha/Borscha-Black.ttf', weight: '900', style: 'normal' },
+  ],
+  variable: '--font-borscha',
   display: 'swap',
 })
 
-const geistMono = Geist_Mono({
-  subsets: ['latin'],
-  variable: '--font-geist-mono',
-  display: 'swap',
-})
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ['latin'],
+const forcen = localFont({
+  src: './fonts/Forcen.ttf',
   weight: '400',
-  style: ['normal', 'italic'],
-  variable: '--font-display',
+  style: 'normal',
+  variable: '--font-forcen',
   display: 'swap',
 })
 
@@ -67,7 +73,7 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: 'Next-gen Creative Web Agency',
+    title: 'MIUX STUDIO — Websites for Brands & Digital Businesses',
     description: SITE_DESCRIPTION,
     url: SITE.url,
     siteName: SITE.name,
@@ -76,7 +82,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Next-gen Creative Web Agency',
+    title: 'MIUX STUDIO — Websites for Brands & Digital Businesses',
     description: SITE_DESCRIPTION,
     creator: '@miuxhq',
   },
@@ -167,11 +173,11 @@ export default async function RootLayout({
   const content = await getPublicContent()
 
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}>
-      <body className={`${geistSans.className} font-sans antialiased bg-[#F6F5F0] text-[#141414] selection:bg-[#141414] selection:text-[#F6F5F0]`}>
+    <html lang="en" className={`${borscha.variable} ${forcen.variable}`}>
+      <body className={`${borscha.className} font-sans antialiased bg-[#F6F5F0] text-[#141414] selection:bg-[#141414] selection:text-[#F6F5F0]`}>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('miux_preloaded')!=='true'){document.documentElement.classList.add('miux-preload-pending')}}catch(e){}`,
+            __html: `try{if(localStorage.getItem('miux_preloaded')!=='true'&&window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches){document.documentElement.classList.add('miux-preload-pending')}}catch(e){}`,
           }}
         />
         <SitePreloader />
@@ -193,20 +199,6 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPage) }}
         />
 
-        <NoiseGradientBackground
-          theme="custom"
-          primaryColor="rgba(249, 115, 22, 0.24)"
-          secondaryColor="rgba(251, 146, 60, 0.16)"
-          tertiaryColor="rgba(254, 215, 170, 0.12)"
-          noiseOpacity={50}
-          microNoiseOpacity={35}
-          primaryBlur={40}
-          secondaryBlur={32}
-          tertiaryBlur={24}
-          vignetteIntensity="none"
-          className="pointer-events-none z-30 mix-blend-soft-light opacity-65 md:opacity-75 will-change-transform [transform:translate3d(0,0,0)] [backface-visibility:hidden] [contain:strict] [&>div:nth-last-child(-n+2)]:hidden"
-        />
-
         <CmsProvider value={content}>
           {children}
           <DiscountBanner />
@@ -214,32 +206,34 @@ export default async function RootLayout({
         <GradualBlur
           position="top"
           target="page"
-          height="5.5rem"
-          strength={1.75}
-          layers={12}
+          height="4.5rem"
+          strength={1.5}
+          layers={4}
           curve="linear"
           exponential
-          tint="rgba(255, 244, 231, 0.4)"
+          tint="rgba(255, 244, 231, 0.35)"
           autoHide
-          opacity={0.5}
-          saturation={0.45}
-          hoverIntensity={0.9}
+          opacity={0.45}
+          saturation={0.5}
+          hoverIntensity={1}
           zIndex={35}
+          className="hidden sm:block"
         />
         <GradualBlur
           position="bottom"
           target="page"
-          height="5.5rem"
-          strength={1.75}
-          layers={12}
+          height="4.5rem"
+          strength={1.5}
+          layers={4}
           curve="linear"
           exponential
-          tint="rgba(255, 244, 231, 0.4)"
+          tint="rgba(255, 244, 231, 0.35)"
           autoHide
-          opacity={0.5}
-          saturation={0.45}
-          hoverIntensity={0.9}
+          opacity={0.45}
+          saturation={0.5}
+          hoverIntensity={1}
           zIndex={35}
+          className="hidden sm:block"
         />
 
         {process.env.NODE_ENV === 'production' && <Analytics />}

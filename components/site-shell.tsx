@@ -95,19 +95,24 @@ export function Navbar({ heroNight = false }: { heroNight?: boolean } = {}) {
     <header className="fixed left-1/2 top-4 z-50 w-[calc(100%-2rem)] -translate-x-1/2">
       <CardNav
         logo={
-          <Image
-            src="/logo.png"
-            alt="Miux Studio"
-            width={28}
-            height={28}
-            priority
-            className="h-7 w-7 object-contain brightness-0"
-          />
+          <span className="inline-flex h-full items-center gap-2">
+            <Image
+              src="/logo.png"
+              alt="Miux Studio"
+              width={28}
+              height={28}
+              priority
+              className="h-7 w-7 shrink-0 object-contain brightness-0"
+            />
+            <span className="font-brand font-bold whitespace-nowrap text-[13px] leading-none tracking-[0.08em] uppercase [text-shadow:0_0_0.65px_currentColor] sm:text-[15px]">
+              MIUX STUDIO
+            </span>
+          </span>
         }
         logoAlt="Miux Studio"
         logoHref="/"
         items={items}
-        cta={{ label: "Get Started", href: "/start" }}
+        cta={{ label: "Book a Call", href: "/meeting" }}
         cardEffect="fade"
         openOn="click"
         surface="glass"
@@ -194,7 +199,9 @@ export function Footer({ transparent = false }: { transparent?: boolean } = {}) 
       brandHref="/"
       interactive={false}
       className={cn(
-        "[&_.psf-word]:!opacity-30",
+        "[&_.psf-logo]:![font-family:var(--font-forcen),'Forcen',sans-serif] [&_.psf-logo]:!font-bold [&_.psf-logo]:!text-[22px] sm:[&_.psf-logo]:!text-[24px] [&_.psf-logo]:!tracking-[0.05em] [&_.psf-logo]:![text-shadow:0_0_0.75px_currentColor]",
+        "[&_.psf-stage]:!min-h-[160px] sm:[&_.psf-stage]:!min-h-[250px] lg:[&_.psf-stage]:!min-h-[360px]",
+        "[&_.psf-word]:!opacity-35 [&_.psf-word]:![font-family:var(--font-forcen),'Forcen',sans-serif] [&_.psf-word]:!font-bold [&_.psf-word]:!leading-[0.88] [&_.psf-word]:!tracking-[0.02em] [&_.psf-word]:![font-size:clamp(54px,23.5cqi,330px)] [&_.psf-word]:!px-2 [&_.psf-word]:!max-w-full [&_.psf-word]:!text-center",
         transparent &&
           "!bg-transparent [&_.psf-canvas]:hidden [&_.psf-fallback]:hidden",
       )}
@@ -225,7 +232,7 @@ export function Footer({ transparent = false }: { transparent?: boolean } = {}) 
       }}
       grain={0}
       maxWidth="1200px"
-      fontFamily="var(--font-geist-sans)"
+      fontFamily="var(--font-borscha), ui-sans-serif, system-ui, sans-serif"
       stageMinHeight="380px"
     />
   );

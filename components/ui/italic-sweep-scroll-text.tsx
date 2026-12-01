@@ -59,7 +59,7 @@ interface ItalicSweepScrollTextProps {
 const DEFAULT_TEXT =
   "A page [] only *comes alive* when someone takes the time to [] scroll it.";
 const DEFAULT_RANGE: [number, number, number, number] = [0.03, 0.44, 0.6, 0.95];
-const FONT = "var(--font-display), Georgia, serif";
+const FONT = "var(--font-borscha), ui-sans-serif, system-ui, sans-serif";
 
 // #region timeline
 // One clock for everything. A unit is the gap between two words starting.

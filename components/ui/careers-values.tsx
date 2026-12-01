@@ -209,21 +209,11 @@ export function CareersValues({
     <Wrapper
       aria-labelledby="careers-values-title"
       className={cn(
-        "font-satoshi relative w-full overflow-hidden bg-[#F6F5F0] px-4 sm:px-6 lg:px-8",
+        "relative w-full overflow-hidden bg-[#F6F5F0] px-4 sm:px-6 lg:px-8",
         className,
       )}
       {...props}
     >
-      {/* Satoshi is self-hosted via @font-face in globals.css */}
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-            .font-satoshi {
-              font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-            }
-          `,
-        }}
-      />
 
       <div className="relative mx-auto max-w-6xl">
         {/* Top Outer Crosshairs */}

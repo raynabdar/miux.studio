@@ -127,9 +127,18 @@ const FRAGMENT_SHADER = `
 `;
 
 const PRELOAD_STORAGE_KEY = "miux_preloaded";
+const AUTO_REVEAL_SECONDS = 8;
 const WEBGL_DISSOLVE_MS = 1800;
 const LITE_DISSOLVE_MS = 650;
 const RENDER_SCALE = 0.5;
+
+function isPcDevice(): boolean {
+  if (typeof window === "undefined") return false;
+  return (
+    window.matchMedia?.("(min-width: 1024px) and (hover: hover) and (pointer: fine)")
+      .matches === true
+  );
+}
 
 interface NetworkInfo {
   saveData?: boolean;
@@ -177,6 +186,7 @@ export function SitePreloader() {
   const [visible, setVisible] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
   const [liteMode, setLiteMode] = useState(true);
+  const [secondsLeft, setSecondsLeft] = useState(AUTO_REVEAL_SECONDS);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const revealStartRef = useRef<number | null>(null);
   const liteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -211,12 +221,13 @@ export function SitePreloader() {
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(PRELOAD_STORAGE_KEY) === "true") {
+      if (!isPcDevice() || localStorage.getItem(PRELOAD_STORAGE_KEY) === "true") {
         document.documentElement.classList.remove("miux-preload-pending");
         return;
       }
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reads localStorage & hardware hints unavailable during SSR
       setLiteMode(isLowEndDevice());
+      setSecondsLeft(AUTO_REVEAL_SECONDS);
       setVisible(true);
       document.documentElement.classList.remove("miux-preload-pending");
     } catch {
@@ -224,6 +235,22 @@ export function SitePreloader() {
       setVisible(false);
     }
   }, []);
+
+  // Basic 8-second auto-reveal timer so the dissolve effect triggers automatically if the user doesn't click.
+  useEffect(() => {
+    if (!visible || isRevealed) return;
+    const intervalId = setInterval(() => {
+      setSecondsLeft((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    const timeoutId = setTimeout(() => {
+      setSecondsLeft(0);
+      handleReveal();
+    }, AUTO_REVEAL_SECONDS * 1000);
+    return () => {
+      clearInterval(intervalId);
+      clearTimeout(timeoutId);
+    };
+  }, [visible, isRevealed, handleReveal]);
 
   useEffect(() => {
     if (!visible) return;
@@ -395,13 +422,18 @@ export function SitePreloader() {
         />
       )}
 
-      <p
-        className={`relative z-[2] cursor-pointer text-sm tracking-[0.08em] text-white transition-all duration-500 ease-in-out ${
+      <div
+        className={`relative z-[2] flex cursor-pointer flex-col items-center gap-3 text-center text-white transition-all duration-500 ease-in-out ${
           isRevealed ? "-translate-y-[25px] opacity-0" : "translate-y-0 opacity-100"
         }`}
       >
-        CLICK TO REVEAL
-      </p>
+        <span className="tabular-nums text-3xl font-light tracking-[0.14em] text-white/95">
+          {String(secondsLeft).padStart(2, "0")}
+        </span>
+        <p className="text-xs tracking-[0.16em] text-white/60 uppercase">
+          CLICK TO REVEAL
+        </p>
+      </div>
     </div>
   );
 }

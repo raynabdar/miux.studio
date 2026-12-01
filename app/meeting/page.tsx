@@ -51,7 +51,10 @@ export default function MeetingPage() {
                 <span className="relative inline-flex size-2 rounded-full bg-orange-600" />
               </span>
               <span>
-                {STATS.founders}+ startups &amp; founders choose Miux Studio
+                {STATS.founders}+ startups &amp; founders choose{" "}
+                <span className="font-brand text-[0.88em] tracking-[0.03em]">
+                  Miux Studio
+                </span>
               </span>
             </motion.div>
 

@@ -25,6 +25,7 @@ interface CompareProps {
   showHandlebar?: boolean;
   autoplay?: boolean;
   autoplayDuration?: number;
+  interactive?: boolean;
 }
 
 export const Compare = ({
@@ -38,6 +39,7 @@ export const Compare = ({
   showHandlebar = true,
   autoplay = false,
   autoplayDuration = 5000,
+  interactive = true,
 }: CompareProps) => {
   const sliderPercent = useMotionValue(initialSliderPercentage);
   const [isDragging, setIsDragging] = useState(false);
@@ -91,11 +93,13 @@ export const Compare = ({
   }, [startAutoplay, stopAutoplay, stopReturnAnim]);
 
   function mouseEnterHandler() {
+    if (!interactive) return;
     stopAutoplay();
     stopReturnAnim();
   }
 
   function mouseLeaveHandler() {
+    if (!interactive) return;
     if (slideMode === "drag") {
       setIsDragging(false);
     }
@@ -110,21 +114,23 @@ export const Compare = ({
   }
 
   const handleStart = useCallback(() => {
+    if (!interactive) return;
     stopReturnAnim();
     if (slideMode === "drag") {
       setIsDragging(true);
     }
-  }, [slideMode, stopReturnAnim]);
+  }, [interactive, slideMode, stopReturnAnim]);
 
   const handleEnd = useCallback(() => {
+    if (!interactive) return;
     if (slideMode === "drag") {
       setIsDragging(false);
     }
-  }, [slideMode]);
+  }, [interactive, slideMode]);
 
   const handleMove = useCallback(
     (clientX: number) => {
-      if (!sliderRef.current) return;
+      if (!interactive || !sliderRef.current) return;
       if (slideMode === "hover" || (slideMode === "drag" && isDragging)) {
         stopReturnAnim();
         const rect = sliderRef.current.getBoundingClientRect();
@@ -133,7 +139,7 @@ export const Compare = ({
         sliderPercent.set(percent);
       }
     },
-    [slideMode, isDragging, sliderPercent, stopReturnAnim]
+    [interactive, slideMode, isDragging, sliderPercent, stopReturnAnim]
   );
 
   const handleMouseDown = useCallback(() => handleStart(), [handleStart]);
@@ -170,7 +176,7 @@ export const Compare = ({
       className={cn("h-[400px] w-[400px] overflow-hidden", className)}
       style={{
         position: "relative",
-        cursor: slideMode === "drag" ? "grab" : "col-resize",
+        cursor: !interactive ? "default" : slideMode === "drag" ? "grab" : "col-resize",
       }}
       onMouseMove={handleMouseMove}
       onMouseLeave={mouseLeaveHandler}

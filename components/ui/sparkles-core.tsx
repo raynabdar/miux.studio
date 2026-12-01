@@ -43,13 +43,15 @@ export function SparklesCore({
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
     let raf = 0;
+    let visible = true;
+    let alive = true;
     let particles: Particle[] = [];
     let width = 0;
     let height = 0;
 
     const initParticles = () => {
       const area = Math.max(width * height, 1);
-      const count = Math.min(80, Math.max(8, Math.round((area / 10000) * (particleDensity / 40))));
+      const count = Math.min(48, Math.max(8, Math.round((area / 10000) * (particleDensity / 50))));
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -63,7 +65,7 @@ export function SparklesCore({
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.round(width * dpr);
@@ -73,6 +75,8 @@ export function SparklesCore({
     };
 
     const draw = (time: number) => {
+      raf = 0;
+      if (!alive || !visible || document.hidden) return;
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = particleColor;
       for (const p of particles) {
@@ -93,15 +97,30 @@ export function SparklesCore({
       }
     };
 
+    const wake = () => {
+      if (!raf && alive && visible && !document.hidden) {
+        raf = requestAnimationFrame(draw);
+      }
+    };
+
     resize();
-    raf = requestAnimationFrame(draw);
+    wake();
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
+      if (visible) wake();
+    });
+    intersection.observe(canvas);
+    document.addEventListener("visibilitychange", wake);
 
     return () => {
+      alive = false;
       cancelAnimationFrame(raf);
       observer.disconnect();
+      intersection.disconnect();
+      document.removeEventListener("visibilitychange", wake);
     };
   }, [minSize, maxSize, particleDensity, particleColor]);
 

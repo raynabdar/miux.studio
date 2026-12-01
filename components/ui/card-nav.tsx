@@ -97,24 +97,26 @@ const THEMES: Record<string, Record<string, string>> = {
     "--cn-cta-hover": "brightness(0.94)",
   },
   light: {
-    "--cn-panel": "rgba(246, 245, 240, 0.80)",
+    "--cn-panel":
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.54) 0%, rgba(255, 251, 245, 0.36) 100%)",
     "--cn-solid": "#F6F5F0",
-    "--cn-edge": "rgba(20, 20, 20, 0.10)",
-    "--cn-highlight": "rgba(255, 255, 255, 0.92)",
+    "--cn-edge": "rgba(255, 255, 255, 0.72)",
+    "--cn-highlight": "rgba(255, 255, 255, 0.96)",
     "--cn-shadow":
-      "0 18px 42px -20px rgba(20, 20, 20, 0.22), 0 6px 16px -10px rgba(20, 20, 20, 0.12)",
+      "0 18px 44px -18px rgba(20, 20, 20, 0.2), 0 4px 16px -6px rgba(234, 88, 12, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 0.38)",
     "--cn-text": "#141414",
-    "--cn-muted": "rgba(20, 20, 20, 0.58)",
-    "--cn-hover": "rgba(20, 20, 20, 0.05)",
+    "--cn-muted": "rgba(20, 20, 20, 0.64)",
+    "--cn-hover": "rgba(255, 255, 255, 0.38)",
     "--cn-ring": "rgba(249, 115, 22, 0.55)",
-    "--cn-tile": "linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 245, 240, 0.92) 100%)",
+    "--cn-tile":
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 251, 245, 0.54) 100%)",
     "--cn-tile-rim":
-      "inset 0 0 0 1px rgba(20, 20, 20, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 12px -6px rgba(20, 20, 20, 0.16)",
+      "inset 0 0 0 1px rgba(255, 255, 255, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 6px 18px -8px rgba(20, 20, 20, 0.12)",
     "--cn-cta":
-      "linear-gradient(90deg, rgba(249,115,22,0.88) 0%, rgba(234,88,12,0.88) 50%, rgba(245,158,11,0.88) 100%)",
+      "linear-gradient(90deg, rgba(249,115,22,0.92) 0%, rgba(234,88,12,0.92) 50%, rgba(245,158,11,0.92) 100%)",
     "--cn-cta-ink": "#ffffff",
     "--cn-cta-shadow":
-      "inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 6px 20px -6px rgba(234, 88, 12, 0.42)",
+      "inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 6px 20px -6px rgba(234, 88, 12, 0.45)",
     "--cn-cta-hover": "brightness(1.06)",
   },
 };
@@ -261,7 +263,7 @@ export const CardNav = ({
     "--cn-logo": "26px",
     "--cn-card": `${cardHeight}px`,
   };
-  if (surface === "glass") vars["--cn-blur"] = "blur(24px) saturate(1.8)";
+  if (surface === "glass") vars["--cn-blur"] = "blur(28px) saturate(1.9)";
   if (surface === "solid") {
     vars["--cn-panel"] = palette["--cn-solid"];
     vars["--cn-blur"] = "none";

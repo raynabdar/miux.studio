@@ -3,9 +3,9 @@ import { Footer, Navbar } from "@/components/site-shell";
 import { ArrowLeftIcon } from "@/components/ui/arrow-left";
 import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
 import { CalendarDaysIcon } from "@/components/ui/calendar-days";
-import { LogInIcon } from "@/components/ui/login";
 import { MessageCircleIcon } from "@/components/ui/message-circle";
-import { UserPlusIcon } from "@/components/ui/user-plus";
+import { SparklesIcon } from "@/components/ui/sparkles";
+import { BookTextIcon } from "@/components/ui/book-text";
 import MetallicPaint from "@/components/ui/metallic-paint";
 
 export default function NotFound() {
@@ -34,7 +34,8 @@ export default function NotFound() {
           rotation={0}
           mouseTilt={0.5}
           intro
-          fontFamily="Geist, system-ui, sans-serif"
+          fontFamily="Forcen, sans-serif"
+          fontWeight={400}
           lightMode
         />
       </div>
@@ -88,19 +89,19 @@ export default function NotFound() {
         {/* Secondary navigation cards */}
         <div className="mt-6 grid w-full max-w-xl grid-cols-1 gap-2.5 sm:grid-cols-3">
           <Link
-            href="/sign-in"
+            href="/work"
             className="group flex items-center justify-center gap-2 rounded-2xl border border-[#141414]/10 bg-white/75 px-4 py-3 text-xs font-medium text-[#141414] backdrop-blur-md transition-[border-color,background-color,transform] duration-200 hover:border-orange-500/45 hover:bg-white active:scale-[0.98] sm:text-sm"
           >
-            <LogInIcon size={14} className="inline-flex items-center justify-center text-orange-600" aria-hidden="true" />
-            <span>Sign In</span>
+            <SparklesIcon size={14} className="inline-flex items-center justify-center text-orange-600" aria-hidden="true" />
+            <span>View Work</span>
           </Link>
 
           <Link
-            href="/sign-up"
+            href="/teardown"
             className="group flex items-center justify-center gap-2 rounded-2xl border border-[#141414]/10 bg-white/75 px-4 py-3 text-xs font-medium text-[#141414] backdrop-blur-md transition-[border-color,background-color,transform] duration-200 hover:border-orange-500/45 hover:bg-white active:scale-[0.98] sm:text-sm"
           >
-            <UserPlusIcon size={14} className="inline-flex items-center justify-center text-orange-600" aria-hidden="true" />
-            <span>Sign Up</span>
+            <BookTextIcon size={14} className="inline-flex items-center justify-center text-orange-600" aria-hidden="true" />
+            <span>Free Teardown</span>
           </Link>
 
           <Link

@@ -128,27 +128,27 @@ export default function OnboardingPage() {
 
     setIsSubmitting(true)
 
-    try {
-      const res = await fetch('/api/onboarding', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, website: honeypot }),
-      })
-
-      const data = await res.json().catch(() => ({}))
-
-      if (!res.ok) {
-        setServerError(data.error || 'Failed to submit onboarding form. Please try again.')
-        return
-      }
-
-      setSubmitSuccess(true)
-      window.scrollTo({ top: 100, behavior: 'smooth' })
-    } catch {
-      setServerError('A network error occurred. Please try again.')
-    } finally {
-      setIsSubmitting(false)
+    const subject = encodeURIComponent(
+      `[Miux Studio] Project Onboarding — ${formData.q1 || 'New Client'}`,
+    )
+    const body = encodeURIComponent(
+      [
+        `Company & Contact: ${formData.q1}`,
+        `Email / Contact: ${formData.q2}`,
+        `Services: ${formData.services.join(', ') || 'Not specified'}`,
+        formData.q3 ? `Website / Social: ${formData.q3}` : null,
+        formData.q6 ? `Goals: ${formData.q6}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    )
+    if (!honeypot) {
+      window.location.href = `mailto:hello@miux.studio?subject=${subject}&body=${body}`
     }
+
+    setSubmitSuccess(true)
+    setIsSubmitting(false)
+    window.scrollTo({ top: 100, behavior: 'smooth' })
   }
 
   const inputClass =
@@ -178,17 +178,17 @@ export default function OnboardingPage() {
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <Link
-                  href="/sign-up"
+                  href="/meeting"
                   className="inline-flex items-center gap-1.5 rounded-full bg-[#141414] px-5 py-2.5 text-xs font-semibold text-[#F6F5F0] transition-colors hover:bg-[#262626]"
                 >
-                  <span>Create workspace account</span>
+                  <span>Book a 45-min call</span>
                   <ArrowUpRightIcon size={14} className="inline-flex items-center justify-center" />
                 </Link>
                 <Link
-                  href="/sign-in"
+                  href="/contact"
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#141414]/15 bg-white px-5 py-2.5 text-xs font-semibold text-[#141414] transition-colors hover:border-orange-500/50"
                 >
-                  <span>Sign in</span>
+                  <span>Contact us</span>
                 </Link>
               </div>
             </div>
@@ -211,17 +211,17 @@ export default function OnboardingPage() {
                 </p>
                 <div className="flex flex-wrap items-center gap-2.5 pt-2">
                   <Link
-                    href="/sign-up"
+                    href="/meeting"
                     className="inline-flex items-center gap-1.5 rounded-full bg-[#141414] px-4 py-2 text-xs font-medium text-[#F6F5F0] transition-colors hover:bg-[#262626]"
                   >
-                    <span>Or sign up directly</span>
+                    <span>Or book a discovery call</span>
                     <ArrowUpRightIcon size={13} className="inline-flex items-center justify-center" />
                   </Link>
                   <Link
-                    href="/sign-in"
+                    href="/contact"
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#141414]/15 bg-white px-4 py-2 text-xs font-medium text-[#141414] transition-colors hover:border-orange-500/50"
                   >
-                    <span>Already have an account? Sign in</span>
+                    <span>Send a quick message</span>
                   </Link>
                 </div>
               </div>

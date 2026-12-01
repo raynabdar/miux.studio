@@ -305,8 +305,6 @@ function CustomOfferSection() {
       return;
     }
 
-    setStatus("submitting");
-
     const servicesSummary =
       selectedServices.length > 0 ? selectedServices.join(", ") : "Custom Scope";
     const composedMessage = [
@@ -315,45 +313,30 @@ function CustomOfferSection() {
       notes.trim() ? `Project notes: ${notes.trim()}` : "Project notes: Not provided yet.",
     ].join("\n");
 
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          company: "",
-          projectType: "Other",
-          budget: mapPriceToBudgetRange(price),
-          message: composedMessage,
-          website: honeypot,
-        }),
-      });
+    const subject = encodeURIComponent(
+      `[Miux Studio] Custom Plan Offer (${usd.format(price)}) from ${name.trim()}`,
+    );
+    const body = encodeURIComponent(
+      [
+        `Name: ${name.trim()}`,
+        `Email: ${email.trim()}`,
+        `Budget Range: ${mapPriceToBudgetRange(price)}`,
+        "",
+        composedMessage,
+      ].join("\n"),
+    );
 
-      const payload = (await res.json().catch(() => null)) as { error?: string } | null;
-
-      if (!res.ok) {
-        setStatus("error");
-        setFeedback(
-          payload?.error ||
-            `Could not send your custom offer right now. Please write to ${SITE.email}.`
-        );
-        return;
-      }
-
-      setStatus("success");
-      setFeedback(
-        `Offer received for ${usd.format(price)}. A senior partner will reply within one business day.`
-      );
-      setName("");
-      setEmail("");
-      setNotes("");
-    } catch {
-      setStatus("error");
-      setFeedback(
-        `Network error while sending your offer. Please write to ${SITE.email} directly.`
-      );
+    if (!honeypot) {
+      window.location.href = `mailto:${SITE.email}?subject=${subject}&body=${body}`;
     }
+
+    setStatus("success");
+    setFeedback(
+      `Your email client has been opened with your ${usd.format(price)} custom offer for ${SITE.email}.`
+    );
+    setName("");
+    setEmail("");
+    setNotes("");
   };
 
   return (
@@ -888,6 +871,8 @@ export default function PricingSection5({
               secondImageClassname="object-cover object-center"
               className="h-full w-full"
               slideMode="hover"
+              interactive={false}
+              autoplay={false}
             />
           </div>
 

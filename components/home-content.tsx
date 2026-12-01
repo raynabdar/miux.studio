@@ -1,33 +1,59 @@
 "use client";
 
-import { BookACallButton } from "@/components/ui/book-a-call-button";
-import { CloudShader } from "@/components/ui/cloud-shader";
-import FadeContent from "@/components/ui/fade-content";
-import { Folder, type FolderEntry } from "@/components/ui/folder";
-import { InteractiveGrid } from "@/components/ui/interactive-grid";
-import { ScrollStack, ScrollStackItem } from "@/components/ui/scroll-stack";
-import TimelineBlock01 from "@/components/ui/timeline-block-01";
 import { CompanyCardMarquee } from "@/components/LogoMarquee";
 import { Footer, Navbar } from "@/components/site-shell";
+import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
 import { BlurRevealTitle } from "@/components/ui/blur-reveal-title";
-import { BentoFeatures } from "@/components/ui/bento-features";
-import FAQs from "@/components/ui/faqs-component";
-import { TypedChars, TypewriterSegments, WordStagger } from "@/components/ui/hero-type";
-import Pricing from "@/components/ui/pricing";
-import { TextLoop } from "@/components/ui/text-loop";
-import { ShinyButton } from "@/components/ui/shiny-button";
+import { BookACallButton } from "@/components/ui/book-a-call-button";
+import FadeContent from "@/components/ui/fade-content";
+import { FluxPixelBackground } from "@/components/ui/flux-pixel-background";
+import type { FolderEntry } from "@/components/ui/folder";
+import {
+  TypedChars,
+  TypewriterSegments,
+  WordStagger,
+} from "@/components/ui/hero-type";
 import ItalicSweepScrollText from "@/components/ui/italic-sweep-scroll-text";
-import Testimonials from "@/components/ui/testimonial";
+import { ScrollStack, ScrollStackItem } from "@/components/ui/scroll-stack";
+import { ShinyButton } from "@/components/ui/shiny-button";
+import type { PublicPlan, PublicTestimonial } from "@/lib/cms/defaults";
 import { faqs, projects, STATS } from "@/lib/data";
 import { testimonials, type TestimonialItem } from "@/lib/testimonials";
-import type { PublicPlan, PublicTestimonial } from "@/lib/cms/defaults";
-import { cn } from "@/lib/utils";
 import { useSkipMountAnimation } from "@/lib/use-skip-mount-animation";
+import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+// Code-split heavy below-the-fold sections & WebGL widgets so initial Hero hydration is instant.
+const Folder = dynamic(
+  () => import("@/components/ui/folder").then((m) => m.Folder),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        aria-hidden="true"
+        className="h-[340px] w-[420px] max-w-[84vw] rounded-3xl bg-orange-500/10"
+      />
+    ),
+  },
+);
+const TimelineBlock01 = dynamic(
+  () => import("@/components/ui/timeline-block-01"),
+);
+const BentoFeatures = dynamic(() =>
+  import("@/components/ui/bento-features").then((m) => m.BentoFeatures),
+);
+const Pricing = dynamic(() => import("@/components/ui/pricing"));
+const Testimonials = dynamic(() => import("@/components/ui/testimonial"));
+const FAQs = dynamic(() => import("@/components/ui/faqs-component"));
+const InteractiveGrid = dynamic(
+  () =>
+    import("@/components/ui/interactive-grid").then((m) => m.InteractiveGrid),
+  { ssr: false },
+);
 
 /* Hydration-safe: framer-motion's useReducedMotion() returns the live value on
    the first client render, which picks different Work markup than the server
@@ -94,7 +120,7 @@ function StudioClock() {
   }, []);
 
   return (
-    <span className="tabular-nums text-[#5C5A55]">
+    <span className="tabular-nums">
       {time ? (
         <time dateTime={new Date().toISOString()}>{time}</time>
       ) : (
@@ -105,6 +131,7 @@ function StudioClock() {
 }
 
 function Hero() {
+  const panelRef = useRef<HTMLDivElement>(null);
   // Dynamic month: deterministic Dhaka timezone to prevent SSR/client hydration mismatches
   const currentMonth = new Intl.DateTimeFormat("en-US", {
     month: "long",
@@ -118,247 +145,269 @@ function Hero() {
     <section
       id="home"
       aria-label="Websites for Brands and Digital Businesses"
-      className="relative w-full overflow-hidden bg-[#F6F5F0] text-[#141414]"
+      className="relative w-full overflow-x-clip bg-[#F6F5F0] pb-6 sm:pb-10 lg:pb-12"
     >
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
+        ref={panelRef}
+        className="relative flex min-h-[100svh] w-full flex-col text-[#141414]"
       >
-        <CloudShader
-          speed={1}
-          count={6}
-          cloudColor="#fbf8f2"
-          skyTopColor="#3876ba"
-          skyBottomColor="#8cbfe8"
-          className="h-full w-full"
+        {/* Soft ambient warm mist blending the lower semicircular aura seamlessly into #F6F5F0 */}
+        <div
+          aria-hidden="true"
+          className="hero-arc-atmosphere pointer-events-none absolute inset-x-0 -bottom-10 top-[45%] z-0 select-none"
         />
-        {/* Soft legibility veil + seamless horizon fade into page ground */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(255,255,255,0.52)_0%,rgba(246,245,240,0.28)_55%,rgba(246,245,240,0.08)_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#F6F5F0] via-[#F6F5F0]/70 to-transparent sm:h-56" />
-      </div>
 
-      <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1150px] flex-col px-4 pt-24 pb-6 sm:px-6 sm:pt-28 sm:pb-8 lg:px-8">
-        <div className="flex flex-1 flex-col items-center justify-center py-8 sm:py-12">
-          <div className="flex w-full max-w-[920px] flex-col items-center text-center">
-            {/* Founder Avatars Pill — matching Navbar liquid glass */}
-            <motion.div
-              initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.08 }}
-              className="mb-5 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mb-6"
-            >
-              <Link
-                href="/startups"
-                className="group relative inline-flex w-max flex-row flex-nowrap items-center justify-center gap-2 overflow-hidden rounded-full border border-[#141414]/10 bg-white/55 px-2.5 py-1.5 backdrop-blur-xl transition-all duration-300 ease-out hover:border-orange-500/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:gap-3.5 sm:px-4 sm:py-2"
-                style={{
-                  boxShadow:
-                    "0 12px 32px -24px rgba(20, 20, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
-                }}
-              >
-                <span
-                  className="relative z-10 flex shrink-0 -space-x-1.5"
-                  aria-hidden="true"
-                >
-                  {FOUNDER_AVATARS.map((person, index) => (
-                    <span
-                      key={person.id}
-                      className={cn(
-                        "relative grid size-5 place-items-center overflow-hidden rounded-full border-2 border-[#F6F5F0] text-[8px] font-semibold text-white transition-transform duration-300 ease-out hover:z-10 hover:scale-110 sm:size-8 sm:text-[10px]",
-                        index % 2 === 0
-                          ? "bg-gradient-to-br from-orange-500 to-amber-600"
-                          : "bg-gradient-to-br from-[#2E2D2A] to-[#141414]",
-                      )}
-                      style={{
-                        zIndex: FOUNDER_AVATARS.length - index,
-                        animation: animateEntrance
-                          ? `hero-pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) ${(0.26 + index * 0.06).toFixed(3)}s backwards`
-                          : undefined,
-                      }}
-                    >
-                      {initialsOf(person.name)}
-                    </span>
-                  ))}
-                </span>
-                <span className="relative z-10 flex shrink-0 flex-nowrap items-center justify-center gap-x-1.5 whitespace-nowrap text-[9px] font-medium text-[#141414] min-[390px]:text-[10px] sm:gap-x-2 sm:text-sm">
-                  <span className="font-semibold tracking-tight">
-                    Trusted by {STATS.founders}+ startups and businesses
-                  </span>
-                  <span
-                    className="ml-0.5 inline-flex shrink-0 items-center text-[9px] text-orange-600 sm:text-xs"
-                    aria-label="Rated 5 out of 5 stars"
-                  >
-                    ★★★★★
-                  </span>
-                </span>
-              </Link>
-            </motion.div>
-
-            {/* Live availability — sits directly beneath the Startups & Founders pill */}
-            <motion.div
-              initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.65,
-                delay: 0.16,
-                ease: [0.16, 1, 0.3, 1] as const,
-              }}
-              className="mb-7 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs select-none text-[#5C5A55] sm:mb-9"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-500 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-orange-600" />
-              </span>
-              <span className="min-w-0">
-                <TypewriterSegments
-                  animate={animateEntrance}
-                  startDelayMs={300}
-                  charSpeedMs={24}
-                  segments={[
-                    { text: "Taking new projects for " },
-                    {
-                      text: `'${currentMonth}'`,
-                      className: "font-semibold text-[#141414]",
-                    },
-                  ]}
-                />
-              </span>
-            </motion.div>
-
-            {/* SEO-Optimized Hero Heading. Padding + matching negative margin
-                enlarge the clip box so tight leading and negative tracking never
-                shave glyph edges. */}
-            <div className="-my-2 max-w-5xl overflow-hidden px-2 py-3 sm:px-4 lg:-my-4 lg:py-5">
-              <motion.h1
-                initial={skipEntrance || reduceMotion ? false : { y: 24, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{
-                  duration: 0.75,
-                  ease: [0.16, 1, 0.3, 1] as const,
-                }}
-                className="text-balance text-[34px] leading-[0.98] font-semibold tracking-[-0.05em] min-[390px]:text-[38px] sm:text-6xl md:text-7xl lg:text-[90px] lg:leading-[0.94]"
-              >
-                <span className="sr-only">
-                  Websites for Brands &amp; Digital Businesses
-                </span>
-                <span aria-hidden="true" className="block text-[#141414]">
-                  <TypedChars
-                    text="Websites for Brands"
-                    animate={animateEntrance}
-                    delay={0.12}
-                    stagger={0.024}
-                  />
-                </span>
-                <motion.span
-                  aria-hidden="true"
-                  initial={
-                    animateEntrance
-                      ? { opacity: 0, y: 14, filter: "blur(10px)" }
-                      : false
-                  }
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{
-                    duration: 0.8,
-                    delay: 0.46,
-                    ease: [0.16, 1, 0.3, 1] as const,
-                  }}
-                  className="block bg-[linear-gradient(96deg,#141414_0%,#7C2D12_28%,#EA580C_62%,#C2410C_100%)] bg-clip-text pb-2 text-transparent"
-                >
-                  &amp; Digital Businesses
-                </motion.span>
-              </motion.h1>
-            </div>
-
-            {/* Subtitle */}
-            <motion.p
-              initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.14 }}
-              className="mt-4 max-w-xl px-2 text-sm font-normal leading-relaxed text-[#5C5A55] sm:mt-5 sm:text-lg md:text-xl"
-            >
-              <WordStagger
-                text="Get a website or custom business website that fulfils your goals and drives sales."
-                animate={animateEntrance}
-                delay={0.92}
-                stagger={0.028}
-              />
-            </motion.p>
-
-            {/* Action Button */}
-            <motion.div
-              initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.65,
-                delay: 0.2,
-                ease: [0.16, 1, 0.3, 1] as const,
-              }}
-              className="mt-7 flex w-full flex-col items-center justify-center gap-3.5 sm:mt-8 sm:w-auto sm:flex-row"
-            >
-              <ShinyButton
-                href="/meeting"
-                label="Book a 45-min call"
-                fillColor="#FFFFFF"
-                labelColor="#141414"
-                insetColor="rgba(20, 20, 20, 0.10)"
-                speckleColor="rgba(234, 88, 12, 0.45)"
-                accentColor="#EA580C"
-                accentSoftColor="#FB923C"
-                speckleOpacity={0.35}
-                aria-label="Book a 45-min call — 45-minute discovery call with Miux Studio"
-                title="Schedule a consultation call with Miux Studio"
-                className="group w-full max-w-[280px] shadow-[0_14px_34px_-16px_rgba(234,88,12,0.32)] sm:w-auto"
-              >
-                <span className="inline-flex items-center gap-2 text-[#141414]">
-                  <span>Book a 45-min call</span>
-                  <ArrowUpRightIcon
-                    size={18}
-                    className="inline-flex shrink-0 items-center justify-center text-orange-600 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </span>
-              </ShinyButton>
-            </motion.div>
-
-            {/* Studio location & live Dhaka time — placed after Hero CTA */}
-            <motion.div
-              initial={skipEntrance || reduceMotion ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.6,
-                delay: 0.26,
-                ease: [0.16, 1, 0.3, 1] as const,
-              }}
-              className="mt-4 inline-flex items-center justify-center gap-2 text-xs font-medium text-[#5C5A55] select-none"
-            >
-              <span>Dhaka</span>
-              <span aria-hidden="true" className="text-[#141414]/25">
-                ·
-              </span>
-              <StudioClock />
-            </motion.div>
-          </div>
+        {/* Feathered semicircular alpha-masked Hero background (zero hard clip line) */}
+        <div
+          aria-hidden="true"
+          className="hero-bg-arc-mask pointer-events-none absolute inset-0 z-[1] overflow-hidden select-none"
+        >
+          <FluxPixelBackground areaRef={panelRef} />
         </div>
 
-        <dl className="mx-auto w-full max-w-[760px] border-t border-[#141414]/10">
-          <div className="grid grid-cols-3">
-            {HERO_STATS.map((stat, index) => (
-              <div
-                key={stat.label}
-                className={cn(
-                  "flex flex-col items-center gap-1 px-2 py-4 text-center sm:py-5",
-                  index !== 0 && "border-l border-[#141414]/10",
-                )}
+        {/* Progressive concentric backdrop-blur rings softening the pixel grid along the curved fade */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[4] select-none"
+        >
+          <div className="hero-arc-blur-1 absolute inset-0" />
+          <div className="hero-arc-blur-2 absolute inset-0" />
+          <div className="hero-arc-blur-3 absolute inset-0" />
+        </div>
+
+        <div className="relative z-10 mx-auto flex flex-1 w-full max-w-[1150px] flex-col px-4 pt-24 pb-24 sm:px-6 sm:pt-28 sm:pb-36 lg:px-8 lg:pb-44">
+          <div className="flex flex-1 flex-col items-center justify-center py-8 sm:py-12">
+            <div className="flex w-full max-w-[920px] flex-col items-center text-center">
+              {/* Founder Avatars Pill — kept as is */}
+              <motion.div
+                initial={
+                  skipEntrance || reduceMotion ? false : { opacity: 0, y: 14 }
+                }
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.08 }}
+                className="mb-5 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mb-6"
               >
-                <dt className="order-2 text-[8px] font-medium uppercase tracking-[0.06em] text-[#5C5A55] sm:text-[10px] sm:tracking-[0.18em]">
-                  {stat.label}
-                </dt>
-                <dd className="order-1 text-xl font-semibold tracking-[-0.03em] text-[#141414] tabular-nums sm:text-2xl">
-                  {stat.value}
-                </dd>
+                <Link
+                  href="/startups"
+                  className="group relative inline-flex w-max flex-row flex-nowrap items-center justify-center gap-2 overflow-hidden rounded-full border border-white/75 bg-white/42 px-2.5 py-1.5 backdrop-blur-2xl backdrop-saturate-[1.85] transition-all duration-300 ease-out hover:border-orange-500/55 hover:bg-white/58 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:gap-3.5 sm:px-4 sm:py-2"
+                  style={{
+                    boxShadow:
+                      "0 14px 36px -14px rgba(234, 88, 12, 0.28), 0 4px 14px -6px rgba(20, 20, 20, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.3)",
+                  }}
+                >
+                  <span
+                    className="relative z-10 flex shrink-0 -space-x-1.5"
+                    aria-hidden="true"
+                  >
+                    {FOUNDER_AVATARS.map((person, index) => (
+                      <span
+                        key={person.id}
+                        className={cn(
+                          "relative grid size-5 place-items-center overflow-hidden rounded-full border-2 border-[#FFFBF5] text-[8px] font-bold text-white transition-transform duration-300 ease-out hover:z-10 hover:scale-110 sm:size-8 sm:text-[10px]",
+                          index % 2 === 0
+                            ? "bg-gradient-to-br from-orange-500 to-amber-600"
+                            : "bg-gradient-to-br from-[#2E2D2A] to-[#141414]",
+                        )}
+                        style={{
+                          zIndex: FOUNDER_AVATARS.length - index,
+                          animation: animateEntrance
+                            ? `hero-pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) ${(0.26 + index * 0.06).toFixed(3)}s backwards`
+                            : undefined,
+                        }}
+                      >
+                        {initialsOf(person.name)}
+                      </span>
+                    ))}
+                  </span>
+                  <span className="relative z-10 flex shrink-0 flex-nowrap items-center justify-center gap-x-1.5 whitespace-nowrap text-[9px] font-semibold text-[#141414] min-[390px]:text-[10px] sm:gap-x-2 sm:text-sm">
+                    <span className="font-bold tracking-tight">
+                      Trusted by {STATS.founders}+ startups and businesses
+                    </span>
+                    <span
+                      className="ml-0.5 inline-flex shrink-0 items-center text-[9px] text-orange-600 sm:text-xs"
+                      aria-label="Rated 5 out of 5 stars"
+                    >
+                      ★★★★★
+                    </span>
+                  </span>
+                </Link>
+              </motion.div>
+
+              {/* Live availability — sits directly beneath the Startups & Founders pill */}
+              <motion.div
+                initial={
+                  skipEntrance || reduceMotion ? false : { opacity: 0, y: 10 }
+                }
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.65,
+                  delay: 0.16,
+                  ease: [0.16, 1, 0.3, 1] as const,
+                }}
+                className="mb-7 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs font-medium select-none text-[#5C5A55] sm:mb-9"
+              >
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-500 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-orange-600" />
+                </span>
+                <span className="min-w-0">
+                  <TypewriterSegments
+                    animate={animateEntrance}
+                    startDelayMs={300}
+                    charSpeedMs={24}
+                    segments={[
+                      { text: "Taking new projects for " },
+                      {
+                        text: `'${currentMonth}'`,
+                        className: "font-bold text-[#141414]",
+                      },
+                    ]}
+                  />
+                </span>
+              </motion.div>
+
+              {/* SEO-Optimized Hero Heading */}
+              <div className="-my-2 max-w-5xl overflow-hidden px-2 py-3 sm:px-4 lg:-my-4 lg:py-5">
+                <motion.h1
+                  initial={
+                    skipEntrance || reduceMotion ? false : { y: 24, opacity: 0 }
+                  }
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{
+                    duration: 0.75,
+                    ease: [0.16, 1, 0.3, 1] as const,
+                  }}
+                  className="text-balance text-[34px] leading-[0.98] font-bold tracking-[-0.045em] min-[390px]:text-[38px] sm:text-6xl md:text-7xl lg:text-[90px] lg:leading-[0.94]"
+                >
+                  <span className="sr-only">
+                    Websites for Brands &amp; Digital Businesses
+                  </span>
+                  <span aria-hidden="true" className="block text-[#141414]">
+                    <TypedChars
+                      text="Websites for Brands"
+                      animate={animateEntrance}
+                      delay={0.12}
+                      stagger={0.024}
+                    />
+                  </span>
+                  <motion.span
+                    aria-hidden="true"
+                    initial={
+                      animateEntrance
+                        ? { opacity: 0, y: 14, filter: "blur(10px)" }
+                        : false
+                    }
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{
+                      duration: 0.8,
+                      delay: 0.46,
+                      ease: [0.16, 1, 0.3, 1] as const,
+                    }}
+                    className="block bg-[linear-gradient(96deg,#141414_0%,#7C2D12_26%,#EA580C_64%,#F97316_100%)] bg-clip-text pb-2 text-transparent"
+                  >
+                    &amp; Digital Businesses
+                  </motion.span>
+                </motion.h1>
               </div>
-            ))}
+
+              {/* Subtitle */}
+              <motion.p
+                initial={
+                  skipEntrance || reduceMotion ? false : { opacity: 0, y: 14 }
+                }
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.14 }}
+                className="mt-4 max-w-xl px-2 text-sm font-medium leading-relaxed text-[#4A4640] sm:mt-5 sm:text-lg md:text-xl"
+              >
+                <WordStagger
+                  text="Get a website or custom business website that fulfils your goals and drives sales."
+                  animate={animateEntrance}
+                  delay={0.92}
+                  stagger={0.028}
+                />
+              </motion.p>
+
+              {/* Action Button — kept as is */}
+              <motion.div
+                initial={
+                  skipEntrance || reduceMotion ? false : { opacity: 0, y: 12 }
+                }
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.65,
+                  delay: 0.2,
+                  ease: [0.16, 1, 0.3, 1] as const,
+                }}
+                className="mt-7 flex w-full flex-col items-center justify-center gap-3.5 sm:mt-8 sm:w-auto sm:flex-row"
+              >
+                <ShinyButton
+                  href="/meeting"
+                  label="Book a 45-min call"
+                  fillColor="#FFFFFF"
+                  labelColor="#141414"
+                  insetColor="rgba(20, 20, 20, 0.10)"
+                  speckleColor="rgba(234, 88, 12, 0.45)"
+                  accentColor="#EA580C"
+                  accentSoftColor="#FB923C"
+                  speckleOpacity={0.35}
+                  aria-label="Book a 45-min call — 45-minute discovery call with Miux Studio"
+                  title="Schedule a consultation call with Miux Studio"
+                  className="group w-full max-w-[280px] shadow-[0_14px_34px_-14px_rgba(234,88,12,0.42)] sm:w-auto"
+                >
+                  <span className="inline-flex items-center gap-2 text-[#141414]">
+                    <span>Book a 45-min call</span>
+                    <ArrowUpRightIcon
+                      size={18}
+                      className="inline-flex shrink-0 items-center justify-center text-orange-600 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </ShinyButton>
+              </motion.div>
+
+              {/* Studio location & live Dhaka time — placed after Hero CTA */}
+              <motion.div
+                initial={
+                  skipEntrance || reduceMotion ? false : { opacity: 0, y: 8 }
+                }
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.6,
+                  delay: 0.26,
+                  ease: [0.16, 1, 0.3, 1] as const,
+                }}
+                className="mt-4 inline-flex items-center justify-center gap-2 text-xs font-medium text-[#4A4640] select-none"
+              >
+                <span>Dhaka</span>
+                <span aria-hidden="true" className="text-[#141414]/25">
+                  ·
+                </span>
+                <StudioClock />
+              </motion.div>
+            </div>
           </div>
-        </dl>
+
+          <dl className="mx-auto w-full max-w-[760px] rounded-2xl border border-white/75 bg-white/48 backdrop-blur-2xl backdrop-saturate-[1.8] shadow-[0_14px_36px_-18px_rgba(234,88,12,0.32),inset_0_1px_1px_rgba(255,255,255,0.92)]">
+            <div className="grid grid-cols-3">
+              {HERO_STATS.map((stat, index) => (
+                <div
+                  key={stat.label}
+                  className={cn(
+                    "flex flex-col items-center gap-1 px-2 py-4 text-center sm:py-5",
+                    index !== 0 && "border-l border-[#141414]/10",
+                  )}
+                >
+                  <dt className="order-2 text-[8px] font-semibold uppercase tracking-[0.06em] text-[#5C5A55] sm:text-[10px] sm:tracking-[0.18em]">
+                    {stat.label}
+                  </dt>
+                  <dd className="order-1 text-xl font-bold tracking-[-0.03em] text-[#141414] tabular-nums sm:text-2xl">
+                    {stat.value}
+                  </dd>
+                </div>
+              ))}
+            </div>
+          </dl>
+        </div>
       </div>
     </section>
   );
@@ -447,8 +496,16 @@ function ServicesSection() {
       start + (end - start) * factor;
 
     const animate = () => {
-      const nextX = lerp(smoothPositionRef.current.x, targetPositionRef.current.x, 0.15);
-      const nextY = lerp(smoothPositionRef.current.y, targetPositionRef.current.y, 0.15);
+      const nextX = lerp(
+        smoothPositionRef.current.x,
+        targetPositionRef.current.x,
+        0.15,
+      );
+      const nextY = lerp(
+        smoothPositionRef.current.y,
+        targetPositionRef.current.y,
+        0.15,
+      );
       smoothPositionRef.current = { x: nextX, y: nextY };
       if (previewCardRef.current) {
         previewCardRef.current.style.transform = `translate3d(${nextX + 24}px, ${nextY - 96}px, 0) scale(1)`;
@@ -775,6 +832,7 @@ function Stats() {
   return (
     <section
       aria-label="Studio capabilities"
+      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 680px" }}
       className="relative bg-[#F6F5F0] py-14 sm:py-22 px-3 sm:px-5 overflow-hidden"
     >
       <div className="relative z-10 mx-auto max-w-[1150px]">
@@ -805,12 +863,13 @@ function FinalCTA() {
     <section
       id="final-cta"
       aria-label="Let’s talk about your project"
-      className="relative flex min-h-[440px] w-full scroll-mt-24 items-center justify-center overflow-hidden border-b border-[#141414]/12 bg-[#F6F5F0] px-5 py-20 text-[#141414] sm:min-h-[560px] sm:scroll-mt-28 sm:py-28"
+      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 460px" }}
+      className="relative flex min-h-[420px] w-full scroll-mt-24 items-center justify-center overflow-hidden bg-[#F6F5F0] px-5 py-20 text-[#141414] sm:min-h-[520px] sm:scroll-mt-28 sm:py-28"
     >
       <InteractiveGrid cellSize={44} className="text-[#f97316]" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-32 bg-gradient-to-b from-[#F6F5F0] via-[#F6F5F0]/80 to-transparent sm:h-40"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-28 bg-gradient-to-b from-[#F6F5F0] via-[#F6F5F0]/80 to-transparent sm:h-36"
       />
       <div
         aria-hidden="true"
@@ -874,7 +933,7 @@ function StickyHalfMoonBlur() {
     <div
       aria-hidden="true"
       className={cn(
-        "pointer-events-none fixed bottom-0 left-1/2 -translate-x-1/2 z-40 w-full max-w-[850px] h-14 sm:h-20 overflow-hidden select-none transform-gpu will-change-[opacity] transition-opacity duration-500",
+        "pointer-events-none fixed bottom-0 left-1/2 -translate-x-1/2 z-40 hidden sm:block w-full max-w-[850px] h-20 overflow-hidden select-none transform-gpu will-change-[opacity] transition-opacity duration-500",
         visible ? "opacity-100" : "opacity-0",
       )}
     >
@@ -899,16 +958,18 @@ export default function HomeContent({
     features: plan.features.map((text) => ({ text })),
     includes: plan.includes,
   }));
-  const cmsTestimonials: TestimonialItem[] = testimonialRows.map((item, index) => ({
-    id: `cms-${index}`,
-    quote: item.quote,
-    name: item.author,
-    handle: "",
-    role: item.role,
-    company: item.company,
-    website: item.websiteUrl ?? "",
-    profileUrl: item.websiteUrl ?? "",
-  }));
+  const cmsTestimonials: TestimonialItem[] = testimonialRows.map(
+    (item, index) => ({
+      id: `cms-${index}`,
+      quote: item.quote,
+      name: item.author,
+      handle: "",
+      role: item.role,
+      company: item.company,
+      website: item.websiteUrl ?? "",
+      profileUrl: item.websiteUrl ?? "",
+    }),
+  );
 
   return (
     <div className="min-h-screen bg-[#F6F5F0] text-[#141414]">
@@ -920,49 +981,32 @@ export default function HomeContent({
         <ServicesSection />
         <Work />
         <ApproachSection />
-        <FadeContent effect="fade" blur={4} duration={0.65} ease="power2.out" threshold={0.08}>
+        <FadeContent
+          effect="fade"
+          blur={4}
+          duration={0.65}
+          ease="power2.out"
+          threshold={0.08}
+        >
           <Stats />
         </FadeContent>
         <Pricing plans={cmsPlans} />
-        <FadeContent effect="fade" blur={4} duration={0.65} ease="power2.out" threshold={0.08}>
-          <section
-            aria-label="Social Marketing and Web Design"
-            className="relative flex h-[210px] w-full items-center justify-center overflow-hidden bg-[#F6F5F0] sm:h-[290px] md:h-[350px] lg:h-[420px]"
-          >
-            <h2 className="sr-only">Social Marketing &amp; Web Design</h2>
-            <TextLoop
-              text="Social Marketing ✦ Web Design"
-              shape="wave"
-              speed={55}
-              direction="forward"
-              separator="✦"
-              curviness={46}
-              tilt={2}
-              fontSize={42}
-              fontWeight={800}
-              letterSpacing={2}
-              uppercase
-              ribbon
-              ribbonColor="#f97316"
-              ribbonWidth={78}
-              edgeFade={0}
-              cross
-              crossAngle={17}
-              draggable={false}
-              scrollBoost={0}
-              outline={false}
-              pauseOnHover
-              outlineWidth={1.5}
-              color="#f0f0f0"
-              crossColor="#f0f0f0"
-              className="w-full shrink-0 origin-center scale-[1.24] sm:scale-[1.1] lg:scale-[1.06] [&_svg]:h-auto [&_svg]:w-full"
-            />
-          </section>
-        </FadeContent>
-        <FadeContent effect="fade" blur={4} duration={0.65} ease="power2.out" threshold={0.08}>
+        <FadeContent
+          effect="fade"
+          blur={4}
+          duration={0.65}
+          ease="power2.out"
+          threshold={0.08}
+        >
           <Testimonials items={cmsTestimonials} />
         </FadeContent>
-        <FadeContent effect="fade" blur={4} duration={0.65} ease="power2.out" threshold={0.08}>
+        <FadeContent
+          effect="fade"
+          blur={4}
+          duration={0.65}
+          ease="power2.out"
+          threshold={0.08}
+        >
           <FAQs items={faqs} />
         </FadeContent>
         <FinalCTA />

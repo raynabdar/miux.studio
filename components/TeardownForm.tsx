@@ -61,37 +61,23 @@ export function TeardownForm() {
       return
     }
 
-    setStatus('submitting')
-    setMessage('')
-
-    try {
-      const response = await fetch('/api/teardown', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: data.get('name'),
-          email: data.get('email'),
-          website: data.get('website'),
-          notes: data.get('notes'),
-          company: data.get('company'),
-        }),
-      })
-
-      const payload = (await response.json().catch(() => null)) as { error?: string } | null
-
-      if (!response.ok) {
-        setStatus('error')
-        setMessage(payload?.error ?? 'Something went wrong. Please try again.')
-        return
-      }
-
-      setStatus('success')
-      setMessage('Request received. We will send the teardown within two working days.')
-      form.reset()
-    } catch {
-      setStatus('error')
-      setMessage('Network error. Please try again.')
-    }
+    const subject = encodeURIComponent(
+      `[Miux Studio] Free Website Teardown Request — ${String(data.get('website') ?? '')}`,
+    )
+    const body = encodeURIComponent(
+      [
+        `Name: ${String(data.get('name') ?? '')}`,
+        `Email: ${String(data.get('email') ?? '')}`,
+        `Website: ${String(data.get('website') ?? '')}`,
+        data.get('notes') ? `Notes: ${String(data.get('notes'))}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    )
+    window.location.href = `mailto:hello@miux.studio?subject=${subject}&body=${body}`
+    setStatus('success')
+    setMessage('Your email client has been opened with your teardown request. We reply within two working days.')
+    form.reset()
   }
 
   const fieldClass =

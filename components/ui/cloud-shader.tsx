@@ -258,7 +258,11 @@ export const CloudShader = ({
     const gl = canvas.getContext("webgl", {
       alpha: false,
       antialias: false,
+      depth: false,
+      stencil: false,
       premultipliedAlpha: false,
+      preserveDrawingBuffer: false,
+      powerPreference: "low-power",
     });
     if (!gl) return;
 
@@ -297,16 +301,30 @@ export const CloudShader = ({
     let frame = 0;
     let running = true;
     let visible = true;
+    let lastDraw = 0;
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
+    const nav = navigator as Navigator & {
+      deviceMemory?: number;
+      connection?: { saveData?: boolean };
+    };
+    const isConstrained =
+      Boolean(nav.connection?.saveData) ||
+      (typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency <= 4) ||
+      (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 4) ||
+      (window.matchMedia?.("(pointer: coarse)").matches && window.innerWidth < 768);
+
+    // Clouds are soft atmospheric gradients: 0.65x on low-end/mobile and 1.0x on desktop
+    // keeps crisp clouds while avoiding expensive dpr=2 fragment overdraw.
+    const renderScale = isConstrained ? 0.65 : 1;
+    const minFrameGapMs = isConstrained ? 33 : 0;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
-      const w = Math.max(1, Math.floor(width * dpr));
-      const h = Math.max(1, Math.floor(height * dpr));
+      const w = Math.max(1, Math.floor(width * renderScale));
+      const h = Math.max(1, Math.floor(height * renderScale));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -323,14 +341,22 @@ export const CloudShader = ({
     const draw = (now: number) => {
       frame = 0;
       if (!running || !visible || document.hidden) return;
+      if (minFrameGapMs > 0 && lastDraw > 0 && now - lastDraw < minFrameGapMs) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      lastDraw = now;
       const p = paramsRef.current;
       const elapsed = reduceMotion ? 0 : ((now - start) / 1000) * p.speed;
       const cloud = parseHex(p.cloudColor);
       const skyTop = parseHex(p.skyTopColor);
       const skyBottom = parseHex(p.skyBottomColor);
+      const effectiveCount = isConstrained
+        ? Math.min(3, Math.max(1, p.count))
+        : Math.min(6, Math.max(1, p.count));
 
       gl.uniform1f(loc.time, elapsed);
-      gl.uniform1f(loc.count, Math.min(6, Math.max(1, p.count)));
+      gl.uniform1f(loc.count, effectiveCount);
       gl.uniform3f(loc.cloud, cloud[0], cloud[1], cloud[2]);
       gl.uniform3f(loc.skyTop, skyTop[0], skyTop[1], skyTop[2]);
       gl.uniform3f(loc.skyBottom, skyBottom[0], skyBottom[1], skyBottom[2]);
@@ -365,6 +391,7 @@ export const CloudShader = ({
       gl.deleteProgram(program);
       gl.deleteShader(vert);
       gl.deleteShader(frag);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, []);
 
@@ -374,6 +401,9 @@ export const CloudShader = ({
         "relative h-full min-h-80 w-full overflow-hidden",
         className,
       )}
+      style={{
+        background: `linear-gradient(to bottom, ${skyTopColor}, ${skyBottomColor})`,
+      }}
     >
       <canvas
         ref={canvasRef}

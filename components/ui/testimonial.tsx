@@ -44,9 +44,9 @@ function Testimonial3DCard({ item }: { item: TestimonialItem }) {
     const xPct = (mouseX / rect.width) * 100;
     const yPct = (mouseY / rect.height) * 100;
 
-    // Smooth, organic 3D tilt
-    const rX = (mouseY / rect.height - 0.5) * -18;
-    const rY = (mouseX / rect.width - 0.5) * 18;
+    // Gentle, slower organic 3D tilt
+    const rX = (mouseY / rect.height - 0.5) * -10;
+    const rY = (mouseX / rect.width - 0.5) * 10;
 
     setRotateX(rX);
     setRotateY(rY);
@@ -56,11 +56,11 @@ function Testimonial3DCard({ item }: { item: TestimonialItem }) {
   const handleMouseEnter = () => {
     if (!canTiltRef.current) return;
     setIsHovered(true);
-    // Small delay (140ms) before the 3D tilt effect starts
+    // Gentle delay (200ms) before the 3D tilt effect starts
     if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
     hoverTimeoutRef.current = setTimeout(() => {
       setIsTiltActive(true);
-    }, 140);
+    }, 200);
   };
 
   const handleMouseLeave = () => {
@@ -80,28 +80,28 @@ function Testimonial3DCard({ item }: { item: TestimonialItem }) {
         onMouseLeave={handleMouseLeave}
         style={{
           transform: isTiltActive
-            ? `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.025, 1.025, 1.025) translateZ(14px)`
+            ? `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.018, 1.018, 1.018) translateZ(10px)`
             : "rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)",
           transition: isTiltActive
-            ? "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.7s cubic-bezier(0.22, 1, 0.36, 1)"
-            : "transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.7s cubic-bezier(0.22, 1, 0.36, 1)",
+            ? "transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), border-color 1s cubic-bezier(0.22, 1, 0.36, 1)"
+            : "transform 1.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 1s cubic-bezier(0.22, 1, 0.36, 1)",
           transformStyle: "preserve-3d",
         }}
         className="group relative overflow-hidden rounded-2xl p-7 bg-white/85 text-[#141414] border border-[#141414]/[0.10] shadow-[0_12px_36px_-18px_rgba(20,20,20,0.09)] hover:border-orange-500/70 flex flex-col justify-between min-h-[270px]"
       >
         {/* Subtle background grid mesh on rest state */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#14141409_1px,transparent_1px),linear-gradient(to_bottom,#14141409_1px,transparent_1px)] bg-[size:48px_52px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)] pointer-events-none transition-opacity duration-700 group-hover:opacity-0" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#14141409_1px,transparent_1px),linear-gradient(to_bottom,#14141409_1px,transparent_1px)] bg-[size:48px_52px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)] pointer-events-none transition-opacity duration-1000 group-hover:opacity-0" />
 
         {/* Slow, smooth Orange Hover Fill Overlay */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-orange-500 via-orange-600 to-amber-600 opacity-0 transition-opacity duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 z-0"
+          className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-orange-500 via-orange-600 to-amber-600 opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 z-0"
         />
 
         {/* 3D Specular Shine & Glare Overlay following mouse on hover */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-700 z-20"
+          className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-1000 z-20"
           style={{
             opacity: isHovered ? 1 : 0,
             background: `radial-gradient(circle 320px at ${glarePos.x}% ${glarePos.y}%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 140, 40, 0.12) 40%, transparent 75%)`,
@@ -112,7 +112,7 @@ function Testimonial3DCard({ item }: { item: TestimonialItem }) {
         {/* Extra holographic light sheen */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-700 z-20"
+          className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-1000 z-20"
           style={{
             opacity: isHovered ? 0.65 : 0,
             background: `radial-gradient(circle 240px at ${glarePos.x}% ${glarePos.y}%, rgba(255, 255, 255, 0.2), transparent 70%)`,
@@ -125,15 +125,15 @@ function Testimonial3DCard({ item }: { item: TestimonialItem }) {
           className="relative z-10 flex flex-col justify-between h-full space-y-6"
         >
           {/* Quote */}
-          <p className="leading-relaxed font-normal text-base sm:text-lg text-[#2E2D2A] transition-colors duration-700 group-hover:text-white">
+          <p className="leading-relaxed font-normal text-base sm:text-lg text-[#2E2D2A] transition-colors duration-1000 group-hover:text-white">
             &ldquo;{item.quote}&rdquo;
           </p>
 
           {/* Author details */}
-          <div className="flex justify-between items-center pt-5 border-t border-[#141414]/[0.08] transition-colors duration-700 group-hover:border-white/25">
+          <div className="flex justify-between items-center pt-5 border-t border-[#141414]/[0.08] transition-colors duration-1000 group-hover:border-white/25">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-base sm:text-lg text-[#141414] transition-colors duration-700 group-hover:text-white">
+                <h3 className="font-semibold text-base sm:text-lg text-[#141414] transition-colors duration-1000 group-hover:text-white">
                   {item.name}
                 </h3>
                 <a
@@ -142,7 +142,7 @@ function Testimonial3DCard({ item }: { item: TestimonialItem }) {
                   rel="noopener noreferrer"
                   aria-label={`View ${item.name}'s profile (${item.handle})`}
                   title={`Visit ${item.handle}`}
-                  className="text-xs font-medium text-orange-600 transition-colors duration-700 group-hover:text-white/95 hover:underline inline-flex items-center gap-0.5"
+                  className="text-xs font-medium text-orange-600 transition-colors duration-1000 group-hover:text-white/95 hover:underline inline-flex items-center gap-0.5"
                 >
                   <span>{item.handle}</span>
                   <ArrowUpRightIcon size={12} className="inline-flex items-center justify-center opacity-70" />
@@ -228,7 +228,11 @@ function ClientFeedback({
             </span>
           </BlurRevealTitle>
           <p className="mx-auto text-base text-[#5C5A55] max-w-xl leading-relaxed">
-            How visionary leaders across Asia and the UAE accelerate their growth with Miux Studio.
+            How visionary leaders across Asia and the UAE accelerate their growth with{" "}
+            <span className="font-brand text-[0.82em] tracking-[0.03em] text-[#141414]">
+              Miux Studio
+            </span>
+            .
           </p>
         </article>
 

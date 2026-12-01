@@ -3,16 +3,16 @@ const isDev = process.env.NODE_ENV !== 'production'
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com https://va.vercel-scripts.com https://app.cal.com https://cal.com`,
-  "style-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://va.vercel-scripts.com https://app.cal.com https://cal.com`,
+  "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self'${isDev ? ' ws: wss:' : ''} https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com https://*.upstash.io https://vitals.vercel-insights.com https://va.vercel-scripts.com https://api.resend.com https://*.supabase.co wss://*.supabase.co`,
-  "frame-src 'self' https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.clerk.com https://app.cal.com https://cal.com",
+  `connect-src 'self'${isDev ? ' ws: wss:' : ''} https://vitals.vercel-insights.com https://va.vercel-scripts.com`,
+  "frame-src 'self' https://app.cal.com https://cal.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self' https://*.clerk.accounts.dev https://*.clerk.com",
+  "form-action 'self'",
   "frame-ancestors 'self'",
 ].join('; ')
 
@@ -30,20 +30,26 @@ const securityHeaders = [
 
 const noIndex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
 
-const supabaseHost = (() => {
-  try {
-    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').hostname
-  } catch {
-    return null
-  }
-})()
+const staticAssetCache = [
+  { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+]
 
 const nextConfig = {
+  compress: true,
+  poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: [
+      'lucide-react',
+      'framer-motion',
+      'motion',
+      '@paper-design/shaders-react',
+    ],
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       { protocol: 'https', hostname: 'images.unsplash.com' },
-      ...(supabaseHost ? [{ protocol: 'https', hostname: supabaseHost }] : []),
     ],
   },
   async headers() {
@@ -51,6 +57,14 @@ const nextConfig = {
       {
         source: '/(.*)',
         headers: securityHeaders,
+      },
+      {
+        source: '/hero/:path*',
+        headers: staticAssetCache,
+      },
+      {
+        source: '/pricing/:path*',
+        headers: staticAssetCache,
       },
       {
         source: '/onboarding',

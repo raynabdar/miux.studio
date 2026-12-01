@@ -1,10 +1,10 @@
 "use client";
 
-import * as React from "react";
-import Image from "next/image";
-import { cn } from "@/lib/utils";
 import { ProgressiveBlur } from "@/components/ProgressiveBlur";
 import { GradientASCII } from "@/components/ui/gradient-ascii";
+import { cn } from "@/lib/utils";
+import Image from "next/image";
+import * as React from "react";
 
 export interface CompanyLogoItem {
   name: string;
@@ -236,7 +236,7 @@ export function CompanyCardMarquee({
       aria-label="Brands our team has worked with"
       className={cn(
         "relative flex min-h-[200px] w-full items-center overflow-hidden bg-[#F6F5F0] py-12 sm:min-h-[260px] sm:py-16 select-none",
-        className
+        className,
       )}
     >
       {/* GradientASCII WebGL background canvas */}
@@ -330,7 +330,7 @@ export function CompanyCardMarquee({
                         className={cn(
                           "w-auto object-contain select-none brightness-0 transition-[filter,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:invert-0 group-active:invert-0",
                           isTouched ? "invert-0" : "invert",
-                          logo.className || "h-6 sm:h-7"
+                          logo.className || "h-6 sm:h-7",
                         )}
                       />
                     </div>

@@ -635,7 +635,7 @@ export function BentoFeatures({
   liveLabel = "Live performance",
   actionLabel = "Ship to production",
   flowLabels = ["Brand", "Design", "Next.js", "SEO", "Analytics"],
-  fontFamily = "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
+  fontFamily = "var(--font-borscha), ui-sans-serif, system-ui, sans-serif",
   as = "section",
   className,
   style,

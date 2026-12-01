@@ -44,38 +44,29 @@ export default function ContactPage() {
 
   const onSubmit = async (data: ContactFormValues) => {
     setServerStatus({ type: null, message: '' })
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      })
-
-      const resData = await response.json()
-
-      if (!response.ok) {
-        setServerStatus({
-          type: 'error',
-          message:
-            resData.error ||
-            'Something went wrong while sending your enquiry. Please email hello@miux.studio directly.',
-        })
-        return
-      }
-
-      reset()
-      setServerStatus({
-        type: 'success',
-        message:
-          'Thank you. Your enquiry has been received. We reply within one business day.',
-      })
-    } catch {
-      setServerStatus({
-        type: 'error',
-        message:
-          'Unable to submit the form at this moment. Please email hello@miux.studio directly.',
-      })
-    }
+    const subject = encodeURIComponent(
+      `[Miux Studio] ${data.projectType} inquiry from ${data.name}`,
+    )
+    const body = encodeURIComponent(
+      [
+        `Name: ${data.name}`,
+        `Email: ${data.email}`,
+        data.company ? `Company: ${data.company}` : null,
+        `Project Type: ${data.projectType}`,
+        data.budget ? `Budget Range: ${data.budget}` : null,
+        '',
+        data.message,
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    )
+    const mailtoUrl = `mailto:${contact.email}?subject=${subject}&body=${body}`
+    window.open(mailtoUrl, '_self')
+    reset()
+    setServerStatus({
+      type: 'success',
+      message: `Your email client has been opened with your inquiry for ${contact.email}. We reply within one business day.`,
+    })
   }
 
   return (
