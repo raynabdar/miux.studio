@@ -145,7 +145,7 @@ function Hero() {
     <section
       id="home"
       aria-label="Websites for Brands and Digital Businesses"
-      className="relative w-full overflow-x-clip bg-[#F6F5F0] pb-6 sm:pb-10 lg:pb-12"
+      className="relative z-10 w-full overflow-x-clip bg-transparent"
     >
       <div
         ref={panelRef}

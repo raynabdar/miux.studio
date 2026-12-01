@@ -235,12 +235,21 @@ export function CompanyCardMarquee({
       ref={sectionRef}
       aria-label="Brands our team has worked with"
       className={cn(
-        "relative flex min-h-[200px] w-full items-center overflow-hidden bg-[#F6F5F0] py-12 sm:min-h-[260px] sm:py-16 select-none",
+        "marquee-curved-shell relative z-[5] flex min-h-[260px] w-full items-center overflow-hidden bg-transparent pb-14 sm:min-h-[340px] sm:pb-20 select-none",
         className,
       )}
     >
-      {/* GradientASCII WebGL background canvas */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {/* Soft warm atmospheric veil bridging the Hero curve and the Marquee's concave top edge */}
+      <div
+        aria-hidden="true"
+        className="marquee-top-atmosphere pointer-events-none absolute inset-x-0 top-0 z-0 h-40 sm:h-52"
+      />
+
+      {/* GradientASCII WebGL background masked with a complementary concave top semicircle */}
+      <div
+        aria-hidden="true"
+        className="marquee-top-curve-mask pointer-events-none absolute inset-0 z-[1]"
+      >
         <GradientASCII
           colors={["#f97316", "#ff9446", "#ff9446"]}
           shape="pinch"
@@ -259,8 +268,15 @@ export function CompanyCardMarquee({
           variation={5}
           lightMode
         />
-        <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#F6F5F0] to-transparent sm:h-14" />
-        <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#F6F5F0] to-transparent sm:h-14" />
+      </div>
+
+      {/* Progressive concave backdrop-blur rings softening the curved upper transition */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[2]"
+      >
+        <div className="marquee-arc-blur-1 absolute inset-0" />
+        <div className="marquee-arc-blur-2 absolute inset-0" />
       </div>
 
       <div className="relative z-10 mx-auto w-full overflow-hidden">
