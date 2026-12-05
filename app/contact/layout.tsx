@@ -2,23 +2,23 @@ import type { Metadata } from 'next'
 import { SITE } from '@/lib/data'
 
 export const metadata: Metadata = {
-  title: 'Contact | Miux Studio',
+  title: 'Contact | MIUX STUDIO',
   description:
-    'Start a conversation with Miux Studio. Brand identity, web design, web development, UI/UX, and campaigns across Asia and the UAE.',
+    'Start a conversation with MIUX STUDIO. Brand identity, web design, web development, UI/UX, and campaigns across Asia and the UAE.',
   alternates: {
     canonical: '/contact',
   },
   openGraph: {
-    title: 'Contact | Miux Studio',
+    title: 'Contact | MIUX STUDIO',
     description:
-      'Start a conversation with Miux Studio. Brand identity, web design, web development, UI/UX, and campaigns across Asia and the UAE.',
+      'Start a conversation with MIUX STUDIO. Brand identity, web design, web development, UI/UX, and campaigns across Asia and the UAE.',
     url: `${SITE.url}/contact`,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Contact | Miux Studio',
+    title: 'Contact | MIUX STUDIO',
     description:
-      'Start a conversation with Miux Studio. Brand identity, web design, web development, UI/UX, and campaigns across Asia and the UAE.',
+      'Start a conversation with MIUX STUDIO. Brand identity, web design, web development, UI/UX, and campaigns across Asia and the UAE.',
   },
 }
 
@@ -30,10 +30,10 @@ export default function ContactLayout({
   const contactJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
-    name: 'Contact Miux Studio',
+    name: 'Contact MIUX STUDIO',
     url: `${SITE.url}/contact`,
     description:
-      'Start a conversation with Miux Studio. We reply within one business day.',
+      'Start a conversation with MIUX STUDIO. We reply within one business day.',
     mainEntity: {
       '@type': 'ProfessionalService',
       name: SITE.name,

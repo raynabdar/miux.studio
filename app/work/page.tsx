@@ -87,7 +87,7 @@ export default function WorkPage() {
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#ECEAE3]">
                       <Image
                         src={project.image}
-                        alt={`${project.title} — ${project.category} project by Miux Studio`}
+                        alt={`${project.title} — ${project.category} project by MIUX STUDIO`}
                         fill
                         sizes="(max-width: 768px) 100vw, 600px"
                         className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"

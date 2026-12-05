@@ -3,9 +3,9 @@ import { Navbar, Footer } from '@/components/site-shell'
 import { LEGAL, SITE } from '@/lib/data'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Miux Studio',
+  title: 'Privacy Policy | MIUX STUDIO',
   description:
-    'How Miux Studio collects, uses, and protects the information you submit through enquiry forms and scheduling.',
+    'How MIUX STUDIO collects, uses, and protects the information you submit through enquiry forms and scheduling.',
   alternates: {
     canonical: '/privacy-policy',
   },

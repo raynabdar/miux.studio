@@ -129,7 +129,7 @@ export default function OnboardingPage() {
     setIsSubmitting(true)
 
     const subject = encodeURIComponent(
-      `[Miux Studio] Project Onboarding — ${formData.q1 || 'New Client'}`,
+      `[MIUX STUDIO] Project Onboarding — ${formData.q1 || 'New Client'}`,
     )
     const body = encodeURIComponent(
       [

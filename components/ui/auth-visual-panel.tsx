@@ -30,7 +30,7 @@ export default function AuthVisualPanel() {
 
       <div className="relative z-10 flex h-full w-full flex-col justify-between gap-12 p-6 text-[#F6F5F0] sm:p-12 xl:p-14">
         <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F6F5F0]/80">
-          <span>Miux Studio</span>
+          <span>MIUX STUDIO</span>
           <span>Dhaka · APAC &amp; UAE</span>
         </div>
 
@@ -50,7 +50,7 @@ export default function AuthVisualPanel() {
           </Link>
         </div>
 
-        <p className="text-[11px] text-[#F6F5F0]/70">© Miux Studio</p>
+        <p className="text-[11px] text-[#F6F5F0]/70">© MIUX STUDIO</p>
       </div>
     </div>
   )

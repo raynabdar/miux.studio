@@ -11,25 +11,25 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Startups & Businesses We Work With | Miux Studio",
+  title: "Startups & Businesses We Work With | MIUX STUDIO",
   description:
-    "48+ startups and businesses across APAC and the UAE trust Miux Studio for brand identity, web design, product interfaces and AI systems. See the roster and selected case studies.",
+    "48+ startups and businesses across APAC and the UAE trust MIUX STUDIO for brand identity, web design, product interfaces and AI systems. See the roster and selected case studies.",
   alternates: {
     canonical: "/startups",
   },
   openGraph: {
-    title: "Startups & Businesses We Work With | Miux Studio",
+    title: "Startups & Businesses We Work With | MIUX STUDIO",
     description:
-      "48+ startups and businesses across APAC and the UAE trust Miux Studio for brand, web and product work.",
+      "48+ startups and businesses across APAC and the UAE trust MIUX STUDIO for brand, web and product work.",
     url: "/startups",
     siteName: SITE.name,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Startups & Businesses We Work With | Miux Studio",
+    title: "Startups & Businesses We Work With | MIUX STUDIO",
     description:
-      "48+ startups and businesses across APAC and the UAE trust Miux Studio for brand, web and product work.",
+      "48+ startups and businesses across APAC and the UAE trust MIUX STUDIO for brand, web and product work.",
   },
 };
 
@@ -38,7 +38,7 @@ const jsonLd = {
   "@type": "CollectionPage",
   name: "Startups & Businesses We Work With",
   description:
-    "A roster of startups and businesses across APAC and the UAE that have worked with Miux Studio.",
+    "A roster of startups and businesses across APAC and the UAE that have worked with MIUX STUDIO.",
   url: `${SITE.url}/startups`,
   isPartOf: { "@type": "WebSite", name: SITE.name, url: SITE.url },
   hasPart: startupEntries

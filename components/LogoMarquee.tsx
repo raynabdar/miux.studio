@@ -257,6 +257,7 @@ export function CompanyCardMarquee({
           speed={0.65}
           grain={0.09}
           variation={5}
+          dpr={1.25}
           lightMode
         />
         <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#F6F5F0] to-transparent sm:h-14" />

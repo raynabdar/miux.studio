@@ -3,9 +3,9 @@ import { Navbar, Footer } from '@/components/site-shell'
 import { LEGAL, SITE } from '@/lib/data'
 
 export const metadata: Metadata = {
-  title: 'Client Terms | Miux Studio',
+  title: 'Client Terms | MIUX STUDIO',
   description:
-    'Client engagement standards, sprint governance, payment milestones, and intellectual property transfer for Miux Studio partners.',
+    'Client engagement standards, sprint governance, payment milestones, and intellectual property transfer for MIUX STUDIO partners.',
   alternates: {
     canonical: '/client-terms',
   },

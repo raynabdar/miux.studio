@@ -4,9 +4,9 @@ import BlogList, { type BlogCard } from '@/components/blog-list'
 import { getPublishedPosts } from '@/lib/cms/queries'
 
 export const metadata: Metadata = {
-  title: 'Journal | Miux Studio',
+  title: 'Journal | MIUX STUDIO',
   description:
-    'Field notes on brand design systems, digital architecture, and creative engineering from Miux Studio.',
+    'Field notes on brand design systems, digital architecture, and creative engineering from MIUX STUDIO.',
   alternates: { canonical: '/blogs' },
 }
 

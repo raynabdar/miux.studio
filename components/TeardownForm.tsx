@@ -62,7 +62,7 @@ export function TeardownForm() {
     }
 
     const subject = encodeURIComponent(
-      `[Miux Studio] Free Website Teardown Request — ${String(data.get('website') ?? '')}`,
+      `[MIUX STUDIO] Free Website Teardown Request — ${String(data.get('website') ?? '')}`,
     )
     const body = encodeURIComponent(
       [

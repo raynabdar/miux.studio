@@ -98,7 +98,7 @@ export function Navbar({ heroNight = false }: { heroNight?: boolean } = {}) {
           <span className="inline-flex h-full items-center gap-2">
             <Image
               src="/logo.png"
-              alt="Miux Studio"
+              alt="MIUX STUDIO"
               width={28}
               height={28}
               priority
@@ -109,7 +109,7 @@ export function Navbar({ heroNight = false }: { heroNight?: boolean } = {}) {
             </span>
           </span>
         }
-        logoAlt="Miux Studio"
+        logoAlt="MIUX STUDIO"
         logoHref="/"
         items={items}
         cta={{ label: "Book a Call", href: "/meeting" }}
@@ -195,13 +195,13 @@ export function Footer({ transparent = false }: { transparent?: boolean } = {}) 
   return (
     <PrismSilkFooter
       id="site-footer"
-      name="Miux Studio"
+      name="MIUX STUDIO"
       brandHref="/"
       interactive={false}
       className={cn(
-        "[&_.psf-logo]:![font-family:var(--font-forcen),'Forcen',sans-serif] [&_.psf-logo]:!font-bold [&_.psf-logo]:!text-[22px] sm:[&_.psf-logo]:!text-[24px] [&_.psf-logo]:!tracking-[0.05em] [&_.psf-logo]:![text-shadow:0_0_0.75px_currentColor]",
+        "[&_.psf-logo]:![font-family:var(--font-forcen),'Forcen',sans-serif] [&_.psf-logo]:!font-black [&_.psf-logo]:!text-[#0d0d0d] [&_.psf-logo]:!text-[22px] sm:[&_.psf-logo]:!text-[24px] [&_.psf-logo]:!tracking-[0.05em] [&_.psf-logo]:![text-shadow:0_0_0.9px_currentColor]",
         "[&_.psf-stage]:!min-h-[160px] sm:[&_.psf-stage]:!min-h-[250px] lg:[&_.psf-stage]:!min-h-[360px]",
-        "[&_.psf-word]:!opacity-35 [&_.psf-word]:![font-family:var(--font-forcen),'Forcen',sans-serif] [&_.psf-word]:!font-bold [&_.psf-word]:!leading-[0.88] [&_.psf-word]:!tracking-[0.02em] [&_.psf-word]:![font-size:clamp(54px,23.5cqi,330px)] [&_.psf-word]:!px-2 [&_.psf-word]:!max-w-full [&_.psf-word]:!text-center",
+        "[&_.psf-word]:!opacity-100 [&_.psf-word]:![font-family:var(--font-forcen),'Forcen',sans-serif] [&_.psf-word]:!font-black [&_.psf-word]:![background-image:none] [&_.psf-word]:!text-[#0e0e0e] [&_.psf-word]:![-webkit-text-stroke:1.5px_#0e0e0e] sm:[&_.psf-word]:![-webkit-text-stroke:2.5px_#0e0e0e] [&_.psf-word]:![mask-image:linear-gradient(to_bottom,#000_0%,#000_78%,rgba(0,0,0,0.72)_100%)] [&_.psf-word]:!leading-[0.88] [&_.psf-word]:!tracking-[0.02em] [&_.psf-word]:![font-size:clamp(54px,23.5cqi,330px)] [&_.psf-word]:!px-2 [&_.psf-word]:!max-w-full [&_.psf-word]:!text-center",
         transparent &&
           "!bg-transparent [&_.psf-canvas]:hidden [&_.psf-fallback]:hidden",
       )}

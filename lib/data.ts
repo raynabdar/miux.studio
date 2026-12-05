@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   lib/data.ts — Central typed data for Miux Studio
+   lib/data.ts — Central typed data for MIUX STUDIO
    ───────────────────────────────────────────────────────────── */
 
 // ── Site Configuration ────────────────────────────────────────
@@ -7,7 +7,7 @@
 // `whatsapp` is intentionally empty until the real number is supplied;
 // every surface that uses it renders conditionally.
 export const SITE = {
-  name: 'Miux Studio',
+  name: 'MIUX STUDIO',
   url: 'https://www.miux.studio',
   email: 'hello@miux.studio',
   phone: '+880 1848344337',
@@ -29,7 +29,7 @@ export const SOCIAL_LINKS = [
 ] as const
 
 export const LEGAL = {
-  entity: 'Miux Studio',
+  entity: 'MIUX STUDIO',
   address: 'Dhaka, Bangladesh',
   governingLaw: 'the laws of Bangladesh',
   lastUpdated: '19 November 2026',
@@ -240,7 +240,7 @@ export const faqs: FAQ[] = [
   {
     id: '05',
     number: '05',
-    question: 'What is it like working with Miux Studio?',
+    question: 'What is it like working with MIUX STUDIO?',
     answer:
       'You work directly with a senior, small team. Fewer layers, quicker decisions, and a shared standard for the details that matter. We communicate openly, meet deadlines, and treat your project like our own.',
   },

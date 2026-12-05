@@ -98,7 +98,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
             <div className="relative h-[56vh] min-h-[420px] w-full overflow-hidden bg-[#ECEAE3]">
               <Image
                 src={project.image}
-                alt={`${project.title} — ${project.category} project by Miux Studio`}
+                alt={`${project.title} — ${project.category} project by MIUX STUDIO`}
                 fill
                 priority
                 sizes="100vw"

@@ -14,7 +14,6 @@ import {
   WordStagger,
 } from "@/components/ui/hero-type";
 import ItalicSweepScrollText from "@/components/ui/italic-sweep-scroll-text";
-import { ScrollStack, ScrollStackItem } from "@/components/ui/scroll-stack";
 import { ShinyButton } from "@/components/ui/shiny-button";
 import type { PublicPlan, PublicTestimonial } from "@/lib/cms/defaults";
 import { faqs, projects, STATS } from "@/lib/data";
@@ -22,7 +21,11 @@ import { testimonials, type TestimonialItem } from "@/lib/testimonials";
 import { useSkipMountAnimation } from "@/lib/use-skip-mount-animation";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import dynamic from "next/dynamic";
+
+gsap.registerPlugin(ScrollTrigger);
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -350,8 +353,8 @@ function Hero() {
                   accentColor="#EA580C"
                   accentSoftColor="#FB923C"
                   speckleOpacity={0.35}
-                  aria-label="Book a 45-min call — 45-minute discovery call with Miux Studio"
-                  title="Schedule a consultation call with Miux Studio"
+                  aria-label="Book a 45-min call — 45-minute discovery call with MIUX STUDIO"
+                  title="Schedule a consultation call with MIUX STUDIO"
                   className="group w-full max-w-[280px] shadow-[0_14px_34px_-14px_rgba(234,88,12,0.42)] sm:w-auto"
                 >
                   <span className="inline-flex items-center gap-2 text-[#141414]">
@@ -424,10 +427,10 @@ function About() {
   return (
     <section
       id="about"
-      aria-label="About Miux Studio"
+      aria-label="About MIUX STUDIO"
       className="relative scroll-mt-[-100svh] bg-[#F6F5F0] py-14 sm:py-24"
     >
-      <h2 className="sr-only">About Miux Studio</h2>
+      <h2 className="sr-only">About MIUX STUDIO</h2>
       <ItalicSweepScrollText
         text={ABOUT_QUOTE}
         scrollLength="360svh"
@@ -479,46 +482,62 @@ const STUDIO_SERVICES = [
 function ServicesSection() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const previewCardRef = useRef<HTMLDivElement | null>(null);
-  const smoothPositionRef = useRef({ x: 0, y: 0 });
-  const targetPositionRef = useRef({ x: 0, y: 0 });
+  const quickXRef = useRef<gsap.QuickToFunc | null>(null);
+  const quickYRef = useRef<gsap.QuickToFunc | null>(null);
+  const hoverLeaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isVisible = hoveredIndex !== null;
 
   useEffect(() => {
-    if (!isVisible) {
-      if (previewCardRef.current) {
-        const { x, y } = smoothPositionRef.current;
-        previewCardRef.current.style.transform = `translate3d(${x + 24}px, ${y - 96}px, 0) scale(0.8)`;
-      }
-      return;
-    }
-    let rafId = 0;
-    const lerp = (start: number, end: number, factor: number) =>
-      start + (end - start) * factor;
-
-    const animate = () => {
-      const nextX = lerp(
-        smoothPositionRef.current.x,
-        targetPositionRef.current.x,
-        0.15,
-      );
-      const nextY = lerp(
-        smoothPositionRef.current.y,
-        targetPositionRef.current.y,
-        0.15,
-      );
-      smoothPositionRef.current = { x: nextX, y: nextY };
-      if (previewCardRef.current) {
-        previewCardRef.current.style.transform = `translate3d(${nextX + 24}px, ${nextY - 96}px, 0) scale(1)`;
-      }
-      rafId = requestAnimationFrame(animate);
+    const el = previewCardRef.current;
+    if (!el) return;
+    quickXRef.current = gsap.quickTo(el, "x", {
+      duration: 0.62,
+      ease: "expo.out",
+      force3D: true,
+    });
+    quickYRef.current = gsap.quickTo(el, "y", {
+      duration: 0.62,
+      ease: "expo.out",
+      force3D: true,
+    });
+    return () => {
+      quickXRef.current = null;
+      quickYRef.current = null;
+      if (hoverLeaveTimerRef.current) clearTimeout(hoverLeaveTimerRef.current);
     };
+  }, []);
 
-    rafId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rafId);
+  useEffect(() => {
+    const el = previewCardRef.current;
+    if (!el) return;
+    gsap.to(el, {
+      opacity: isVisible ? 1 : 0,
+      scale: isVisible ? 1 : 0.88,
+      duration: isVisible ? 0.42 : 0.55,
+      ease: "expo.out",
+      overwrite: "auto",
+      force3D: true,
+    });
   }, [isVisible]);
 
+  const handleRowEnter = (index: number) => {
+    if (hoverLeaveTimerRef.current) {
+      clearTimeout(hoverLeaveTimerRef.current);
+      hoverLeaveTimerRef.current = null;
+    }
+    setHoveredIndex(index);
+  };
+
+  const handleRowLeave = () => {
+    if (hoverLeaveTimerRef.current) clearTimeout(hoverLeaveTimerRef.current);
+    hoverLeaveTimerRef.current = setTimeout(() => {
+      setHoveredIndex(null);
+    }, 140);
+  };
+
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    targetPositionRef.current = { x: e.clientX, y: e.clientY };
+    quickXRef.current?.(e.clientX + 24);
+    quickYRef.current?.(e.clientY - 96);
   };
 
   return (
@@ -528,16 +547,11 @@ function ServicesSection() {
       onMouseMove={handleMouseMove}
       className="relative scroll-mt-24 bg-[#F6F5F0] px-4 pb-16 pt-16 sm:scroll-mt-28 sm:px-5 sm:pb-24 sm:pt-28"
     >
-      {/* Floating cursor-following preview card (desktop pointer hover) */}
+      {/* Floating cursor-following preview card (GSAP quickTo, zero idle rAF) */}
       <div
         ref={previewCardRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-50 hidden overflow-hidden rounded-xl shadow-2xl will-change-[transform,opacity] lg:block"
-        style={{
-          opacity: isVisible ? 1 : 0,
-          transition:
-            "opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.06s linear",
-        }}
+        className="pointer-events-none fixed left-0 top-0 z-50 hidden overflow-hidden rounded-xl opacity-0 shadow-2xl will-change-[transform,opacity] lg:block"
       >
         <div className="relative h-[180px] w-[280px] overflow-hidden rounded-xl border border-[#141414]/[0.10] bg-[#ECEAE3]">
           {STUDIO_SERVICES.map((service, index) => {
@@ -595,14 +609,14 @@ function ServicesSection() {
             return (
               <li
                 key={service.number}
-                onMouseEnter={() => setHoveredIndex(index)}
-                onMouseLeave={() => setHoveredIndex(null)}
+                onMouseEnter={() => handleRowEnter(index)}
+                onMouseLeave={handleRowLeave}
                 className="group relative border-b border-[#141414]/[0.10]"
               >
                 <Link
                   href="/work"
-                  onFocus={() => setHoveredIndex(index)}
-                  onBlur={() => setHoveredIndex(null)}
+                  onFocus={() => handleRowEnter(index)}
+                  onBlur={handleRowLeave}
                   className="relative flex items-start gap-4 py-7 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 sm:items-center sm:gap-8 sm:py-9"
                 >
                   {/* Soft row background highlight on hover */}
@@ -665,21 +679,126 @@ function ServicesSection() {
 }
 
 /* ───────────────────────────────────────────────────────────────────── */
-/*  4. WORK (id="work") — Interactive Glass Folders                      */
+/*  4. WORK (id="work") — Interactive Glass Folders + GSAP Alignment     */
 /* ───────────────────────────────────────────────────────────────────── */
 
 const WORK_FOLDERS = [
-  { label: "Brand & Identity", items: projects.slice(0, 3) },
-  { label: "Web & Product", items: projects.slice(3, 6) },
-  { label: "WebGL & SaaS", items: projects.slice(6, 10) },
+  {
+    label: "Brand & Identity",
+    brief:
+      "Distinctive visual systems, brand architecture, and editorial flagships built to own their category.",
+    items: projects.slice(0, 3),
+  },
+  {
+    label: "Web & Product",
+    brief:
+      "High-converting websites, fintech platforms, and precision product interfaces engineered for growth.",
+    items: projects.slice(3, 6),
+  },
+  {
+    label: "WebGL & SaaS",
+    brief:
+      "Interactive motion systems, custom web applications, and scalable digital experiences.",
+    items: projects.slice(6, 10),
+  },
 ];
 
 function Work() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const cardSlotRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const briefBarRef = useRef<HTMLDivElement | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  // Smooth GSAP ScrollTrigger: brings all 3 staggered folders into crisp horizontal alignment + glides in the brief
+  useEffect(() => {
+    const section = sectionRef.current;
+    const grid = gridRef.current;
+    if (!section || !grid) return;
+
+    const reduced =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (reduced) return;
+
+    const slots = cardSlotRefs.current.filter(
+      (el): el is HTMLDivElement => el !== null,
+    );
+    if (slots.length === 0) return;
+
+    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+
+    const ctx = gsap.context(() => {
+      const initialOffsets = isDesktop
+        ? [
+            { y: 12, rotation: -4.5, scale: 0.95 },
+            { y: 78, rotation: 3.5, scale: 0.93 },
+            { y: 142, rotation: -3.5, scale: 0.91 },
+          ]
+        : [
+            { y: 24, rotation: -2.5, scale: 0.96 },
+            { y: 40, rotation: 2.2, scale: 0.95 },
+            { y: 56, rotation: -2, scale: 0.94 },
+          ];
+
+      slots.forEach((slot, idx) => {
+        const startPose = initialOffsets[idx % initialOffsets.length];
+        gsap.set(slot, {
+          y: startPose.y,
+          rotation: startPose.rotation,
+          scale: startPose.scale,
+          force3D: true,
+        });
+      });
+
+      if (briefBarRef.current) {
+        gsap.set(briefBarRef.current, { opacity: 0, y: 20, force3D: true });
+      }
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: grid,
+          start: "top 85%",
+          end: "center 52%",
+          scrub: 1.15,
+        },
+      });
+
+      tl.to(
+        slots,
+        {
+          y: 0,
+          rotation: 0,
+          scale: 1,
+          stagger: 0.08,
+          ease: "power2.out",
+          force3D: true,
+        },
+        0,
+      );
+
+      if (briefBarRef.current) {
+        tl.to(
+          briefBarRef.current,
+          {
+            opacity: 1,
+            y: 0,
+            ease: "power2.out",
+            force3D: true,
+          },
+          0.35,
+        );
+      }
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
       id="work"
       aria-label="Selected work"
-      className="relative scroll-mt-24 overflow-x-clip bg-[#F6F5F0] pb-12 pt-14 sm:scroll-mt-28 sm:pb-20 sm:pt-16"
+      className="relative scroll-mt-24 overflow-x-clip bg-[#F6F5F0] pb-16 pt-16 sm:scroll-mt-28 sm:pb-24 sm:pt-20"
     >
       <FadeContent
         effect="fade"
@@ -688,23 +807,44 @@ function Work() {
         ease="power2.out"
         stagger={0.08}
         threshold={0.08}
-        className="relative z-10 mx-auto mb-10 flex w-full max-w-[1180px] flex-col items-center gap-4 px-5 text-center sm:mb-14"
+        className="relative z-10 mx-auto mb-14 flex w-full max-w-[1180px] flex-col items-center gap-4 px-5 text-center sm:mb-20"
       >
-        <div>
+        <div className="flex flex-col items-center">
           <span className="font-display text-sm italic text-orange-700">
             01 — Selected
           </span>
-          <BlurRevealTitle
-            as="h2"
-            className="mt-2 text-3xl font-semibold tracking-[-0.06em] text-[#141414] sm:text-5xl md:text-6xl"
-          >
-            Our Work
-          </BlurRevealTitle>
+          <div className="relative mt-2 inline-flex items-start justify-center">
+            <BlurRevealTitle
+              as="h2"
+              className="text-3xl font-bold tracking-[-0.06em] text-[#141414] sm:text-5xl md:text-6xl"
+            >
+              Our Work
+            </BlurRevealTitle>
+            {/* Top sticker badge showing total number of projects */}
+            <span
+              aria-label={`${projects.length} projects`}
+              className="ml-2 -mt-2 inline-flex -rotate-6 items-center gap-1.5 rounded-full border border-white/85 bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 px-3 py-1 text-[11px] font-bold tracking-[0.04em] text-white shadow-[0_10px_24px_-8px_rgba(234,88,12,0.55)] sm:-mt-3 sm:ml-3 sm:px-3.5 sm:py-1.5 sm:text-xs"
+            >
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-white"
+              />
+              {projects.length} Projects
+            </span>
+          </div>
         </div>
+
+        {/* Work brief & description */}
+        <p className="max-w-2xl text-balance text-sm leading-relaxed text-[#4A4640] sm:text-base md:text-lg">
+          A curated archive of brand identities, high-converting websites, and
+          custom digital products crafted for ambitious founders across APAC and
+          the UAE. Click any folder to fan out its projects and jump straight
+          into a case study.
+        </p>
 
         <Link
           href="/work"
-          className="group inline-flex items-center gap-2 text-sm font-medium text-[#5C5A55] transition-colors hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600"
+          className="group inline-flex items-center gap-2 text-sm font-semibold text-[#5C5A55] transition-colors hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600"
         >
           All case studies
           <ArrowUpRightIcon
@@ -715,51 +855,43 @@ function Work() {
         </Link>
       </FadeContent>
 
-      <div className="relative z-10 mx-auto w-full max-w-[920px]">
-        <ScrollStack
-          useWindowScroll
-          itemDistance={50}
-          itemStackDistance={45}
-          stackPosition="14%"
-          itemScale={0.05}
-          baseScale={0.77}
-          dimAmount={0.22}
-          blurAmount={4}
-          tiltAmount={13}
-          rotationAmount={0}
-          holdDistance={140}
-          smoothScroll
-          snap
-        >
-          {WORK_FOLDERS.map((group, index) => {
-            const folderTilts = [
-              { rotateClass: "-rotate-[4deg]", tilt: 1.25 },
-              { rotateClass: "rotate-[3.5deg]", tilt: 0.95 },
-              { rotateClass: "-rotate-[2.5deg]", tilt: 1.4 },
-            ];
-            const folderTilt = folderTilts[index % folderTilts.length];
-            const folderItems: FolderEntry[] = group.items.map((project) => ({
-              title: project.title,
-              image: project.image,
-              alt: project.description,
-              href: `/work/${project.slug}`,
-              rating: 5,
-            }));
-            return (
-              <ScrollStackItem
-                key={group.label}
-                transparent
-                itemClassName="flex min-h-[380px] items-center justify-center py-6 sm:min-h-[480px] sm:py-10"
-              >
-                <div
-                  className={cn(
-                    "flex origin-center scale-[0.86] items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:rotate-0 sm:scale-100",
-                    folderTilt.rotateClass,
-                  )}
-                >
+      {/* Bigger interactive folders that glide into horizontal alignment on scroll */}
+      <div
+        ref={gridRef}
+        className="relative z-10 mx-auto grid w-full max-w-[1340px] grid-cols-1 items-start gap-16 px-4 pt-12 sm:px-6 lg:grid-cols-3 lg:gap-8 lg:pt-16"
+      >
+        {WORK_FOLDERS.map((group, index) => {
+          const isFolderOpen = openIndex === index;
+          const folderItems: FolderEntry[] = group.items.map((project) => ({
+            title: project.title,
+            image: project.image,
+            alt: project.description,
+            href: `/work/${project.slug}`,
+            rating: 5,
+          }));
+
+          return (
+            <div
+              key={group.label}
+              ref={(el) => {
+                cardSlotRefs.current[index] = el;
+              }}
+              className={cn(
+                "relative flex flex-col items-center text-center will-change-transform",
+                isFolderOpen ? "z-30" : "z-10",
+              )}
+            >
+              <div className="flex min-h-[280px] items-end justify-center pt-10 sm:min-h-[320px] sm:pt-14">
+                <div className="origin-center scale-[0.82] sm:scale-95 xl:scale-100">
                   <Folder
                     label={group.label}
                     items={folderItems}
+                    open={isFolderOpen}
+                    onOpenChange={(next) =>
+                      setOpenIndex(
+                        next ? index : openIndex === index ? null : openIndex,
+                      )
+                    }
                     mode="flap"
                     variant="glass"
                     layout="spread"
@@ -767,42 +899,55 @@ function Work() {
                     paperColor="#fffdfc"
                     tabPosition="right"
                     openOn="click"
-                    size={2.35}
-                    frost={0.5}
-                    tilt={folderTilt.tilt}
-                    speed={0.8}
-                    bounce={0.4}
+                    size={2.65}
+                    speed={0.72}
                     peek
-                    intro
-                    draggable
-                    zoomOnClick
                     theme="light"
                   />
                 </div>
-              </ScrollStackItem>
-            );
-          })}
-        </ScrollStack>
+              </div>
+
+              <div className="mt-6 max-w-[320px] px-2">
+                <h3 className="text-base font-bold tracking-tight text-[#141414] sm:text-lg">
+                  {group.label}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#5C5A55] sm:text-sm">
+                  {group.brief}
+                </p>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      <div className="relative z-10 mx-auto flex max-w-[1180px] justify-center pt-6 pb-6 sm:pt-10">
-        <Link
-          href="/work"
-          className="group relative inline-flex items-center gap-1.5 py-1 text-sm font-medium text-[#5C5A55] transition-colors duration-300 ease-out hover:text-orange-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 sm:text-base"
-        >
-          <span className="relative">
-            View more
-            <span
+      {/* Smooth aligned brief bar revealed once all folders settle horizontally */}
+      <div
+        ref={briefBarRef}
+        className="relative z-10 mx-auto mt-12 w-full max-w-[1100px] px-5 sm:mt-16"
+      >
+        <div className="flex flex-col items-center justify-between gap-4 rounded-3xl border border-[#141414]/10 bg-white/65 px-6 py-5 text-center backdrop-blur-xl sm:flex-row sm:px-8 sm:text-left">
+          <div className="max-w-2xl">
+            <span className="text-[11px] font-bold tracking-[0.14em] text-orange-600 uppercase">
+              Studio Brief
+            </span>
+            <p className="mt-1 text-sm font-medium leading-relaxed text-[#141414]/85 sm:text-base">
+              Every project pairs strategy, visual identity, and production code
+              under one roof — designed to turn visitors into customers from day
+              one.
+            </p>
+          </div>
+          <Link
+            href="/work"
+            className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-[#141414] px-5 py-2.5 text-xs font-bold tracking-wide text-[#FFFBF5] transition-colors duration-300 hover:bg-orange-600 sm:text-sm"
+          >
+            <span>Explore all {projects.length} projects</span>
+            <ArrowUpRightIcon
               aria-hidden="true"
-              className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-orange-600 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+              size={15}
+              className="inline-flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
             />
-          </span>
-          <ArrowUpRightIcon
-            aria-hidden="true"
-            size={16}
-            className="inline-flex items-center justify-center transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-          />
-        </Link>
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -897,8 +1042,8 @@ function FinalCTA() {
         <div className="pointer-events-auto mt-8 flex w-full justify-center">
           <BookACallButton
             href="/meeting"
-            ariaLabel="Book a 45-minute discovery call with Miux Studio"
-            title="Book a 45-min call with Miux Studio"
+            ariaLabel="Book a 45-minute discovery call with MIUX STUDIO"
+            title="Book a 45-min call with MIUX STUDIO"
             className="w-full max-w-[280px] sm:w-auto"
           />
         </div>
@@ -991,15 +1136,7 @@ export default function HomeContent({
           <Stats />
         </FadeContent>
         <Pricing plans={cmsPlans} />
-        <FadeContent
-          effect="fade"
-          blur={4}
-          duration={0.65}
-          ease="power2.out"
-          threshold={0.08}
-        >
-          <Testimonials items={cmsTestimonials} />
-        </FadeContent>
+        <Testimonials items={cmsTestimonials} />
         <FadeContent
           effect="fade"
           blur={4}

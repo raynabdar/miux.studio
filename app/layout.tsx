@@ -39,7 +39,7 @@ const forcen = localFont({
 /* ── Metadata ──────────────────────────────────────────────── */
 
 const SITE_DESCRIPTION =
-  'Miux Studio is a design and engineering studio based in Bangladesh, building brand identities and websites for teams across APAC and the UAE.'
+  'MIUX STUDIO is a design and engineering studio based in Bangladesh, building brand identities and websites for teams across APAC and the UAE.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -53,11 +53,11 @@ export const metadata: Metadata = {
     'Web Development',
     'UI/UX Design',
     'Startup Websites',
-    'Miux Studio',
+    'MIUX STUDIO',
   ],
   authors: [{ name: SITE.name, url: SITE.url }],
-  creator: 'Miux Studio',
-  publisher: 'Miux Studio',
+  creator: 'MIUX STUDIO',
+  publisher: 'MIUX STUDIO',
   robots: {
     index: true,
     follow: true,
@@ -177,7 +177,7 @@ export default async function RootLayout({
       <body className={`${borscha.className} font-sans antialiased bg-[#F6F5F0] text-[#141414] selection:bg-[#141414] selection:text-[#F6F5F0]`}>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('miux_preloaded')!=='true'&&window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches){document.documentElement.classList.add('miux-preload-pending')}}catch(e){}`,
+            __html: `try{if(sessionStorage.getItem('miux_smoke_preloaded')!=='true'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('miux-preload-pending')}}catch(e){}`,
           }}
         />
         <SitePreloader />

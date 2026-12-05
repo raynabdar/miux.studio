@@ -88,7 +88,7 @@ export const blogPostSchema = z.object({
   category: z.string().trim().max(80).default(''),
   image: optionalHttpUrl,
   readTime: z.string().trim().max(40).default(''),
-  authorName: z.string().trim().max(120).default('Miux Studio'),
+  authorName: z.string().trim().max(120).default('MIUX STUDIO'),
   authorRole: z.string().trim().max(120).default(''),
   seoTitle: z.string().trim().max(200).default(''),
   seoDescription: z.string().trim().max(300).default(''),

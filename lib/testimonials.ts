@@ -15,7 +15,7 @@ export const testimonials: TestimonialItem[] = [
   {
     id: '1',
     quote:
-      'Miux Studio has been a game-changer for our brand. Their design systems and engineering velocity are unmatched.',
+      'MIUX STUDIO has been a game-changer for our brand. Their design systems and engineering velocity are unmatched.',
     name: 'Guillermo Rauch',
     handle: '@rauchg',
     role: 'CEO',
@@ -48,7 +48,7 @@ export const testimonials: TestimonialItem[] = [
   {
     id: '4',
     quote:
-      'Working with Miux Studio was effortless. Senior-level partners, zero fluff, and delivery that exceeded our expectations.',
+      'Working with MIUX STUDIO was effortless. Senior-level partners, zero fluff, and delivery that exceeded our expectations.',
     name: 'Johnathan Vance',
     handle: '@jvance',
     role: 'Founder',
@@ -70,7 +70,7 @@ export const testimonials: TestimonialItem[] = [
   {
     id: '6',
     quote:
-      'Miux Studio has been a true partner. Their deep craftsmanship, high standards, and relentless commitment to measurable results set them completely apart.',
+      'MIUX STUDIO has been a true partner. Their deep craftsmanship, high standards, and relentless commitment to measurable results set them completely apart.',
     name: 'Paul Brauch',
     handle: '@paulbrauch',
     role: 'CTO',

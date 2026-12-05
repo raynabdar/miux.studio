@@ -45,7 +45,7 @@ export default function ContactPage() {
   const onSubmit = async (data: ContactFormValues) => {
     setServerStatus({ type: null, message: '' })
     const subject = encodeURIComponent(
-      `[Miux Studio] ${data.projectType} inquiry from ${data.name}`,
+      `[MIUX STUDIO] ${data.projectType} inquiry from ${data.name}`,
     )
     const body = encodeURIComponent(
       [
@@ -412,7 +412,7 @@ export default function ContactPage() {
                   SITE.phoneTel ? `tel:${SITE.phoneTel}` : `https://wa.me/${SITE.whatsapp}`
                 }
                 aria-label={
-                  SITE.phoneTel ? `Call ${SITE.phone}` : 'Message Miux Studio on WhatsApp'
+                  SITE.phoneTel ? `Call ${SITE.phone}` : 'Message MIUX STUDIO on WhatsApp'
                 }
                 className="group inline-flex min-h-[44px] items-center justify-center gap-3 rounded-full border border-[#141414]/[0.16] bg-white/80 px-8 py-3.5 text-sm font-semibold text-[#141414] backdrop-blur-md transition-all duration-300 hover:scale-[1.02] hover:border-orange-500/50 hover:bg-orange-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-orange-500/40 active:scale-[0.98]"
               >

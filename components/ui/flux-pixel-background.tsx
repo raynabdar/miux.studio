@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import type { CSSProperties, RefObject } from "react";
+import gsap from "gsap";
 
 export type FluxPixelReducedMotion = "user" | "always" | "never";
 
@@ -85,14 +86,14 @@ const DEFAULT_PALETTE: Required<FluxPixelPalette> = {
 };
 
 const DEFAULT_FIELD: Required<FluxPixelFieldOptions> = {
-  columns: 74,
-  minCell: 14,
-  maxCell: 24,
-  restOpacity: 0.52,
-  restSize: 0.28,
+  columns: 44,
+  minCell: 18,
+  maxCell: 32,
+  restOpacity: 0.48,
+  restSize: 0.26,
   litOpacity: 1,
-  paleOpacity: 0.8,
-  reveal: 1.5,
+  paleOpacity: 0.78,
+  reveal: 1.35,
   revealX: 50,
   revealY: 48,
 };
@@ -379,16 +380,21 @@ export function FluxPixelBackground({
     let started = -1;
     let lastRing = -Infinity;
     let ringCount = 0;
-    let raf = 0;
+    let activeTicker = false;
     let onScreen = true;
+    let lastFrameAt = 0;
+
+    const isSmallViewport = () => window.innerWidth < 768;
 
     const layout = () => {
       width = area.clientWidth;
       height = area.clientHeight;
       if (width <= 0 || height <= 0) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cell = clamp(width / f.columns, f.minCell, f.maxCell);
+      const small = isSmallViewport();
+      const dpr = small ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+      const effectiveCols = small ? Math.min(f.columns, 22) : f.columns;
+      const cell = clamp(width / effectiveCols, f.minCell, f.maxCell);
       const cols = Math.ceil(width / cell) + 1;
       const rows = Math.ceil(height / cell) + 1;
 
@@ -571,19 +577,25 @@ export function FluxPixelBackground({
       }
     };
 
-    const loop = (now: number) => {
+    // Paced GSAP ticker loop (~30fps on mobile, ~45fps on desktop) for lower engine power
+    const tick = () => {
+      const now = performance.now();
+      const minDelta = isSmallViewport() ? 33 : 22;
+      if (now - lastFrameAt < minDelta) return;
+      lastFrameAt = now;
       frame(now);
-      raf = requestAnimationFrame(loop);
     };
 
     const play = () => {
-      if (reduce || raf || !onScreen || document.hidden) return;
-      raf = requestAnimationFrame(loop);
+      if (reduce || activeTicker || !onScreen || document.hidden) return;
+      activeTicker = true;
+      gsap.ticker.add(tick);
     };
 
     const pause = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
+      if (!activeTicker) return;
+      activeTicker = false;
+      gsap.ticker.remove(tick);
     };
 
     const relayout = () => {

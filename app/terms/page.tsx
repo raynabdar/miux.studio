@@ -3,8 +3,8 @@ import { Navbar, Footer } from '@/components/site-shell'
 import { LEGAL, SITE } from '@/lib/data'
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | Miux Studio',
-  description: 'Terms of Service governing the use of the Miux Studio website and design services.',
+  title: 'Terms of Service | MIUX STUDIO',
+  description: 'Terms of Service governing the use of the MIUX STUDIO website and design services.',
   alternates: {
     canonical: '/terms',
   },
@@ -45,7 +45,7 @@ export default function TermsPage() {
                 2. Scope of Services
               </h2>
               <p className="mt-3">
-                Miux Studio provides professional design and engineering services across brand design and identity, web design, web development, UI/UX design, and ads and marketing campaigns. Specific scope, milestones, and deliverables are governed by customized engagement agreements signed prior to project kick-off.
+                MIUX STUDIO provides professional design and engineering services across brand design and identity, web design, web development, UI/UX design, and ads and marketing campaigns. Specific scope, milestones, and deliverables are governed by customized engagement agreements signed prior to project kick-off.
               </p>
             </section>
 

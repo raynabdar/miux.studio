@@ -4,8 +4,8 @@ import { Navbar, Footer } from '@/components/site-shell'
 import { ArrowUpRightIcon } from '@/components/ui/arrow-up-right'
 
 export const metadata: Metadata = {
-  title: 'Sitemap | Miux Studio',
-  description: 'Index of Miux Studio pages, selected work, services, and legal documentation.',
+  title: 'Sitemap | MIUX STUDIO',
+  description: 'Index of MIUX STUDIO pages, selected work, services, and legal documentation.',
   alternates: {
     canonical: '/sitemap',
   },

@@ -314,7 +314,7 @@ function CustomOfferSection() {
     ].join("\n");
 
     const subject = encodeURIComponent(
-      `[Miux Studio] Custom Plan Offer (${usd.format(price)}) from ${name.trim()}`,
+      `[MIUX STUDIO] Custom Plan Offer (${usd.format(price)}) from ${name.trim()}`,
     );
     const body = encodeURIComponent(
       [

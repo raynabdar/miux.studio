@@ -53,7 +53,7 @@ export default function MeetingPage() {
               <span>
                 {STATS.founders}+ startups &amp; founders choose{" "}
                 <span className="font-brand text-[0.88em] tracking-[0.03em]">
-                  Miux Studio
+                  MIUX STUDIO
                 </span>
               </span>
             </motion.div>
@@ -88,8 +88,8 @@ export default function MeetingPage() {
                     href={`https://wa.me/${SITE.whatsapp}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Message Miux Studio on WhatsApp"
-                    title="Open WhatsApp chat with Miux Studio"
+                    aria-label="Message MIUX STUDIO on WhatsApp"
+                    title="Open WhatsApp chat with MIUX STUDIO"
                     className="inline-flex items-center gap-1 font-semibold text-emerald-700 underline decoration-emerald-600/40 underline-offset-4 transition-colors hover:text-emerald-600 hover:decoration-emerald-600"
                   >
                     <MessageCircleIcon size={16} className="inline-flex -mt-0.5 items-center justify-center" />

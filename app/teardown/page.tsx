@@ -33,14 +33,14 @@ const TEARDOWN_FAQS = [
 ] as const
 
 export const metadata: Metadata = {
-  title: 'Free Website Teardown | Miux Studio',
+  title: 'Free Website Teardown | MIUX STUDIO',
   description:
     'Send us your URL and get a free five-point website teardown within two working days — clarity, hierarchy, mobile, conversion path, and speed. No obligation.',
   alternates: {
     canonical: '/teardown',
   },
   openGraph: {
-    title: 'Free Website Teardown | Miux Studio',
+    title: 'Free Website Teardown | MIUX STUDIO',
     description:
       'A senior partner reviews your live site across five areas and sends back what to fix first. Free, written, within two working days.',
     url: '/teardown',
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Free Website Teardown | Miux Studio',
+    title: 'Free Website Teardown | MIUX STUDIO',
     description:
       'A free five-point review of your live site, written by a senior partner within two working days.',
   },
