@@ -12,6 +12,7 @@ import { Navbar, Footer } from '@/components/site-shell'
 import { MagneticButton } from '@/components/magnetic-button'
 import { SITE } from '@/lib/data'
 import { useCms } from '@/components/cms/cms-provider'
+import { buildContactMailto } from '@/lib/contact-mailto'
 import { BUDGET_RANGES, PROJECT_TYPES, contactSchema, type ContactInput } from '@/lib/schemas'
 import { STUDIO_MAP_DOTS, WorldMap } from '@/components/ui/world-map'
 
@@ -42,31 +43,53 @@ export default function ContactPage() {
     },
   })
 
-  const onSubmit = async (data: ContactFormValues) => {
-    setServerStatus({ type: null, message: '' })
-    const subject = encodeURIComponent(
-      `[MIUX STUDIO] ${data.projectType} inquiry from ${data.name}`,
-    )
-    const body = encodeURIComponent(
-      [
-        `Name: ${data.name}`,
-        `Email: ${data.email}`,
-        data.company ? `Company: ${data.company}` : null,
-        `Project Type: ${data.projectType}`,
-        data.budget ? `Budget Range: ${data.budget}` : null,
-        '',
-        data.message,
-      ]
-        .filter(Boolean)
-        .join('\n'),
-    )
-    const mailtoUrl = `mailto:${contact.email}?subject=${subject}&body=${body}`
-    window.open(mailtoUrl, '_self')
-    reset()
+  const openMailtoFallback = (data: ContactFormValues) => {
+    window.open(buildContactMailto(data, contact.email), '_self')
     setServerStatus({
       type: 'success',
       message: `Your email client has been opened with your inquiry for ${contact.email}. We reply within one business day.`,
     })
+  }
+
+  const onSubmit = async (data: ContactFormValues) => {
+    setServerStatus({ type: null, message: '' })
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      const result = (await response.json().catch(() => null)) as
+        | { ok?: boolean; fallback?: string; error?: string }
+        | null
+
+      if (response.ok && result?.ok) {
+        reset()
+        setServerStatus({
+          type: 'success',
+          message: 'Thanks — your enquiry is in. We reply within one business day.',
+        })
+        return
+      }
+
+      if (result?.fallback === 'mailto') {
+        openMailtoFallback(data)
+        return
+      }
+
+      setServerStatus({
+        type: 'error',
+        message:
+          result?.error ||
+          `We could not send your enquiry. Please try again or email ${contact.email}.`,
+      })
+    } catch {
+      setServerStatus({
+        type: 'error',
+        message: `We could not confirm your enquiry was sent. Please try again or email ${contact.email}.`,
+      })
+    }
   }
 
   return (
@@ -110,8 +133,9 @@ export default function ContactPage() {
               <form
                 onSubmit={handleSubmit(onSubmit)}
                 noValidate
-                className="mt-10 grid gap-6 sm:grid-cols-2"
+                className="mt-10"
               >
+              <fieldset disabled={isSubmitting} className="grid min-w-0 gap-6 border-0 p-0 sm:grid-cols-2">
                 {/* Honeypot field for spam prevention */}
                 <input
                   {...register('website')}
@@ -304,6 +328,7 @@ export default function ContactPage() {
                     )}
                   </MagneticButton>
                 </div>
+              </fieldset>
               </form>
             </div>
 

@@ -75,7 +75,7 @@ export function professionalServiceJsonLd() {
       name: FOUNDER.name,
       sameAs: [...FOUNDER.sameAs],
     },
-    sameAs: [...SOCIAL_LINKS.map((link) => link.href), 'https://x.com/MiuxStudio'],
+    sameAs: SOCIAL_LINKS.map((link) => link.href),
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Studio services',

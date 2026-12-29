@@ -12,10 +12,7 @@ export const FOUNDER = {
   sameAs: ['https://x.com/raynabdar', 'https://www.raynabdar.me'],
 } as const
 
-export const ORGANIZATION_SAME_AS = [
-  'https://x.com/MiuxStudio',
-  ...SOCIAL_LINKS.map((link) => link.href),
-]
+export const ORGANIZATION_SAME_AS = SOCIAL_LINKS.map((link) => link.href)
 
 type PageMetaInput = {
   title: string
