@@ -20,7 +20,7 @@ const SITEMAP_GROUPS = [
       { label: 'Work & Portfolio', href: '/work', description: 'Selected case studies and digital products' },
       { label: 'Startups & Businesses', href: '/startups', description: 'Roster of 48+ startups and businesses we have worked with' },
       { label: 'Pricing & Retainers', href: '/#pricing', description: 'Starter, Growth, and Enterprise plans' },
-      { label: 'Client Endorsements', href: '/#testimonials', description: 'Leader reviews and conversion results' },
+      { label: 'Client Endorsements', href: '/#testimonials', description: 'Short notes on brand, web, and automation work' },
       { label: 'Frequently Asked Questions', href: '/#faq', description: 'Answers regarding sprints, tech stack, and scope' },
       { label: 'Book a 45-min Call', href: '/meeting', description: 'Direct Cal.com strategy consultation' },
       { label: 'Free Website Teardown', href: '/teardown', description: 'Five-point written review of your live site within two working days' },

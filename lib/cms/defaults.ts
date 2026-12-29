@@ -150,7 +150,7 @@ export const DEFAULT_TESTIMONIALS: PublicTestimonial[] = testimonials.map((item)
   author: item.name,
   role: item.role,
   company: item.company,
-  websiteUrl: item.website,
+  websiteUrl: item.website || null,
 }))
 
 export const DEFAULT_STARTUPS: PublicStartup[] = startupEntries.map((entry, index) => ({

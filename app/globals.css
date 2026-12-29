@@ -298,6 +298,13 @@ body::after {
   will-change: transform;
 }
 
+[data-testimonials-marquee]:hover .animate-marquee,
+[data-testimonials-marquee]:hover .animate-marquee-reverse,
+[data-testimonials-marquee]:focus-within .animate-marquee,
+[data-testimonials-marquee]:focus-within .animate-marquee-reverse {
+  animation-play-state: paused;
+}
+
 /* ── Shared Orange Mesh Shadow ─────────────────────────────── */
 
 @utility shadow-mesh-orange {
