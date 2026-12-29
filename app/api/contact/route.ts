@@ -1,4 +1,4 @@
-import { buildContactEmail, getContactMailConfig } from '@/lib/contact-mail'
+import { buildContactEmail, getContactMailConfig, sendResendEmail } from '@/lib/contact-mail'
 import { clientIp, rateLimit } from '@/lib/rate-limit'
 import { contactSchema } from '@/lib/schemas'
 
@@ -54,35 +54,15 @@ export async function POST(request: Request) {
   }
 
   const email = buildContactEmail(parsed.data)
+  const sent = await sendResendEmail({
+    to: config.to,
+    replyTo: parsed.data.email,
+    subject: email.subject,
+    text: email.text,
+    html: email.html,
+  })
 
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${config.apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      signal: AbortSignal.timeout(10_000),
-      body: JSON.stringify({
-        from: config.from,
-        to: [config.to],
-        reply_to: parsed.data.email,
-        subject: email.subject,
-        text: email.text,
-        html: email.html,
-      }),
-    })
-
-    if (!response.ok) {
-      return Response.json(
-        {
-          ok: false,
-          error: 'We could not send your enquiry just now. Please try again or email us directly.',
-        },
-        { status: 502 },
-      )
-    }
-  } catch {
+  if (!sent.ok) {
     return Response.json(
       {
         ok: false,

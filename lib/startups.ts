@@ -1,3 +1,12 @@
+export const STARTUP_CATEGORIES = [
+  'AI products',
+  'Dev tools',
+  'Consumer apps',
+  'Agency & studio',
+] as const
+
+export type StartupCategory = (typeof STARTUP_CATEGORIES)[number]
+
 export interface StartupEntry {
   id: string;
   name: string;
@@ -5,7 +14,40 @@ export interface StartupEntry {
   region: string;
   service: string;
   note: string;
+  category: StartupCategory;
   slug?: string;
+  link?: string;
+  pdf?: string;
+}
+
+export function categorizeStartup(input: {
+  name: string
+  sector: string
+  service: string
+  note: string
+}): StartupCategory {
+  const haystack = `${input.name} ${input.sector} ${input.service} ${input.note}`.toLowerCase()
+  if (/\bai\b|artificial intelligence|generative|copilot/.test(haystack)) {
+    return 'AI products'
+  }
+  if (
+    /fintech|web3|saas|analytics|compliance|accounting|dashboard|developer|platform|payments|logistics|healthtech|edtech|agritech|proptech|infrastructure/.test(
+      haystack,
+    ) ||
+    input.service === 'Web Development' ||
+    input.service === 'UI/UX Design' ||
+    input.service === 'AI Automation & Systems'
+  ) {
+    return 'Dev tools'
+  }
+  if (
+    /beauty|food|coffee|retail|fitness|travel|wedding|sport|pharmacy|restaurant|hospitality|d2c|consumer|commerce|loyalty/.test(
+      haystack,
+    )
+  ) {
+    return 'Consumer apps'
+  }
+  return 'Agency & studio'
 }
 
 export interface StartupGroup {
@@ -13,7 +55,7 @@ export interface StartupGroup {
   entries: StartupEntry[];
 }
 
-const NAMED: StartupEntry[] = [
+const NAMED_SOURCE: Array<Omit<StartupEntry, 'category'>> = [
   {
     id: 'verdant-skincare',
     name: 'Verdant Skincare',
@@ -148,14 +190,22 @@ const CONFIDENTIAL: Array<[string, string, string, string]> = [
   ['AI research notebook', 'Singapore', 'UI/UX Design', 'Structured prompts, sources and review history for research teams.'],
 ]
 
-const confidentialEntries: StartupEntry[] = CONFIDENTIAL.map(([name, region, service, note], index) => ({
-  id: `confidential-${index + 1}`,
-  name,
-  sector: 'Private engagement',
-  region,
-  service,
-  note,
+const NAMED: StartupEntry[] = NAMED_SOURCE.map((entry) => ({
+  ...entry,
+  category: categorizeStartup(entry),
 }))
+
+const confidentialEntries: StartupEntry[] = CONFIDENTIAL.map(([name, region, service, note], index) => {
+  const entry = {
+    id: `confidential-${index + 1}`,
+    name,
+    sector: 'Private engagement',
+    region,
+    service,
+    note,
+  }
+  return { ...entry, category: categorizeStartup(entry) }
+})
 
 export const startupEntries: StartupEntry[] = [...NAMED, ...confidentialEntries]
 
@@ -165,3 +215,8 @@ export const startupsByRegion: StartupGroup[] = startupRegions.map((region) => (
   label: region,
   entries: startupEntries.filter((entry) => entry.region === region),
 }))
+
+export const startupsByCategory = STARTUP_CATEGORIES.map((category) => ({
+  label: category,
+  entries: startupEntries.filter((entry) => entry.category === category),
+})).filter((group) => group.entries.length > 0)

@@ -1,12 +1,10 @@
-import { ProgressiveBlur } from "@/components/ProgressiveBlur";
 import { Footer, Navbar } from "@/components/site-shell";
+import { StartupsRoster } from "@/components/startups-roster";
 import { SITE } from "@/lib/data";
-import { startupEntries } from "@/lib/startups";
+import { categorizeStartup, STARTUP_CATEGORIES, startupEntries } from "@/lib/startups";
 import { getStartups } from "@/lib/cms/queries";
 import { CheckIcon } from "@/components/ui/check";
 import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
-import { EarthIcon } from "@/components/ui/earth";
-import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -64,15 +62,6 @@ const breadcrumbJsonLd = {
   ],
 };
 
-function initials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
-
 const SERVICES_COVERED = [
   "Brand Identity",
   "Web Design",
@@ -92,14 +81,24 @@ export default async function StartupsPage() {
     service: entry.service || "Studio collaboration",
     note: entry.description,
     slug: entry.slug ?? undefined,
+    link:
+      entry.websiteUrl && !entry.websiteUrl.includes("/work/")
+        ? entry.websiteUrl
+        : undefined,
     logoUrl: entry.logoUrl,
+    category: categorizeStartup({
+      name: entry.name,
+      sector: entry.sector || "Partners",
+      service: entry.service || "Studio collaboration",
+      note: entry.description,
+    }),
   }));
-  const liveGroups = Array.from(new Set(liveEntries.map((entry) => entry.region))).map((region) => ({
-    label: region,
-    entries: liveEntries.filter((entry) => entry.region === region),
-  }));
+  const liveGroups = STARTUP_CATEGORIES.map((category) => ({
+    label: category,
+    entries: liveEntries.filter((entry) => entry.category === category),
+  })).filter((group) => group.entries.length > 0);
   const startupEntries = liveEntries;
-  const startupsByRegion = liveGroups;
+  const startupsByCategory = liveGroups;
 
   return (
     <>
@@ -153,10 +152,10 @@ export default async function StartupsPage() {
               </div>
               <div className="rounded-2xl border border-[#141414]/[0.10] bg-white/80 p-4 shadow-sm backdrop-blur-xl sm:p-5">
                 <dt className="text-[10px] uppercase tracking-[0.16em] text-[#78756E] sm:text-xs">
-                  Markets
+                  Categories
                 </dt>
                 <dd className="mt-1 font-display text-3xl tabular-nums text-[#141414] sm:text-4xl">
-                  {startupsByRegion.length}
+                  {startupsByCategory.length}
                 </dd>
               </div>
               <div className="rounded-2xl border border-[#141414]/[0.10] bg-white/80 p-4 shadow-sm backdrop-blur-xl sm:p-5">
@@ -194,122 +193,11 @@ export default async function StartupsPage() {
               The roster
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#5C5A55] sm:text-base">
-              Organised by market. Named projects open the full case study; NDA
-              engagements are described by what we built.
+              Organised by category. Open a row for the summary, role, and the
+              next useful action.
             </p>
 
-            <div className="mt-12 space-y-14">
-              {startupsByRegion.map((group) => (
-                <div key={group.label}>
-                  <div className="flex items-center gap-3">
-                    <EarthIcon
-                      size={16}
-                      className="inline-flex items-center justify-center text-orange-600"
-                      aria-hidden="true"
-                    />
-                    <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-[#2E2D2A]">
-                      {group.label}
-                    </h3>
-                    <span
-                      className="h-px flex-1 bg-gradient-to-r from-[#141414]/[0.14] to-transparent"
-                      aria-hidden="true"
-                    />
-                    <span className="text-xs tabular-nums text-[#78756E]">
-                      {group.entries.length}
-                    </span>
-                  </div>
-
-                  <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {group.entries.map((entry) => {
-                      const body = (
-                        <>
-                          <ProgressiveBlur
-                            direction="top"
-                            blurLayers={5}
-                            blurIntensity={0.45}
-                            className="pointer-events-none absolute inset-x-0 top-0 h-16 rounded-t-2xl"
-                          />
-                          <ProgressiveBlur
-                            direction="bottom"
-                            blurLayers={5}
-                            blurIntensity={0.55}
-                            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 rounded-b-2xl"
-                          />
-                          <div className="relative z-10 flex items-start justify-between gap-3">
-                            {entry.logoUrl ? (
-                              <Image
-                                src={entry.logoUrl}
-                                alt={`${entry.name} logo`}
-                                width={40}
-                                height={40}
-                                className="size-10 shrink-0 rounded-full border border-[#141414]/[0.10] bg-white object-contain p-1"
-                              />
-                            ) : (
-                              <span
-                                aria-hidden="true"
-                                className="grid size-10 shrink-0 place-items-center rounded-full border border-orange-500/30 bg-[#F6F5F0] text-xs font-semibold text-[#141414]"
-                              >
-                                {initials(entry.name)}
-                              </span>
-                            )}
-                            {entry.slug ? (
-                              <span className="rounded-full border border-orange-500/30 bg-orange-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-orange-700">
-                                Case study
-                              </span>
-                            ) : (
-                              <span className="rounded-full border border-[#141414]/[0.10] bg-[#F6F5F0] px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-[#78756E]">
-                                NDA
-                              </span>
-                            )}
-                          </div>
-                          <h4 className="relative z-10 mt-4 text-base font-semibold text-[#141414]">
-                            {entry.name}
-                          </h4>
-                          <p className="relative z-10 mt-1 text-xs text-[#78756E]">
-                            {entry.sector} · {entry.region}
-                          </p>
-                          <p className="relative z-10 mt-3 text-sm leading-relaxed text-[#5C5A55]">
-                            {entry.note}
-                          </p>
-                          <div className="relative z-10 mt-4 flex items-center justify-between border-t border-[#141414]/[0.08] pt-3">
-                            <span className="text-[11px] text-[#78756E]">
-                              {entry.service}
-                            </span>
-                            {entry.slug && (
-                              <span className="inline-flex items-center gap-1 text-xs font-medium text-orange-600 transition-colors group-hover:text-orange-500">
-                                View
-                                <ArrowUpRightIcon
-                                  size={14}
-                                  className="inline-flex items-center justify-center transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                                  aria-hidden="true"
-                                />
-                              </span>
-                            )}
-                          </div>
-                        </>
-                      );
-
-                      const className =
-                        "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#141414]/[0.10] bg-white/85 p-5 shadow-sm backdrop-blur-xl transition-all hover:border-orange-500/50 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600";
-
-                      return entry.slug ? (
-                        <Link
-                          key={entry.id}
-                          href={`/work/${entry.slug}`}
-                          className={className}
-                        >
-                          {body}
-                        </Link>
-                      ) : (
-                        <article key={entry.id} className={className}>
-                          {body}
-                        </article>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <StartupsRoster groups={startupsByCategory} />
           </div>
         </section>
 

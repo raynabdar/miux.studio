@@ -42,7 +42,7 @@
     },
     {
       "name": "Project onboarding",
-      "description": "Visitors can submit a long-form project brief to start the onboarding process.",
+      "description": "Confirmed clients can open a private onboarding link and submit a multi-step project brief. Visitors without a valid code see a gate that points them to the contact form.",
       "user_flows": [
         "Navigate to /onboarding -> Fill in the project brief -> Indicate meeting preference -> Submit the onboarding form -> See the onboarding submission result",
         "Navigate to /onboarding -> Provide incomplete or invalid brief details -> Submit the onboarding form -> See validation feedback"

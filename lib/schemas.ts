@@ -79,19 +79,81 @@ export const onboardingSchema = z.object({
 
 export type OnboardingInput = z.infer<typeof onboardingSchema>
 
-export const teardownSchema = z.object({
-  name: z.string().trim().min(2, 'Please enter your name').max(100),
+export const ONBOARDING_SERVICES = [
+  'Brand identity',
+  'Web design',
+  'Web development',
+  'UI/UX design',
+  'AI automation',
+  'Campaigns',
+] as const
+
+export const intakeSchema = z.object({
+  accessCode: z.string().trim().max(120).optional().default(''),
+  company: z.string().trim().min(2, 'Please enter the company name').max(120),
+  contactName: z.string().trim().min(2, 'Please enter a contact name').max(100),
   email: z.string().trim().email('Please enter a valid email address').max(254),
-  website: z
-    .string()
-    .trim()
-    .min(4, 'Please enter your website address')
-    .max(300)
-    .refine((value) => /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(value), {
-      message: 'Please enter a valid website address',
-    }),
-  notes: z.string().trim().max(1000).optional(),
-  company: z.string().max(200).optional(),
+  phone: z.string().trim().max(40).optional().default(''),
+  services: z.array(z.enum(ONBOARDING_SERVICES)).min(1, 'Please select at least one service'),
+  goals: z.string().trim().min(10, 'Please describe the project goals').max(3000),
+  audience: z.string().trim().min(4, 'Please describe the audience').max(1000),
+  timeline: z.string().trim().min(2, 'Please share the timeline').max(200),
+  budget: z.string().trim().min(2, 'Please share the budget range').max(200),
+  hasBrandAssets: z.enum(['Yes', 'No', 'Partly']),
+  assetNotes: z.string().trim().max(1000).optional().default(''),
+  website: z.string().trim().max(300).optional().default(''),
+  communication: z.enum(['A call', 'A written proposal', 'Either']),
+  notes: z.string().trim().max(2000).optional().default(''),
+  honeypot: z.string().max(200).optional().default(''),
 })
+
+export type IntakeInput = z.infer<typeof intakeSchema>
+
+export function normalizeWebsiteUrl(value: string) {
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+}
+
+export const TEARDOWN_FOCUSES = [
+  'Clarity of the offer',
+  'First-screen hierarchy',
+  'Mobile experience',
+  'Conversion path',
+  'Technical speed',
+  'Something else',
+] as const
+
+export const teardownSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Please enter your name').max(100),
+    email: z.string().trim().email('Please enter a valid email address').max(254),
+    website: z
+      .string()
+      .trim()
+      .min(4, 'Please enter your website address')
+      .max(300)
+      .transform(normalizeWebsiteUrl)
+      .refine((value) => {
+        try {
+          const url = new URL(value)
+          return url.protocol === 'http:' || url.protocol === 'https:'
+        } catch {
+          return false
+        }
+      }, 'Please enter a valid website address'),
+    focus: z.enum(TEARDOWN_FOCUSES),
+    notes: z.string().trim().max(1000).optional().default(''),
+    company: z.string().max(200).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.focus === 'Something else' && value.notes.trim().length < 8) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['notes'],
+        message: 'Please describe what you want us to focus on.',
+      })
+    }
+  })
 
 export type TeardownInput = z.infer<typeof teardownSchema>

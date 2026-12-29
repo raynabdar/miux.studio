@@ -1,83 +1,80 @@
 'use client'
 
-import { useState } from 'react'
 import { ArrowUpRightIcon } from '@/components/ui/arrow-up-right'
 import { LoaderCircleIcon } from '@/components/ui/loader-circle'
+import { TEARDOWN_FOCUSES, normalizeWebsiteUrl, teardownSchema } from '@/lib/schemas'
+import { useState } from 'react'
 
 type Status = 'idle' | 'submitting' | 'success' | 'error'
-type FieldName = 'name' | 'email' | 'website'
-type FieldErrors = Partial<Record<FieldName, string>>
-
-const WEBSITE_PATTERN = /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}(\/.*)?$/i
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-function validateField(field: FieldName, rawValue: string): string | undefined {
-  const value = rawValue.trim()
-  if (field === 'name') {
-    if (value.length < 2) return 'Please enter your name'
-  } else if (field === 'email') {
-    if (!value) return 'Please enter your email address'
-    if (!EMAIL_PATTERN.test(value)) return 'Please enter a valid email address'
-  } else if (field === 'website') {
-    if (!value) return 'Please enter your website address'
-    if (value.length < 4 || !WEBSITE_PATTERN.test(value)) {
-      return 'Please enter a valid website address'
-    }
-  }
-  return undefined
-}
 
 export function TeardownForm() {
   const [status, setStatus] = useState<Status>('idle')
   const [message, setMessage] = useState('')
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
-
-  function handleBlur(field: FieldName, value: string) {
-    const error = validateField(field, value)
-    setFieldErrors((prev) => ({ ...prev, [field]: error }))
-  }
-
-  function handleChange(field: FieldName, value: string) {
-    if (!fieldErrors[field]) return
-    const error = validateField(field, value)
-    setFieldErrors((prev) => ({ ...prev, [field]: error }))
-  }
+  const [focus, setFocus] = useState<(typeof TEARDOWN_FOCUSES)[number]>('Clarity of the offer')
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
-    const data = new FormData(form)
-
-    const nextErrors: FieldErrors = {
-      name: validateField('name', String(data.get('name') ?? '')),
-      email: validateField('email', String(data.get('email') ?? '')),
-      website: validateField('website', String(data.get('website') ?? '')),
+    const raw = new FormData(form)
+    const payload = {
+      name: String(raw.get('name') ?? ''),
+      email: String(raw.get('email') ?? ''),
+      website: String(raw.get('website') ?? ''),
+      focus,
+      notes: String(raw.get('notes') ?? ''),
+      company: String(raw.get('company') ?? ''),
     }
-    setFieldErrors(nextErrors)
-    const firstError = nextErrors.name || nextErrors.email || nextErrors.website
-    if (firstError) {
+
+    const parsed = teardownSchema.safeParse(payload)
+    if (!parsed.success) {
+      const next: Record<string, string> = {}
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? 'form')
+        if (!next[key]) next[key] = issue.message
+      }
+      setFieldErrors(next)
       setStatus('error')
-      setMessage(firstError)
+      setMessage(parsed.error.issues[0]?.message || 'Please check the form.')
       return
     }
 
-    const subject = encodeURIComponent(
-      `[MIUX STUDIO] Free Website Teardown Request — ${String(data.get('website') ?? '')}`,
-    )
-    const body = encodeURIComponent(
-      [
-        `Name: ${String(data.get('name') ?? '')}`,
-        `Email: ${String(data.get('email') ?? '')}`,
-        `Website: ${String(data.get('website') ?? '')}`,
-        data.get('notes') ? `Notes: ${String(data.get('notes'))}` : null,
-      ]
-        .filter(Boolean)
-        .join('\n'),
-    )
-    window.location.href = `mailto:hello@miux.studio?subject=${subject}&body=${body}`
-    setStatus('success')
-    setMessage('Your email client has been opened with your teardown request. We reply within two working days.')
-    form.reset()
+    setFieldErrors({})
+    setStatus('submitting')
+    setMessage('')
+
+    try {
+      const response = await fetch('/api/teardown', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(parsed.data),
+      })
+      const result = (await response.json().catch(() => null)) as
+        | { ok?: boolean; fallback?: string; error?: string }
+        | null
+
+      if (response.ok && result?.ok) {
+        setStatus('success')
+        setMessage('Thanks — your teardown request was sent. We reply within two working days.')
+        form.reset()
+        setFocus('Clarity of the offer')
+        return
+      }
+
+      if (result?.fallback === 'mailto') {
+        const website = normalizeWebsiteUrl(payload.website)
+        window.location.href = `mailto:hello@miux.studio?subject=${encodeURIComponent(`[MIUX STUDIO] Free Website Teardown Request — ${website}`)}&body=${encodeURIComponent(`Name: ${payload.name}\nEmail: ${payload.email}\nWebsite: ${website}\nFocus: ${focus}\nNotes: ${payload.notes}`)}`
+        setStatus('success')
+        setMessage('Email delivery is not configured yet. Your email client should open with the teardown request.')
+        return
+      }
+
+      setStatus('error')
+      setMessage(result?.error || 'We could not send the request. Please try again or email hello@miux.studio.')
+    } catch {
+      setStatus('error')
+      setMessage('We could not send the request. Please try again or email hello@miux.studio.')
+    }
   }
 
   const fieldClass =
@@ -85,121 +82,82 @@ export function TeardownForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor="teardown-name" className="text-xs font-medium uppercase tracking-[0.14em] text-[#5C5A55]">
-            Your name
-          </label>
-          <input
-            id="teardown-name"
-            name="name"
-            type="text"
-            required
-            autoComplete="name"
-            maxLength={100}
-            aria-invalid={Boolean(fieldErrors.name)}
-            aria-describedby={fieldErrors.name ? 'teardown-name-error' : undefined}
-            onBlur={(e) => handleBlur('name', e.currentTarget.value)}
-            onChange={(e) => handleChange('name', e.currentTarget.value)}
-            className={fieldClass}
-          />
-          {fieldErrors.name && (
-            <p id="teardown-name-error" role="alert" className="mt-1.5 text-xs text-orange-600">
-              {fieldErrors.name}
-            </p>
-          )}
+      <fieldset disabled={status === 'submitting'} className="space-y-5 border-0 p-0">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="teardown-name" className="text-xs font-medium uppercase tracking-[0.14em] text-[#5C5A55]">
+              Your name
+            </label>
+            <input id="teardown-name" name="name" type="text" required autoComplete="name" maxLength={100} className={fieldClass} />
+            {fieldErrors.name ? <p className="mt-1.5 text-xs text-orange-600">{fieldErrors.name}</p> : null}
+          </div>
+          <div>
+            <label htmlFor="teardown-email" className="text-xs font-medium uppercase tracking-[0.14em] text-[#5C5A55]">
+              Email
+            </label>
+            <input id="teardown-email" name="email" type="email" required autoComplete="email" maxLength={254} className={fieldClass} />
+            {fieldErrors.email ? <p className="mt-1.5 text-xs text-orange-600">{fieldErrors.email}</p> : null}
+          </div>
         </div>
+
         <div>
-          <label htmlFor="teardown-email" className="text-xs font-medium uppercase tracking-[0.14em] text-[#5C5A55]">
-            Email
+          <label htmlFor="teardown-website" className="text-xs font-medium uppercase tracking-[0.14em] text-[#5C5A55]">
+            Website to review
           </label>
-          <input
-            id="teardown-email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            maxLength={254}
-            aria-invalid={Boolean(fieldErrors.email)}
-            aria-describedby={fieldErrors.email ? 'teardown-email-error' : undefined}
-            onBlur={(e) => handleBlur('email', e.currentTarget.value)}
-            onChange={(e) => handleChange('email', e.currentTarget.value)}
-            className={fieldClass}
-          />
-          {fieldErrors.email && (
-            <p id="teardown-email-error" role="alert" className="mt-1.5 text-xs text-orange-600">
-              {fieldErrors.email}
-            </p>
-          )}
+          <input id="teardown-website" name="website" type="text" inputMode="url" required placeholder="yourdomain.com" maxLength={300} className={fieldClass} />
+          {fieldErrors.website ? <p className="mt-1.5 text-xs text-orange-600">{fieldErrors.website}</p> : null}
         </div>
-      </div>
 
-      <div>
-        <label htmlFor="teardown-website" className="text-xs font-medium uppercase tracking-[0.14em] text-[#5C5A55]">
-          Website to review
-        </label>
-        <input
-          id="teardown-website"
-          name="website"
-          type="text"
-          inputMode="url"
-          required
-          placeholder="yourdomain.com"
-          maxLength={300}
-          aria-invalid={Boolean(fieldErrors.website)}
-          aria-describedby={fieldErrors.website ? 'teardown-website-error' : undefined}
-          onBlur={(e) => handleBlur('website', e.currentTarget.value)}
-          onChange={(e) => handleChange('website', e.currentTarget.value)}
-          className={fieldClass}
-        />
-        {fieldErrors.website && (
-          <p id="teardown-website-error" role="alert" className="mt-1.5 text-xs text-orange-600">
-            {fieldErrors.website}
-          </p>
-        )}
-      </div>
+        <div>
+          <label htmlFor="teardown-focus" className="text-xs font-medium uppercase tracking-[0.14em] text-[#5C5A55]">
+            What should we focus on?
+          </label>
+          <select
+            id="teardown-focus"
+            value={focus}
+            onChange={(event) => setFocus(event.target.value as (typeof TEARDOWN_FOCUSES)[number])}
+            className={fieldClass}
+          >
+            {TEARDOWN_FOCUSES.map((option) => (
+              <option key={option}>{option}</option>
+            ))}
+          </select>
+        </div>
 
-      <div>
-        <label htmlFor="teardown-notes" className="text-xs font-medium uppercase tracking-[0.14em] text-[#5C5A55]">
-          Anything specific? <span className="normal-case tracking-normal">(optional)</span>
-        </label>
-        <textarea
-          id="teardown-notes"
-          name="notes"
-          rows={4}
-          maxLength={1000}
-          placeholder="Conversion, positioning, speed, mobile — tell us what to focus on."
-          className={fieldClass}
-        />
-      </div>
+        <div>
+          <label htmlFor="teardown-notes" className="text-xs font-medium uppercase tracking-[0.14em] text-[#5C5A55]">
+            {focus === 'Something else' ? 'Describe the focus' : 'Anything specific?'}{' '}
+            <span className="normal-case tracking-normal">{focus === 'Something else' ? '' : '(optional)'}</span>
+          </label>
+          <textarea id="teardown-notes" name="notes" rows={4} maxLength={1000} className={fieldClass} />
+          {fieldErrors.notes ? <p className="mt-1.5 text-xs text-orange-600">{fieldErrors.notes}</p> : null}
+        </div>
 
-      <div className="hidden" aria-hidden="true">
-        <label htmlFor="teardown-company">Company</label>
-        <input id="teardown-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
-      </div>
+        <div className="hidden" aria-hidden="true">
+          <label htmlFor="teardown-company">Company</label>
+          <input id="teardown-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+        </div>
 
-      <button
-        type="submit"
-        disabled={status === 'submitting'}
-        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#141414] px-7 py-3.5 text-sm font-semibold text-[#F6F5F0] transition-colors hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-      >
-        {status === 'submitting' ? (
-          <>
-            <LoaderCircleIcon size={16} className="inline-flex items-center justify-center animate-spin" aria-hidden="true" />
-            Sending
-          </>
-        ) : (
-          <>
-            Request the teardown
-            <ArrowUpRightIcon size={16} className="inline-flex items-center justify-center" aria-hidden="true" />
-          </>
-        )}
-      </button>
+        <button
+          type="submit"
+          disabled={status === 'submitting'}
+          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#141414] px-7 py-3.5 text-sm font-semibold text-[#F6F5F0] transition-colors hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        >
+          {status === 'submitting' ? (
+            <>
+              <LoaderCircleIcon size={16} className="inline-flex items-center justify-center animate-spin" aria-hidden="true" />
+              Sending
+            </>
+          ) : (
+            <>
+              Request the teardown
+              <ArrowUpRightIcon size={16} className="inline-flex items-center justify-center" aria-hidden="true" />
+            </>
+          )}
+        </button>
+      </fieldset>
 
-      <p
-        aria-live="polite"
-        className={`text-sm ${status === 'error' ? 'text-orange-600' : 'text-[#5C5A55]'}`}
-      >
+      <p aria-live="polite" className={`text-sm ${status === 'error' ? 'text-orange-600' : 'text-[#5C5A55]'}`}>
         {message}
       </p>
     </form>
