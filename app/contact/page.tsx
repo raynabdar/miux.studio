@@ -85,7 +85,10 @@ export default function ContactPage() {
           `We could not send your enquiry. Please try again or email ${contact.email}.`,
       })
     } catch {
-      openMailtoFallback(data)
+      setServerStatus({
+        type: 'error',
+        message: `We could not confirm your enquiry was sent. Please try again or email ${contact.email}.`,
+      })
     }
   }
 
@@ -130,8 +133,9 @@ export default function ContactPage() {
               <form
                 onSubmit={handleSubmit(onSubmit)}
                 noValidate
-                className="mt-10 grid gap-6 sm:grid-cols-2"
+                className="mt-10"
               >
+              <fieldset disabled={isSubmitting} className="grid min-w-0 gap-6 border-0 p-0 sm:grid-cols-2">
                 {/* Honeypot field for spam prevention */}
                 <input
                   {...register('website')}
@@ -324,6 +328,7 @@ export default function ContactPage() {
                     )}
                   </MagneticButton>
                 </div>
+              </fieldset>
               </form>
             </div>
 

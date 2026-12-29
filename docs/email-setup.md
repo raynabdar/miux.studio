@@ -17,7 +17,7 @@ Do not invent DNS values. Copy every record from the Cloudflare and Resend dashb
 3. Enable Email Routing. Cloudflare will offer to add the MX records and the SPF TXT record it needs.
 4. Create a custom address `hello@miux.studio` and forward it to the owner's inbox.
 5. Confirm the destination address from the verification email Cloudflare sends.
-6. In **DNS**, replace the existing `v=spf1 -all` TXT record. Keep only the SPF value Cloudflare Email Routing provides. Do not leave `-all` in place, and do not add a second SPF TXT record.
+6. In **DNS**, replace the existing `v=spf1 -all` TXT record at the name Cloudflare shows. Keep only the SPF value Cloudflare Email Routing provides for that same name. Do not leave `-all` in place, and do not add a second SPF TXT record on that same name.
 
 Cloudflare documents this flow at [Email Routing](https://developers.cloudflare.com/email-routing/).
 
@@ -26,7 +26,7 @@ Cloudflare documents this flow at [Email Routing](https://developers.cloudflare.
 1. Sign in at [resend.com](https://resend.com) and add the domain `miux.studio`.
 2. Copy the DKIM, SPF, and return-path records Resend shows for that domain. The dashboard is the source of truth for names and values.
 3. In Cloudflare DNS, add those records exactly as Resend lists them.
-4. If Resend's SPF include and Cloudflare Email Routing's SPF both need to exist, merge them into **one** TXT record. Do not publish two SPF records.
+4. Keep each dashboard-provided DNS name unchanged. SPF must be unique **per identical DNS name**, not across the whole zone. If Cloudflare Email Routing and Resend both publish SPF on the same name, merge those values into one TXT record for that name. If Resend places SPF on a different name, such as `send`, leave that record separate.
 5. Wait until Resend marks the domain verified.
 6. Create an API key in Resend.
 
@@ -45,3 +45,5 @@ In the Vercel project for this site, add:
 Then redeploy. After that, `/contact` posts to `/api/contact`, Resend sends the enquiry, and replies go to the visitor because `reply-to` is set to their address.
 
 `CONTACT_FROM_EMAIL` must use a domain Resend has verified. If the domain is not verified yet, sending will fail even if the API key is present.
+
+The public site still displays `hello@miux.studio`. If `RESEND_API_KEY` is missing, the mailto fallback also uses that public address. `CONTACT_TO_EMAIL` is the Resend destination and can differ, but keep it equal to `hello@miux.studio` unless you intentionally want enquiries delivered somewhere else.

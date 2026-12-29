@@ -62,6 +62,7 @@ export async function POST(request: Request) {
         Authorization: `Bearer ${config.apiKey}`,
         'Content-Type': 'application/json',
       },
+      signal: AbortSignal.timeout(10_000),
       body: JSON.stringify({
         from: config.from,
         to: [config.to],

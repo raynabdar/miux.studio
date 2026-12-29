@@ -4,6 +4,23 @@ type Bucket = {
 }
 
 const buckets = new Map<string, Bucket>()
+const MAX_BUCKETS = 5000
+
+function pruneExpired(now: number) {
+  for (const [key, bucket] of buckets) {
+    if (bucket.resetAt <= now) buckets.delete(key)
+  }
+
+  if (buckets.size <= MAX_BUCKETS) return
+
+  const overflow = buckets.size - MAX_BUCKETS
+  let removed = 0
+  for (const key of buckets.keys()) {
+    buckets.delete(key)
+    removed += 1
+    if (removed >= overflow) break
+  }
+}
 
 export function rateLimit(
   key: string,
@@ -11,6 +28,7 @@ export function rateLimit(
   windowMs = 10 * 60 * 1000,
 ) {
   const now = Date.now()
+  pruneExpired(now)
   const current = buckets.get(key)
 
   if (!current || current.resetAt <= now) {
