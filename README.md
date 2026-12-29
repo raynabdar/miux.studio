@@ -136,10 +136,10 @@ challenge suspicious sign-ups in the Clerk dashboard.
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `RESEND_API_KEY` | Yes for forms | Resend API key |
-| `CONTACT_TO_EMAIL` | Yes for forms | Inbox that receives enquiries and onboarding submissions |
-| `CONTACT_FROM_EMAIL` | Yes for forms | Verified sender address in Resend |
+| `CONTACT_TO_EMAIL` | No | Inbox that receives contact-form enquiries. Defaults to `hello@miux.studio` |
+| `CONTACT_FROM_EMAIL` | No | Verified Resend sender. Defaults to `Miux Studio <hello@miux.studio>` |
 
-Without these three, both form endpoints return `503` with a message telling the visitor to email directly — they never fake a success.
+If `RESEND_API_KEY` is missing, the contact form opens a prefilled `mailto:` so enquiries still work. Setup steps for Cloudflare Email Routing, Resend DNS, and Vercel are in [`docs/email-setup.md`](docs/email-setup.md).
 
 ## Routes
 
