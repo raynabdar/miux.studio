@@ -6,7 +6,12 @@ import {
   type TestimonialItem,
 } from "@/lib/testimonials";
 import { cn } from "@/lib/utils";
-import type { CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 
 function initials(name: string) {
   return name
@@ -28,6 +33,7 @@ function TestimonialCard({
 }) {
   return (
     <figure
+      data-testimonial-card={fluid ? undefined : ""}
       className={cn(
         "flex h-full flex-col justify-between rounded-2xl border border-[#141414]/[0.10] bg-white/88 p-5 shadow-[0_12px_36px_-18px_rgba(20,20,20,0.09)] transition-[border-color,transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-orange-500/70 hover:shadow-[0_18px_40px_-20px_rgba(249,115,22,0.35)] sm:p-6",
         fluid
@@ -66,6 +72,10 @@ function TestimonialCard({
   );
 }
 
+function repeatItems(items: TestimonialItem[], times: number) {
+  return Array.from({ length: Math.max(times, 1) }, () => items).flat();
+}
+
 function MarqueeRow({
   items,
   reverse = false,
@@ -75,13 +85,41 @@ function MarqueeRow({
   reverse?: boolean;
   duration: string;
 }) {
-  const half = [...items, ...items];
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [repeats, setRepeats] = useState(6);
+
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row || items.length === 0) return;
+
+    const update = () => {
+      const card = row.querySelector<HTMLElement>("[data-testimonial-card]");
+      const cardWidth = card?.offsetWidth ?? 360;
+      const gap = 16;
+      const setWidth = items.length * (cardWidth + gap);
+      const needed = Math.max(
+        2,
+        Math.ceil((row.clientWidth + cardWidth) / Math.max(setWidth, 1)),
+      );
+      setRepeats((current) => (current === needed ? current : needed));
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [items.length]);
+
+  const half = repeatItems(items, repeats);
 
   return (
-    <div className="overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+    <div
+      ref={rowRef}
+      className="overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
+    >
       <div
         className={cn(
-          "flex w-max gap-4 pr-4 group-hover/testimonials:[animation-play-state:paused] group-focus-within/testimonials:[animation-play-state:paused]",
+          "flex w-max gap-4 pr-4",
           reverse ? "animate-marquee-reverse" : "animate-marquee",
         )}
         style={{ "--duration": duration } as CSSProperties}
@@ -113,6 +151,7 @@ function ClientFeedback({
   className?: string;
   items?: TestimonialItem[];
 }) {
+  const [paused, setPaused] = useState(false);
   const visibleItems = items.length > 0 ? items : TESTIMONIALS_DATA;
   const secondRow = [
     ...visibleItems.slice(Math.ceil(visibleItems.length / 2)),
@@ -124,8 +163,9 @@ function ClientFeedback({
       id="testimonials"
       aria-label="Client testimonials"
       data-testimonials-marquee=""
+      data-paused={paused ? "true" : "false"}
       className={cn(
-        "group/testimonials relative overflow-hidden bg-[#F6F5F0] py-16 text-[#141414] sm:py-24",
+        "relative scroll-mt-24 overflow-hidden bg-[#F6F5F0] py-16 text-[#141414] sm:scroll-mt-28 sm:py-24",
         className,
       )}
     >
@@ -145,6 +185,14 @@ function ClientFeedback({
           </span>
           .
         </p>
+        <button
+          type="button"
+          className="mt-5 inline-flex items-center justify-center rounded-full border border-[#141414]/[0.12] bg-white/80 px-4 py-2 text-xs font-semibold tracking-wide text-[#141414] transition-colors hover:border-orange-500/70 hover:text-orange-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 motion-reduce:hidden"
+          aria-pressed={paused}
+          onClick={() => setPaused((current) => !current)}
+        >
+          {paused ? "Play testimonials" : "Pause testimonials"}
+        </button>
       </div>
 
       <div
