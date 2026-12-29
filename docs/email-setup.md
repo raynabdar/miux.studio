@@ -41,9 +41,22 @@ In the Vercel project for this site, add:
 | `RESEND_API_KEY` | The Resend API key |
 | `CONTACT_TO_EMAIL` | `hello@miux.studio` (optional; this is the default) |
 | `CONTACT_FROM_EMAIL` | `Miux Studio <hello@miux.studio>` (optional; this is the default) |
+| `ONBOARDING_ACCESS_CODES` | Comma-separated private codes, for example `acme-2026,northline-2026` |
 
 Then redeploy. After that, `/contact` posts to `/api/contact`, Resend sends the enquiry, and replies go to the visitor because `reply-to` is set to their address.
 
 `CONTACT_FROM_EMAIL` must use a domain Resend has verified. If the domain is not verified yet, sending will fail even if the API key is present.
 
 The public site still displays `hello@miux.studio`. If `RESEND_API_KEY` is missing, the mailto fallback also uses that public address. `CONTACT_TO_EMAIL` is the Resend destination and can differ, but keep it equal to `hello@miux.studio` unless you intentionally want enquiries delivered somewhere else.
+
+## Onboarding private links
+
+`/onboarding` is for confirmed clients. Send a link in this form:
+
+`https://www.miux.studio/onboarding?code=acme-2026`
+
+The `code` value must match one of the comma-separated values in `ONBOARDING_ACCESS_CODES`. Without a valid code, visitors see a gate that points them to `/contact`.
+
+If `ONBOARDING_ACCESS_CODES` is empty, `/onboarding` stays reachable in development and is gated in production.
+
+Teardown and onboarding submissions use the same Resend variables as the contact form. Owner emails set `reply-to` to the submitter. The submitter also receives a confirmation email.

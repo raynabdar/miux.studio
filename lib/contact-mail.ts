@@ -11,7 +11,44 @@ export function getContactMailConfig() {
   }
 }
 
-function escapeHtml(value: string) {
+export async function sendResendEmail(input: {
+  to: string | string[]
+  replyTo?: string
+  subject: string
+  text: string
+  html: string
+}) {
+  const config = getContactMailConfig()
+  if (!config.apiKey) {
+    return { ok: false as const, missingKey: true }
+  }
+
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${config.apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      signal: AbortSignal.timeout(10_000),
+      body: JSON.stringify({
+        from: config.from,
+        to: Array.isArray(input.to) ? input.to : [input.to],
+        reply_to: input.replyTo,
+        subject: input.subject,
+        text: input.text,
+        html: input.html,
+      }),
+    })
+
+    if (!response.ok) return { ok: false as const, missingKey: false }
+    return { ok: true as const, missingKey: false }
+  } catch {
+    return { ok: false as const, missingKey: false }
+  }
+}
+
+export function escapeHtml(value: string) {
   return value
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
