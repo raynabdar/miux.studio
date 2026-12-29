@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { SITE } from '@/lib/data'
 
 export const metadata: Metadata = {
-  title: 'Contact | MIUX STUDIO',
+  title: 'Contact',
   description:
     'Start a conversation with MIUX STUDIO. Brand identity, web design, web development, UI/UX, and campaigns across Asia and the UAE.',
   alternates: {

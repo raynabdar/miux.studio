@@ -33,7 +33,7 @@ const TEARDOWN_FAQS = [
 ] as const
 
 export const metadata: Metadata = {
-  title: 'Free Website Teardown | MIUX STUDIO',
+  title: 'Free Website Teardown',
   description:
     'Send us your URL and get a free five-point website teardown within two working days — clarity, hierarchy, mobile, conversion path, and speed. No obligation.',
   alternates: {

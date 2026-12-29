@@ -11,7 +11,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Startups & Businesses We Work With | MIUX STUDIO",
+  title: "Startups & Businesses We Work With",
   description:
     "48+ startups and businesses across APAC and the UAE trust MIUX STUDIO for brand identity, web design, product interfaces and AI systems. See the roster and selected case studies.",
   alternates: {

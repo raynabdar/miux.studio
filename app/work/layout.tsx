@@ -5,7 +5,7 @@ const DESCRIPTION =
   'Selected case studies from MIUX STUDIO — brand identities, websites, digital products and campaigns built for teams across APAC and the UAE.'
 
 export const metadata: Metadata = {
-  title: 'Work & Case Studies | MIUX STUDIO',
+  title: 'Work & Case Studies',
   description: DESCRIPTION,
   alternates: {
     canonical: '/work',

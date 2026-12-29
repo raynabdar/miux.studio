@@ -33,8 +33,8 @@ const timelineData = [
 const TimelineBlock01 = () => {
   return (
     <div className="overflow-hidden">
-      <div className="mx-auto max-w-7xl px-3 sm:px-6 md:px-8 lg:px-16">
-        <div className="px-4 py-10 sm:px-8 md:px-12 md:py-16 lg:px-16 lg:py-20">
+      <div className="site-container">
+        <div className="py-10 md:py-16 lg:py-20">
           <div className="mx-auto max-w-2xl space-y-4 text-center">
             <Badge
               variant="outline"

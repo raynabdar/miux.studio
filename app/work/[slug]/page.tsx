@@ -24,7 +24,9 @@ export async function generateMetadata({
   if (!project) return {}
 
   return {
-    title: `${project.title} — ${project.category} Case Study | ${SITE.name}`,
+    title: {
+      absolute: `${project.title} — ${project.category} Case Study | Miux Studio`,
+    },
     description: project.description,
     alternates: { canonical: `/work/${project.slug}` },
     openGraph: {
@@ -61,7 +63,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
     image: project.image,
     about: project.category,
     keywords: project.services.join(', '),
-    creator: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    creator: { '@id': `${SITE.url}/#organization` },
     mainEntityOfPage: `${SITE.url}/work/${project.slug}`,
   }
 
