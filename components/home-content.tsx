@@ -168,17 +168,12 @@ function Hero() {
           <FluxPixelBackground areaRef={panelRef} />
         </div>
 
-        {/* Progressive concentric backdrop-blur rings softening the pixel grid along the curved fade */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[4] select-none"
-        >
-          <div className="hero-arc-blur-1 absolute inset-0" />
-          <div className="hero-arc-blur-2 absolute inset-0" />
-          <div className="hero-arc-blur-3 absolute inset-0" />
-        </div>
+          className="hero-arc-fade pointer-events-none absolute inset-0 z-[4] select-none"
+        />
 
-        <div className="relative z-10 mx-auto flex flex-1 w-full max-w-[1150px] flex-col px-4 pt-24 pb-24 sm:px-6 sm:pt-28 sm:pb-36 lg:px-8 lg:pb-44">
+        <div className="site-container relative z-10 flex flex-1 flex-col pt-24 pb-24 sm:pt-28 sm:pb-36 lg:pb-44">
           <div className="flex flex-1 flex-col items-center justify-center py-8 sm:py-12">
             <div className="flex w-full max-w-[920px] flex-col items-center text-center">
               {/* Founder Avatars Pill — kept as is */}
@@ -192,7 +187,7 @@ function Hero() {
               >
                 <Link
                   href="/startups"
-                  className="group relative inline-flex w-max flex-row flex-nowrap items-center justify-center gap-2 overflow-hidden rounded-full border border-white/75 bg-white/42 px-2.5 py-1.5 backdrop-blur-2xl backdrop-saturate-[1.85] transition-all duration-300 ease-out hover:border-orange-500/55 hover:bg-white/58 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:gap-3.5 sm:px-4 sm:py-2"
+                  className="group relative inline-flex w-max flex-row flex-nowrap items-center justify-center gap-2 overflow-hidden rounded-full border border-white/75 bg-white/72 px-2.5 py-1.5 transition-all duration-300 ease-out hover:border-orange-500/55 hover:bg-white/86 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:gap-3.5 sm:px-4 sm:py-2"
                   style={{
                     boxShadow:
                       "0 14px 36px -14px rgba(234, 88, 12, 0.28), 0 4px 14px -6px rgba(20, 20, 20, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.3)",
@@ -390,7 +385,7 @@ function Hero() {
             </div>
           </div>
 
-          <dl className="mx-auto w-full max-w-[760px] rounded-2xl border border-white/75 bg-white/48 backdrop-blur-2xl backdrop-saturate-[1.8] shadow-[0_14px_36px_-18px_rgba(234,88,12,0.32),inset_0_1px_1px_rgba(255,255,255,0.92)]">
+          <dl className="mx-auto w-full max-w-[760px] rounded-2xl border border-white/75 bg-white/78 shadow-[0_14px_36px_-18px_rgba(234,88,12,0.32),inset_0_1px_1px_rgba(255,255,255,0.92)]">
             <div className="grid grid-cols-3">
               {HERO_STATS.map((stat, index) => (
                 <div
@@ -551,7 +546,7 @@ function ServicesSection() {
       <div
         ref={previewCardRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-50 hidden overflow-hidden rounded-xl opacity-0 shadow-2xl will-change-[transform,opacity] lg:block"
+        className="pointer-events-none fixed left-0 top-0 z-50 hidden overflow-hidden rounded-xl opacity-0 shadow-2xl lg:block"
       >
         <div className="relative h-[180px] w-[280px] overflow-hidden rounded-xl border border-[#141414]/[0.10] bg-[#ECEAE3]">
           {STUDIO_SERVICES.map((service, index) => {
@@ -563,11 +558,10 @@ function ServicesSection() {
                 alt=""
                 fill
                 sizes="280px"
-                className="object-cover transition-all duration-500 ease-out"
+                className="object-cover transition-[opacity,transform] duration-500 ease-out"
                 style={{
                   opacity: active ? 1 : 0,
-                  transform: active ? "scale(1)" : "scale(1.08)",
-                  filter: active ? "none" : "blur(8px)",
+                  transform: active ? "scale(1)" : "scale(1.04)",
                 }}
               />
             );
@@ -583,7 +577,7 @@ function ServicesSection() {
         ease="power2.out"
         stagger={0.08}
         threshold={0.08}
-        className="relative z-10 mx-auto w-full max-w-[1100px]"
+        className="site-container relative z-10"
       >
         <div className="mx-auto mb-10 flex max-w-2xl flex-col items-center gap-4 text-center sm:mb-14">
           <div>
@@ -807,7 +801,7 @@ function Work() {
         ease="power2.out"
         stagger={0.08}
         threshold={0.08}
-        className="relative z-10 mx-auto mb-14 flex w-full max-w-[1180px] flex-col items-center gap-4 px-5 text-center sm:mb-20"
+        className="site-container relative z-10 mb-14 flex flex-col items-center gap-4 text-center sm:mb-20"
       >
         <div className="flex flex-col items-center">
           <span className="font-display text-sm italic text-orange-700">
@@ -858,7 +852,7 @@ function Work() {
       {/* Bigger interactive folders that glide into horizontal alignment on scroll */}
       <div
         ref={gridRef}
-        className="relative z-10 mx-auto grid w-full max-w-[1340px] grid-cols-1 items-start gap-16 px-4 pt-12 sm:px-6 lg:grid-cols-3 lg:gap-8 lg:pt-16"
+        className="site-container relative z-10 grid grid-cols-1 items-start gap-16 pt-12 lg:grid-cols-3 lg:gap-8 lg:pt-16"
       >
         {WORK_FOLDERS.map((group, index) => {
           const isFolderOpen = openIndex === index;
@@ -877,7 +871,7 @@ function Work() {
                 cardSlotRefs.current[index] = el;
               }}
               className={cn(
-                "relative flex flex-col items-center text-center will-change-transform",
+                "relative flex flex-col items-center text-center",
                 isFolderOpen ? "z-30" : "z-10",
               )}
             >
@@ -923,7 +917,7 @@ function Work() {
       {/* Smooth aligned brief bar revealed once all folders settle horizontally */}
       <div
         ref={briefBarRef}
-        className="relative z-10 mx-auto mt-12 w-full max-w-[1100px] px-5 sm:mt-16"
+        className="site-container relative z-10 mt-12 sm:mt-16"
       >
         <div className="flex flex-col items-center justify-between gap-4 rounded-3xl border border-[#141414]/10 bg-white/65 px-6 py-5 text-center backdrop-blur-xl sm:flex-row sm:px-8 sm:text-left">
           <div className="max-w-2xl">
@@ -980,7 +974,7 @@ function Stats() {
       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 680px" }}
       className="relative bg-[#F6F5F0] py-14 sm:py-22 px-3 sm:px-5 overflow-hidden"
     >
-      <div className="relative z-10 mx-auto max-w-[1150px]">
+      <div className="site-container relative z-10">
         <BentoFeatures as="div" accent="#f97316" />
       </div>
     </section>
@@ -1056,37 +1050,6 @@ function FinalCTA() {
 /*  MAIN PAGE EXPORT                                                     */
 /* ───────────────────────────────────────────────────────────────────── */
 
-function StickyHalfMoonBlur() {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    let shown = false;
-    const onScroll = () => {
-      // Only activate after scrolling past the hero section so blur never hides the hero section
-      const next = window.scrollY > 520;
-      if (next !== shown) {
-        shown = next;
-        setVisible(next);
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "pointer-events-none fixed bottom-0 left-1/2 -translate-x-1/2 z-40 hidden sm:block w-full max-w-[850px] h-20 overflow-hidden select-none transform-gpu will-change-[opacity] transition-opacity duration-500",
-        visible ? "opacity-100" : "opacity-0",
-      )}
-    >
-      <div className="w-full h-[200%] rounded-t-[100%] backdrop-blur-xl [mask-image:radial-gradient(ellipse_100%_100%_at_bottom,black_35%,transparent_96%)]" />
-    </div>
-  );
-}
-
 export default function HomeContent({
   plans,
   testimonials: testimonialRows,
@@ -1150,8 +1113,6 @@ export default function HomeContent({
       </main>
       <Footer />
 
-      {/* Sticky half-moon shape rounded blur: hidden on Hero section, active while scrolling below */}
-      <StickyHalfMoonBlur />
     </div>
   );
 }

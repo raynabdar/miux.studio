@@ -659,12 +659,12 @@ export default function PricingSection5({
       id="pricing"
       aria-label="Pricing and plans"
       className={cn(
-        "relative scroll-mt-24 overflow-hidden bg-[#F6F5F0] px-5 py-24 text-[#141414] sm:scroll-mt-28 sm:py-32",
+        "relative scroll-mt-24 overflow-hidden bg-[#F6F5F0] py-24 text-[#141414] sm:scroll-mt-28 sm:py-32",
         className
       )}
       ref={pricingRef}
     >
-      <div className="mx-auto max-w-7xl">
+      <div className="site-container">
         <article className="mx-auto mb-10 flex max-w-2xl flex-col items-center space-y-4 text-center sm:mb-12">
           <h2 className="mb-4 text-4xl font-semibold tracking-[-0.04em] text-[#141414] md:text-6xl">
             <VerticalCutReveal

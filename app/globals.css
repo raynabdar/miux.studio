@@ -197,7 +197,6 @@ body::after {
   pointer-events: none;
   opacity: 0.03;
   transform: translateZ(0);
-  will-change: transform;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 128px 128px;
@@ -361,64 +360,14 @@ body::after {
   );
 }
 
-.hero-arc-blur-1 {
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  -webkit-mask-image: radial-gradient(
-    86% 96% at 50% 4%,
+.hero-arc-fade {
+  background: linear-gradient(
+    to bottom,
     transparent 0%,
-    transparent 64%,
-    rgba(0, 0, 0, 0.9) 79%,
-    rgba(0, 0, 0, 0.45) 92%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    86% 96% at 50% 4%,
-    transparent 0%,
-    transparent 64%,
-    rgba(0, 0, 0, 0.9) 79%,
-    rgba(0, 0, 0, 0.45) 92%,
-    transparent 100%
-  );
-}
-
-.hero-arc-blur-2 {
-  -webkit-backdrop-filter: blur(9px);
-  backdrop-filter: blur(9px);
-  -webkit-mask-image: radial-gradient(
-    86% 96% at 50% 4%,
-    transparent 0%,
-    transparent 72%,
-    rgba(0, 0, 0, 0.95) 85%,
-    rgba(0, 0, 0, 0.4) 95%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    86% 96% at 50% 4%,
-    transparent 0%,
-    transparent 72%,
-    rgba(0, 0, 0, 0.95) 85%,
-    rgba(0, 0, 0, 0.4) 95%,
-    transparent 100%
-  );
-}
-
-.hero-arc-blur-3 {
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  -webkit-mask-image: radial-gradient(
-    86% 96% at 50% 4%,
-    transparent 0%,
-    transparent 78%,
-    rgba(0, 0, 0, 0.95) 90%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    86% 96% at 50% 4%,
-    transparent 0%,
-    transparent 78%,
-    rgba(0, 0, 0, 0.95) 90%,
-    transparent 100%
+    transparent 62%,
+    rgba(246, 245, 240, 0.28) 78%,
+    rgba(246, 245, 240, 0.78) 92%,
+    #F6F5F0 100%
   );
 }
 
@@ -430,7 +379,44 @@ body::after {
     rgba(255, 237, 213, 0.10) 68%,
     transparent 100%
   );
-  filter: blur(28px);
+}
+
+.site-container {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .site-container {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-container {
+    padding-inline: 2rem;
+  }
+}
+
+.page-edge-fade {
+  pointer-events: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 35;
+  height: 4.5rem;
+}
+
+.page-edge-fade-top {
+  top: 0;
+  background: linear-gradient(to bottom, rgba(246, 245, 240, 0.78), transparent);
+}
+
+.page-edge-fade-bottom {
+  bottom: 0;
+  background: linear-gradient(to top, rgba(246, 245, 240, 0.78), transparent);
 }
 
 @media (min-width: 640px) {
@@ -457,60 +443,6 @@ body::after {
     );
   }
 
-  .hero-arc-blur-1 {
-    -webkit-mask-image: radial-gradient(
-      76% 96% at 50% 4%,
-      transparent 0%,
-      transparent 65%,
-      rgba(0, 0, 0, 0.9) 80%,
-      rgba(0, 0, 0, 0.45) 92%,
-      transparent 100%
-    );
-    mask-image: radial-gradient(
-      76% 96% at 50% 4%,
-      transparent 0%,
-      transparent 65%,
-      rgba(0, 0, 0, 0.9) 80%,
-      rgba(0, 0, 0, 0.45) 92%,
-      transparent 100%
-    );
-  }
-
-  .hero-arc-blur-2 {
-    -webkit-mask-image: radial-gradient(
-      76% 96% at 50% 4%,
-      transparent 0%,
-      transparent 73%,
-      rgba(0, 0, 0, 0.95) 86%,
-      rgba(0, 0, 0, 0.4) 95%,
-      transparent 100%
-    );
-    mask-image: radial-gradient(
-      76% 96% at 50% 4%,
-      transparent 0%,
-      transparent 73%,
-      rgba(0, 0, 0, 0.95) 86%,
-      rgba(0, 0, 0, 0.4) 95%,
-      transparent 100%
-    );
-  }
-
-  .hero-arc-blur-3 {
-    -webkit-mask-image: radial-gradient(
-      76% 96% at 50% 4%,
-      transparent 0%,
-      transparent 79%,
-      rgba(0, 0, 0, 0.95) 90%,
-      transparent 100%
-    );
-    mask-image: radial-gradient(
-      76% 96% at 50% 4%,
-      transparent 0%,
-      transparent 79%,
-      rgba(0, 0, 0, 0.95) 90%,
-      transparent 100%
-    );
-  }
 }
 
 /* ── Hero entrance (typed headline, subtitle stagger, avatar pops) ── */

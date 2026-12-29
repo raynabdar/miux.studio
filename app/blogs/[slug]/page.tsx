@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const post = await getPostBySlug(slug)
   if (!post) return {}
 
-  const title = post.seoTitle || `${post.title} | ${SITE.name}`
+  const title = post.seoTitle || post.title
   const description = post.seoDescription || post.excerpt
   const images = post.image ? [{ url: post.image, alt: post.title }] : undefined
 

@@ -1,6 +1,13 @@
 # Miux Studio
 
-> Miux Studio is a design and engineering studio based in Bangladesh, working with teams across APAC and the UAE. We build brand identities, websites, and digital products.
+> Miux Studio is a design and engineering studio based in Dhaka, Bangladesh. Founded by Rayn Abdar, the studio builds brand identities, websites, digital products, and AI automation for teams across APAC and the UAE.
+
+## About
+- Founder: Rayn Abdar (https://x.com/raynabdar, https://www.raynabdar.me)
+- Website: https://www.miux.studio
+- Email: hello@miux.studio
+- Location: Dhaka, Bangladesh. Serving APAC and the UAE.
+- Founded: 2016
 
 ## Services
 - Brand Design & Identity: strategy, visual identity, design systems, brand guidelines
@@ -17,6 +24,18 @@
 
 Every engagement starts with a 45-minute discovery call. Scope is fixed in writing before work begins.
 
+## Selected work
+- https://www.miux.studio/work/verdant-skincare
+- https://www.miux.studio/work/nimbus-financial
+- https://www.miux.studio/work/atlas-logistics
+- https://www.miux.studio/work/medica-health
+- https://www.miux.studio/work/ember-coffee-co
+- https://www.miux.studio/work/horizon-education
+- https://www.miux.studio/work/solstice-ai-engine
+- https://www.miux.studio/work/aura-spatial-living
+- https://www.miux.studio/work/krypton-liquidity-protocol
+- https://www.miux.studio/work/vanguard-hypercar
+
 ## Key Links
 - Homepage: https://www.miux.studio/
 - Selected work: https://www.miux.studio/work
@@ -24,16 +43,18 @@ Every engagement starts with a 45-minute discovery call. Scope is fixed in writi
 - Testimonials: https://www.miux.studio/#testimonials
 - FAQ: https://www.miux.studio/#faq
 - Journal: https://www.miux.studio/blogs
+- Startups: https://www.miux.studio/startups
 - Contact: https://www.miux.studio/contact
 - Book a 45-minute call: https://www.miux.studio/meeting
+- Free website teardown: https://www.miux.studio/teardown
+- Full studio notes: https://www.miux.studio/llms-full.txt
 - Terms: https://www.miux.studio/terms
 - Client terms: https://www.miux.studio/client-terms
 - Privacy policy: https://www.miux.studio/privacy-policy
 
-## Contact
-- Email: hello@miux.studio
-- X: https://x.com/miuxhq
+## Social
+- X: https://x.com/MiuxStudio
+- X (studio): https://x.com/miuxhq
 - Instagram: https://instagram.com/miuxhq
 - LinkedIn: https://linkedin.com/company/miuxhq
 - Facebook: https://facebook.com/miuxhq
-- Location: Dhaka, Bangladesh. Serving APAC and the UAE.

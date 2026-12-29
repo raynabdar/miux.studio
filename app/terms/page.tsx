@@ -3,7 +3,7 @@ import { Navbar, Footer } from '@/components/site-shell'
 import { LEGAL, SITE } from '@/lib/data'
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | MIUX STUDIO',
+  title: 'Terms of Service',
   description: 'Terms of Service governing the use of the MIUX STUDIO website and design services.',
   alternates: {
     canonical: '/terms',

@@ -263,7 +263,7 @@ export const CardNav = ({
     "--cn-logo": "26px",
     "--cn-card": `${cardHeight}px`,
   };
-  if (surface === "glass") vars["--cn-blur"] = "blur(28px) saturate(1.9)";
+  if (surface === "glass") vars["--cn-blur"] = "blur(12px) saturate(1.25)";
   if (surface === "solid") {
     vars["--cn-panel"] = palette["--cn-solid"];
     vars["--cn-blur"] = "none";

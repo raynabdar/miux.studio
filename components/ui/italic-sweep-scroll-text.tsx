@@ -327,7 +327,7 @@ export default function ItalicSweepScrollText({
   lift = 0.27,
   overlap = 3.5,
   smoothing = 0.14,
-  blur = 0,
+  blur: _blur = 0,
   exit = true,
   sweep = true,
   glyphLoop = true,
@@ -432,15 +432,10 @@ export default function ItalicSweepScrollText({
         let x = 0;
         let y = 0;
         let o = 1;
-        let b = 0;
         if (!final) {
           const w = istWord(plan, i, te, tx, rise, lift);
           y = w[0];
           o = w[1];
-          // Progressive focus: a word arrives out of defocus and sharpens as it
-          // lands, then softens slightly again as it lifts away.
-          const pending = 1 - (w[2] as number);
-          b = blur * pending * pending + blur * 0.35 * Math.pow(w[3] as number, 3);
           for (const link of L.links[i]) {
             const pose = istGlyphPose(seconds, link[0]);
             x +=
@@ -459,11 +454,6 @@ export default function ItalicSweepScrollText({
         if (L.op[i] !== op) {
           L.op[i] = op;
           L.words[i].style.opacity = op;
-        }
-        const bl = b > 0.0015 ? "blur(" + b.toFixed(3) + "em)" : "";
-        if (L.bl[i] !== bl) {
-          L.bl[i] = bl;
-          L.words[i].style.filter = bl;
         }
         const tok = wordTokens[i];
         const ital = L.ital[i];
@@ -513,7 +503,6 @@ export default function ItalicSweepScrollText({
         if (final) {
           foot.style.transform = "translate3d(0,0,0)";
           foot.style.opacity = "1";
-          foot.style.filter = "";
         } else {
           const lastWordIdx = Math.max(0, plan.words.length - 1);
           const fw = plan.words[lastWordIdx];
@@ -522,11 +511,8 @@ export default function ItalicSweepScrollText({
           const fv = fx ? istClamp((tx - fx.s) / fx.d) : 0;
           const fy = rise * 28 * (1 - istInOutExpo(fu)) - lift * 24 * istOutCubic(fv);
           const fo = istClamp(fu / 0.12) * (1 - istClamp((fv - 0.85) / 0.15));
-          const fPending = 1 - fu;
-          const fb = blur * 90 * fPending * fPending + blur * 32 * Math.pow(fv, 3);
           foot.style.transform = `translate3d(0,${fy.toFixed(2)}px,0)`;
           foot.style.opacity = fo.toFixed(3);
-          foot.style.filter = fb > 0.15 ? `blur(${fb.toFixed(2)}px)` : "";
         }
       }
     };
@@ -702,7 +688,7 @@ export default function ItalicSweepScrollText({
     rise,
     lift,
     smoothing,
-    blur,
+    _blur,
     exit,
     sweep,
     glyphLoop,

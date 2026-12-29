@@ -39,7 +39,20 @@ export default function Template({ children }: { children: React.ReactNode }) {
 
     frame = requestAnimationFrame(raf)
 
+    const onVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(frame)
+        frame = 0
+        lenis.stop()
+      } else {
+        lenis.start()
+        if (!frame) frame = requestAnimationFrame(raf)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
       cancelAnimationFrame(frame)
       registerLenis(null)
       lenis.destroy()

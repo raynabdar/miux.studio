@@ -37,14 +37,14 @@ export default function FAQs({
     <section
       id="faq"
       aria-label="Frequently Asked Questions"
-      className={cn('relative w-full bg-[#F6F5F0] py-20 md:py-28 text-[#141414] px-5 overflow-hidden', className)}
+      className={cn('relative w-full bg-[#F6F5F0] py-20 md:py-28 text-[#141414] overflow-hidden', className)}
     >
       {/* Subtle liquid background ambient glow */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(249,115,22,0.08)_0%,rgba(234,88,12,0.03)_40%,transparent_70%)] blur-[90px] transform-gpu" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-5xl">
+      <div className="site-container relative z-10">
         <div className="text-center flex flex-col items-center">
           <BlurRevealTitle as="h2" className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.05em] text-[#141414] text-center">
             {title}

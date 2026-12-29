@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Client Onboarding | MIUX STUDIO',
+  title: 'Client Onboarding',
   robots: {
     index: false,
     follow: false,

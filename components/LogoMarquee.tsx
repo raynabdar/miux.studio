@@ -1,10 +1,14 @@
 "use client";
 
-import { ProgressiveBlur } from "@/components/ProgressiveBlur";
-import { GradientASCII } from "@/components/ui/gradient-ascii";
 import { cn } from "@/lib/utils";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import * as React from "react";
+
+const GradientASCII = dynamic(
+  () => import("@/components/ui/gradient-ascii").then((m) => m.GradientASCII),
+  { ssr: false },
+);
 
 export interface CompanyLogoItem {
   name: string;
@@ -257,7 +261,7 @@ export function CompanyCardMarquee({
           speed={0.65}
           grain={0.09}
           variation={5}
-          dpr={1.25}
+          dpr={1}
           lightMode
         />
         <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#F6F5F0] to-transparent sm:h-14" />
@@ -265,32 +269,6 @@ export function CompanyCardMarquee({
       </div>
 
       <div className="relative z-10 mx-auto w-full overflow-hidden">
-        {/* Left endpoint progressive blur (pure blur over orange, no white fill) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-20 w-16 sm:w-28 md:w-40"
-        >
-          <ProgressiveBlur
-            direction="left"
-            blurLayers={7}
-            blurIntensity={0.85}
-            className="absolute inset-0 h-full w-full"
-          />
-        </div>
-
-        {/* Right endpoint progressive blur (pure blur over orange, no white fill) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-20 w-16 sm:w-28 md:w-40"
-        >
-          <ProgressiveBlur
-            direction="right"
-            blurLayers={7}
-            blurIntensity={0.85}
-            className="absolute inset-0 h-full w-full"
-          />
-        </div>
-
         {/* Continuous Left-to-Right Loop Track with masked edge fade */}
         <div
           className="relative flex overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
