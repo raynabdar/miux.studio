@@ -297,10 +297,15 @@ body::after {
   will-change: transform;
 }
 
-[data-testimonials-marquee]:hover .animate-marquee,
-[data-testimonials-marquee]:hover .animate-marquee-reverse,
-[data-testimonials-marquee]:focus-within .animate-marquee,
-[data-testimonials-marquee]:focus-within .animate-marquee-reverse {
+@media (hover: hover) and (pointer: fine) {
+  [data-testimonials-marquee]:hover .animate-marquee,
+  [data-testimonials-marquee]:hover .animate-marquee-reverse {
+    animation-play-state: paused;
+  }
+}
+
+[data-testimonials-marquee][data-paused="true"] .animate-marquee,
+[data-testimonials-marquee][data-paused="true"] .animate-marquee-reverse {
   animation-play-state: paused;
 }
 
