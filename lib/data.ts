@@ -23,7 +23,7 @@ export const SITE = {
 
 export const SOCIAL_LINKS = [
   { label: 'X', href: 'https://x.com/MiuxStudio' },
-  { label: 'Instagram', href: 'https://instagram.com/miuxhq' },
+  { label: 'Instagram', href: 'https://www.instagram.com/miux.hq/' },
   { label: 'LinkedIn', href: 'https://linkedin.com/company/miuxhq' },
   { label: 'Facebook', href: 'https://facebook.com/miuxhq' },
 ] as const

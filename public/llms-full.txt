@@ -50,7 +50,7 @@ Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Radix UI, headless CMS 
 - Email: hello@miux.studio
 - Book a call: https://www.miux.studio/meeting
 - X: https://x.com/MiuxStudio
-- Instagram: https://instagram.com/miuxhq
+- Instagram: https://www.instagram.com/miux.hq/
 - LinkedIn: https://linkedin.com/company/miuxhq
 - Facebook: https://facebook.com/miuxhq
 
